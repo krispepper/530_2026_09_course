@@ -902,6 +902,21 @@ def submitEvaluation(studentID, response, created_at, last_modified, enrollID, f
     # establish DB connection
     userDB = getDB()
     usercursor = userDB.cursor(dictionary=True)
+    
+    # query
+    existQuery = (
+        'SELECT EXISTS(' \
+        'SELECT 1 FROM evalResponse WHERE studentID = %s AND evalID = %s' \
+        ') AS evalExists'
+    )
+        
+    # check if the student had already submitted an evaluation for a specific course
+    usercursor.execute(existQuery, (studentID, evalID))
+    evalExists = usercursor.fetchone()
+        
+    # if yes, error message
+    if evalExists[0]['evalExists'] == 1:
+        return "Error: You have already submitted an evaluation for this class."
 
     # Insert query.
     query = 'INSERT INTO evalResponse (studentID, response, created_at, last_modified, enrollID, fieldID, evalID) VALUES (%s, %s, %s, %s, %s, %s, %s);'
