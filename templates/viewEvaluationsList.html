@@ -10,7 +10,15 @@
     <p>{{ msg }}</p>
 {% else %}
     {% for eval in evals %}
-        <a href="{{ url_for('viewEvaluation', evalID=eval.evalID, studentID=eval.studentID, userID=userID) }}">{{ eval.evalID }}</a><br>
+        {% if role == ROLE.deptChair.value %}
+            <a href="{{ url_for('viewEvaluation', evalID=eval.evalID, studentID='none', userID=userID) }}">
+                {{ eval.evalID }}
+            </a><br>
+        {% else %}
+            <a href="{{ url_for('viewEvaluation', evalID=eval.evalID, studentID=eval.studentID, userID=userID) }}">
+                {{ eval.evalID }}
+            </a><br>
+        {% endif %}
     {% endfor %}
 {% endif %}
 

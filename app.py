@@ -28,7 +28,10 @@ from database import (
     createEvaluation,
     getDept,
     getDeptAbbreviation, 
+    getEvaluationFormByID,
+    getDepartmentEvaluations,
 )
+
 from evaluation import getUniqueEvalList
 from export import exportCSVCourse, exportXlsxCourse
 
@@ -135,7 +138,6 @@ def instructor():
 def admin(): 
     return "Who's doing well ಠ_ಠ"
 
-
 # just to test if app can connect to DBs
 @app.route("/database-check")
 def dbCheck(): 
@@ -164,7 +166,7 @@ def viewEvaluationsList(userID):
         evals = getEvalListStudent(userID)
     elif role == ROLE.deptChair.value:
         # get eval responses
-        evals = getEvalListDeptChair(userID)
+        evals = getDepartmentEvaluations(userID)
     else:
         # render view for error
         return render_template(
@@ -181,26 +183,38 @@ def viewEvaluationsList(userID):
         return render_template(
             "viewEvaluationsList.html",  
             userID=userID,
-            msg=evals
+            msg=evals,
+            role=role,
+            ROLE=ROLE
             )
-    
-    # get unique evaluations
-    evals = getUniqueEvalList(evals)
+
+    # Only student and instructor evaluations need to be made unique
+    if role != ROLE.deptChair.value:
+        evals = getUniqueEvalList(evals)
 
     # render view for viewEvaluations
     return render_template(
         "viewEvaluationsList.html", 
         evals=evals, 
-        userID=userID
+        userID=userID, 
+        role=role, 
+        ROLE=ROLE
         )
-
 
 @app.route("/view-evals/<userID>/<studentID>/<evalID>", strict_slashes=False)
 def viewEvaluation(studentID, evalID, userID):
     """Route for viewing evaluation responses."""
-    # get fields for specific eval
-    eval = getSpecEval(evalID, studentID)
 
+    role = getUserRole(userID)
+
+    # Want to ensure this new form shows even when not filled in 
+    # Retrieve info based on ID for dept chair 
+    if role ==ROLE.deptChair.value: 
+        evall = getEvaluationFormByID(evalID)
+    else: 
+        eval = getSpecEval(evalID, studentID)
+
+    # Check if eval info was retrieved
     if isinstance(eval, str):
         # render view for viewEvaluations with error message
         return render_template(
@@ -208,18 +222,33 @@ def viewEvaluation(studentID, evalID, userID):
             msg=eval,
             evalID=evalID,
             studentID=studentID,
-            userID=userID
+            userID=userID, 
+            role=role, 
+            ROLE=ROLE
             )
+
+    # Note: Department chair does not have student response timestamps
+    if role == ROLE.deptChair.value:
+        return render_template(
+            "viewEvaluation.html",
+            eval=eval,
+            evalID=evalID,
+            studentID=studentID,
+            userID=userID,
+            role=role, 
+            ROLE=ROLE
+        )
     
-    # get created timestamp
+    # Get created timestamp
     created_at=eval[0]["created_at"]
 
-    # get latest modified timestamp
+    # Get latest modified timestamp
     if [field["last_modified"] for field in eval if field["last_modified"]]:
         last_modified=max([field["last_modified"] for field in eval if field["last_modified"] is not None])
-    else: last_modified = created_at
+    else: 
+        last_modified = created_at
 
-    # render view for viewEvaluations
+    # Render view for viewEvaluations
     return render_template(
         "viewEvaluation.html", 
         eval=eval,
@@ -227,7 +256,9 @@ def viewEvaluation(studentID, evalID, userID):
         created_at=created_at,
         evalID=evalID,
         studentID=studentID,
-        userID=userID
+        userID=userID, 
+        role=role,
+        ROLE=ROLE
         )
 
 @app.route("/<userID>/view-roster/<courseID>/<secID>/<term>")
@@ -361,7 +392,6 @@ def exportXlsx(userID, courseID, secID, term):
         download_name=filename,
         mimetype='application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
     )
-
 
 @app.route("/<userID>/create-evaluation", methods=["GET", "POST"])
 def createEvaluationForm(userID):
