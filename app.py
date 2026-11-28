@@ -210,7 +210,7 @@ def viewEvaluation(studentID, evalID, userID):
     # Want to ensure this new form shows even when not filled in 
     # Retrieve info based on ID for dept chair 
     if role ==ROLE.deptChair.value: 
-        evall = getEvaluationFormByID(evalID)
+        eval = getEvaluationFormByID(evalID)
     else: 
         eval = getSpecEval(evalID, studentID)
 

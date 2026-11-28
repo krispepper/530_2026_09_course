@@ -918,6 +918,8 @@ def getEvaluationFormByID(evalID: str) -> list[dict] | str:
     evalcursor.execute(query, (evalID,))
     evaluationFormData = evalcursor.fetchall()
 
+    print("EVALUATION FORM DATA:", evaluationFormData)
+
     evalcursor.close()
     evalDB.close()
 
@@ -994,6 +996,8 @@ def add_standardQuestions(eval_ID):
         (9, eval_ID, "What did you like most about this course?", "shortText", "misc", None),
         (10, eval_ID, "What suggestions do you have for improving this course?", "shortText", "misc", None)
                 ]
+
+    print("STANDARD QUESTIONS INSERTED")
 
     cursor.executemany(query, questions)
     db.commit()
