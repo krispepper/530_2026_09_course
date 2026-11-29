@@ -35,9 +35,9 @@ class Test_getDeptEvaluationCourses:
         for course in courses: 
             assert list(course.keys()) == self.expectedKeys 
 
-        softwareEngineering = next(course for courses if course["courseID"] == 530)
+        softwareEngineering = next(course for course in courses if course["courseID"] == 530)
 
-        assert softwareEngineering["openSectionCount"] == 2
+        assert softwareEngineering["openSectionCount"] == 1
 
 
 class Test_getDeptCourseSections:

@@ -39,15 +39,14 @@ class Test_getEvalListStudent:
     testEmptyID = ""
 
     expectedKeys = [
+        "evalResponseID",
         "studentID",
-        "evalID",
-        "courseID",
-        "secID",
-        "term",
+        "response",
+        "created_at",
+        "last_modified",
         "enrollID",
-        "deadline",
-        "status",
-        "displayStatus"
+        "fieldID",
+        "evalID"
     ]
 
     def test_studentEval(self):
@@ -327,21 +326,14 @@ class Test_getEvalByClass:
     testTerm = 'F26'
 
     expectedKeys = [
-        'evalResponseID',
-        'studentID', 
-        'response', 
-        'created_at', 
-        'last_modified', 
-        'enrollID', 
-        'fieldID', 
-        'evalID', 
-        'title', 
-        'fieldSubject', 
-        'courseID', 
+        'evalID',
+        'creator', 
         'secID', 
-        'term'
+        'courseID', 
+        'term', 
+        'customName', 
+        'deadline'
     ]
-
 
     def test_evalsExist(self):
         """Check function returns evaluations of a given course."""
