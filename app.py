@@ -283,7 +283,6 @@ def viewEvaluation(studentID, evalID, userID):
             role=role, 
             ROLE=ROLE
         )
-    
 
     created_at=next( (field["created_at"] for field in eval if field["created_at"] is not None),
         None )
