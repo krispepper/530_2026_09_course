@@ -3,6 +3,7 @@ from datetime import datetime
 
 from dotenv import load_dotenv
 from flask import Flask, redirect, render_template, request, send_file, url_for
+import os
 
 from constants import ROLE
 from database import (
@@ -25,7 +26,11 @@ from database import (
     getUserRole,
     getUsersInfo,
     submitEvaluation,
-)
+    getDeptEvaluationCourses,
+    getDeptCourseSections,
+    getDeptSectionSubmissions,
+    )
+
 from evaluation import getUniqueEvalList
 from export import exportCSVCourse, exportXlsxCourse
 
@@ -73,7 +78,20 @@ def home(userID):
         userName = getUserNameFromId(userID)
         firstName = userName["firstName"]
         lastName = userName["lastName"]
-        return render_template('homepage.html', userID = userID, firstName = firstName, lastName = lastName, userRole = userRole)
+        if userRole == ROLE.deptChair.value:
+          isDeptChair = True
+        else:
+          isDeptChair = False
+  
+
+        return render_template(
+          'homepage.html', 
+          userID = userID, 
+          firstName = firstName, 
+          lastName = lastName, 
+          isDeptChair = isDeptChair, 
+          userRole = userRole
+        )
     else:
         # return error message; will appear if user attempts to type in url with an invalid userID
         return render_template("error.html", msg = "Error reaching homepage. User ID specified does not exist.")
@@ -132,7 +150,6 @@ def instructor():
 def admin(): 
     return "Who's doing well ಠ_ಠ"
 
-
 # just to test if app can connect to DBs
 @app.route("/database-check")
 def dbCheck(): 
@@ -161,7 +178,17 @@ def viewEvaluationsList(userID):
         evals = getEvalListStudent(userID)
     elif role == ROLE.deptChair.value:
         # get eval responses
-        evals = getEvalListDeptChair(userID)
+        evals = getDeptEvaluationCourses(userID)
+
+        for course in evals: 
+            course["sections"] = getDeptCourseSections( userID, course["courseID"] )
+        
+        return render_template(
+            "viewDeptCourses.html",
+            evals=evals,
+            userID=userID
+        )
+    
     else:
         # render view for error
         return render_template(
@@ -178,6 +205,7 @@ def viewEvaluationsList(userID):
         return render_template(
             "viewEvaluationsList.html",  
             userID=userID,
+            role=role,
             msg=evals
             )
     
@@ -191,6 +219,23 @@ def viewEvaluationsList(userID):
         userID=userID
         )
 
+@app.route("/view-dept-section/<userID>/<evalID>", strict_slashes=False)
+def viewDeptSection(userID, evalID):
+    """Display students who submitted evaluations for a section."""
+
+    role = getUserRole(userID)
+
+    if role != ROLE.deptChair.value:
+        return "You are not authorized to view this page.", 403
+
+    submissions = getDeptSectionSubmissions(userID, evalID)
+
+    return render_template(
+        "viewDeptSection.html",
+        submissions=submissions,
+        userID=userID,
+        evalID=evalID
+    )
 
 @app.route("/view-evals/<userID>/<studentID>/<evalID>", strict_slashes=False)
 def viewEvaluation(studentID, evalID, userID):
@@ -208,8 +253,9 @@ def viewEvaluation(studentID, evalID, userID):
             userID=userID
             )
     
-    # get created timestamp
-    created_at=eval[0]["created_at"]
+
+    created_at=next( (field["created_at"] for field in eval if field["created_at"] is not None),
+        None )
 
     # get latest modified timestamp
     if [field["last_modified"] for field in eval if field["last_modified"]]:
