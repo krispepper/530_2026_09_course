@@ -902,6 +902,7 @@ def getEvaluationFormByID(evalID: str) -> list[dict] | str:
 
     query = (
         "SELECT evaluation.evalID, "
+        "evaluation.courseID, "
         "formField.title, "
         "formField.fieldType, "
         "formField.fieldID, "

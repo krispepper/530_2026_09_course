@@ -58,7 +58,7 @@ __Blocked from Roster__
 - confirm a message is shown letting you know you don't have access to the roster
 
 
-__Department View__
+__Department View__  -Faith
 
 (Department chair with open evaluations)
 - Start the application (If it is not already running.)
@@ -84,3 +84,30 @@ __Department View__
 - Select a section with no student submissions.
 - Confirm the section remains visible in the Department View.
 - Confirm a message is displayed indicating that no students have submitted the evaluation.
+
+
+__Create Evaluation__ - Faith 
+
+(Department chair creates an evaluation)
+- Start the application (If it is not already running.)
+- Login as "CS Chair", "Math Chair", or "Physics Chair".
+- Navigate to the Create Evaluation page.
+- Select a course and section.
+- Enter an evaluation deadline.
+    - Optionally enter a custom evaluation name. (Recommended to run the app twice: one without a custom name and one with a custom name.)
+- Click "CREATE EVALUATION".
+- Confirm a success message is displayed indicating that the evaluation was created with the standard questions.
+- Navigate to the Department Evaluation List.
+- Select the course and section associated with the newly created evaluation.
+- Click "VIEW EVALUATION".
+- Confirm the empty, unanswered evaluation is displayed.
+- Confirm all 10 standard questions are included in the evaluation.
+- Confirm the department chair does not need to manually enter the standard questions.
+
+(Verify standard questions are consistent across evaluations)
+- Create an evaluation for a different course or section.
+- Navigate to the newly created evaluation.
+- Click "VIEW EVALUATION".
+- Confirm all 10 standard questions are displayed.
+- Compare the standard questions in both evaluations.
+- Confirm that both evaluations contain the same set of standard questions.

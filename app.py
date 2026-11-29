@@ -238,14 +238,20 @@ def viewDeptSection(userID, evalID):
         return "You are not authorized to view this page.", 403
 
     submissions = getDeptSectionSubmissions(userID, evalID)
+    evaluation = getEvaluationFormByID(evalID) # pull the evaluation 
+    print("EVALUATION:", evaluation)
+    courseID = evaluation[0]["courseID"] # get the course ID of that evlauation 
 
     return render_template(
         "viewDeptSection.html",
+        courseID=courseID,
+        courseName=getCourseName(courseID), # get the course name of that course ID 
         submissions=submissions,
         userID=userID,
         evalID=evalID
     )
 
+@app.route("/view-evals/<userID>/<evalID>", defaults={"studentID": ""}, strict_slashes=False)
 @app.route("/view-evals/<userID>/<studentID>/<evalID>", strict_slashes=False)
 def viewEvaluation(studentID, evalID, userID):
     """Route for viewing evaluation responses."""
@@ -256,6 +262,7 @@ def viewEvaluation(studentID, evalID, userID):
     # Retrieve info based on ID for dept chair 
     if role ==ROLE.deptChair.value: 
         eval = getEvaluationFormByID(evalID)
+        print(eval)
     else: 
         eval = getSpecEval(evalID, studentID)
 
@@ -275,13 +282,15 @@ def viewEvaluation(studentID, evalID, userID):
     # Note: Department chair does not have student response timestamps
     if role == ROLE.deptChair.value:
         return render_template(
-            "viewEvaluation.html",
-            eval=eval,
+            "completeEvaluation.html",
+            questions=eval, # want to grab from viewEvaluationFormByID
+            responses=[], #ensure no responses are displayed
+            pasteDue=False,
+            isDeptChair=True,
+            courseID=eval[0]["courseID"],
+            courseName=getCourseName(eval[0]["courseID"]), 
             evalID=evalID,
-            studentID=studentID,
-            userID=userID,
-            role=role, 
-            ROLE=ROLE
+            userID=userID
         )
 
     created_at=next( (field["created_at"] for field in eval if field["created_at"] is not None),
@@ -479,7 +488,11 @@ def createEvaluationForm(userID):
             customName=customName,
             deadline=deadline, )
 
-        return redirect(url_for("home", userID=userID))
+        return render_template(
+            "createEvaluation.html", 
+            userID=userID,
+            courses=courses,
+            success="Evaluation was successfully created with the 10 standard questions!" )
 
     # handle GET requests 
     return render_template(

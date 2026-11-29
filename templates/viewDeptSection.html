@@ -2,11 +2,18 @@
 {% block title %} Section Submissions {% endblock %}
 
 {% block content %}
-<h1 class="mb-5">Submitted Evaluations</h1>
+<h1 class="mb-5">{{ courseID }} | {{ courseName }}</h1>
 
 <div style="width: 600px; max-width: 90%; margin-left: auto; margin-right: auto; text-align: left;">
 
-    <h4 class="mb-4">Evaluation: {{ evalID }}</h4>
+    <a href="{{ url_for('viewEvaluation',
+        userID=userID,
+        evalID=evalID) }}"
+        class="btn btn-primary mb-4">
+        VIEW EVALUATION
+    </a>
+
+    <h4 class="mb-4">Submitted Evaluations:</h4>
 
     {% if submissions %}
         {% for student in submissions %}

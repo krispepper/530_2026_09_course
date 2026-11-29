@@ -1,5 +1,5 @@
 """
-Test functions related to department chair evaluations. - Faith 
+Test functions related to department chair evaluations.  
 """
 
 from database import (
@@ -10,7 +10,7 @@ from database import (
 
 class Test_getDeptEvaluationCourses:
     """
-    Tests for function getDeptEvaluationCourses.
+    Tests for function getDeptEvaluationCourses. - Faith 
     """
 
     # variables for test
@@ -25,7 +25,7 @@ class Test_getDeptEvaluationCourses:
     expectedCourses = [156, 170, 530]
 
     def test_deptCoursesExist(self):
-        """Check that function returns courses with open evaluations."""
+        """Check that function returns courses with open evaluations."""  
 
         courses = getDeptEvaluationCourses(self.testDeptChairID)
 
@@ -42,7 +42,7 @@ class Test_getDeptEvaluationCourses:
 
 class Test_getDeptCourseSections:
     """
-    Tests for function getDeptCourseSections.
+    Tests for function getDeptCourseSections. - Faith 
     """
 
     # variables for test
@@ -65,7 +65,7 @@ class Test_getDeptCourseSections:
 
 class Test_getDeptSectionSubmissions:
     """
-    Tests for function getDeptSectionSubmissions.
+    Tests for function getDeptSectionSubmissions. - Faith 
     """
 
     # variables for test
