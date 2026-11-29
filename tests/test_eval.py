@@ -33,21 +33,20 @@ class Test_getEvalListStudent:
     """
     # variables for mutliple tests
     # IDs for userID (DB ID)
-    testStudentID = "STU001"
+    testStudentID = "KAH001" # user choice edited by faith 
     testNonexistentID = "DNE000"
-    testStudentIDNone = "STU002"
+    testStudentIDNone = "MAR002" # user choice edited by faith 
     testEmptyID = ""
 
     expectedKeys = [
+        "evalResponseID",
         "studentID",
-        "evalID",
-        "courseID",
-        "secID",
-        "term",
+        "response",
+        "created_at",
+        "last_modified",
         "enrollID",
-        "deadline",
-        "status",
-        "displayStatus"
+        "fieldID",
+        "evalID"
     ]
 
     def test_studentEval(self):
@@ -76,9 +75,9 @@ class Test_getEvalListInstructor:
     """
     # variables for mutliple tests
     # IDs for userID (DB ID)
-    testInstructorID = "INS001"
+    testInstructorID = "PEP001" # user choice edited by faith 
     testNonexistentID = "DNE000"
-    testInstructorIDNone = "INS002"
+    testInstructorIDNone = "MOC001" # user choice edited by faith 
     testEmptyID = ""
 
     expectedKeys = [
@@ -120,9 +119,9 @@ class Test_getEvalListDeptChair:
     """
     # variables for mutliple tests
     # IDs for userID (DB ID)
-    testDeptChairID = "DEP001"
+    testDeptChairID = "LEU001" # user choice edited by faith 
     testNonexistentID = "DNE000"
-    testDeptChairIDNone = "DEP002"
+    testDeptChairIDNone = "FOE001" # user choice edited by faith 
     testEmptyID = ""
 
     expectedKeys = [
@@ -327,21 +326,14 @@ class Test_getEvalByClass:
     testTerm = 'F26'
 
     expectedKeys = [
-        'evalResponseID',
-        'studentID', 
-        'response', 
-        'created_at', 
-        'last_modified', 
-        'enrollID', 
-        'fieldID', 
-        'evalID', 
-        'title', 
-        'fieldSubject', 
-        'courseID', 
+        'evalID',
+        'creator', 
         'secID', 
-        'term'
+        'courseID', 
+        'term', 
+        'customName', 
+        'deadline'
     ]
-
 
     def test_evalsExist(self):
         """Check function returns evaluations of a given course."""

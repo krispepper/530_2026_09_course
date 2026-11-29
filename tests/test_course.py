@@ -37,9 +37,9 @@ class Test_getCourseListStudent:
     written by Carrie.
     """
     # variables for tests
-    testStudentID = "STU001"
-    testNonexistentStudentID = "STU002"
-    testStudentName = "Test Student2"
+    testStudentID = "KAH001" # user choice edited by faith 
+    testNonexistentStudentID = "MAR002" # user choice edited by faith
+    testStudentName = "Bruno Mars" # user choice edited by faith
     expectedKeys = [
         "name",
         "courseID",
@@ -67,9 +67,9 @@ class Test_getCourseListInstructor:
     written by Carrie.
     """
     # variables for tests
-    testInstructorID = "INS001"
-    testNonexistentInstructorID = "INS002"
-    testInstructorName = "Test Instructor2"
+    testInstructorID = "PEP001" # user choice edited by faith
+    testNonexistentInstructorID = "SUK001" # user choice edited by faith
+    testInstructorName = "Sukun Li" # user choice edited by faith
     expectedKeys = [
         "name",
         "courseID",
@@ -99,9 +99,9 @@ class Test_getCourseListDeptChair:
     written by Carrie.
     """
     # variables for tests
-    testDeptChairID = "DEP001"
-    testNonexistentDeptChairID = "DEP002"
-    testDeptChairName = "Test DeptChair2"
+    testDeptChairID = "STE001" # user choice edited by faith 
+    testNonexistentDeptChairID = "FOE001" # user choice edited by faith 
+    testDeptChairName = "Biology Chair" # user choice edited by faith 
     expectedKeys = [
         "name",
         "courseID",

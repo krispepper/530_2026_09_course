@@ -12,6 +12,12 @@
             <div class="alert alert-danger" role="alert"> {{ msg }} </div>
         {% endif %}
 
+        {% if success %}
+            <div class="alert alert-success" role="alert">
+                {{ success }}
+            </div>
+        {% endif %}
+
         <form method="POST">
 
         <div class="mb-3">
@@ -19,9 +25,21 @@
             <select class="form-select" id="section" name="section" required>
                 <option value="">Select a course</option>
                 {% for course in courses %}
-                    <option value="{{ course.courseID }}|{{ course.secID }}|{{ course.term }}">
-                        {% if selectedSection == course.courseID|string + '|' + course.secID|string + '|' + course.term %}selected{% endif %}>
-                        {{ course.name }} - Section {{ course.secID }} ({{ course.term }})
+                    <option value="{{ course.courseID }}|{{ course.secID }}|{{ course.term }}"
+                    {% if course.hasEval %}
+                        disabled class="text-muted"
+                    {% endif %}>
+
+                    {% if course.hasEval %}
+                        ✓ 
+                    {% endif %}
+
+                    {{ course.name }} - Section {{ course.secID }} ({{ course.term }})
+
+                    {% if course.hasEval %}
+                        (Evaluation created)
+                    {% endif %}
+                    
                     </option>
                 {% endfor %}
             </select>

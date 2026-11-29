@@ -7,9 +7,14 @@
     <h1>Course Evaluation</h1>
 
     <div class="mb-4">
-        <h4>{{ courseID }} - {{ evalID }}</h4>
-        <p>Student: {{ studentID }}</p>
-        <p>Status: {{ status }}</p>
+        <h4>{{ courseID }} - {{ courseName }}</h4>
+
+        {% if isDeptChair %}
+            <p>Preview of standard evaluation questions</p>
+        {% else %}
+            <p>Student: {{ studentID }}</p>
+            <p>Status: {{ status }}</p>
+        {% endif %}
 
         {% if pastDue %}
             <div class="alert alert-warning">
@@ -23,8 +28,8 @@
     {% else %}
         <form method="POST">
             {% for field in questions %}
-                <div class="card mb-3">
-                    <div class="card-header"> {{ field.title }} </div>
+                <div class="card mb-3" style="background-color: #ecf2fa;" >
+                    <div class="card-header bg-white"> {{ field.title }} </div>
                     <div class="card-body">
                         {% set savedResponse = namespace(value='') %}
 
@@ -40,21 +45,23 @@
                                 name="{{ field.fieldID }}"
                                 value="{{ savedResponse.value }}"
                                 class="form-control"
-                                {% if pastDue %}readonly{% endif %}
-                            >
+                                style="background-color: #d9dfe5;"
+                                {% if pastDue or isDeptChair %}readonly{% endif %} 
+                            > <!-- made DeptChair read only -->
 
                         {% elif field.fieldType == "shortText" %}
                             <textarea
                                 name="{{ field.fieldID }}"
                                 class="form-control"
-                                {% if pastDue %}readonly{% endif %}
-                            >{{ savedResponse.value }}</textarea>
+                                style="background-color: #d9dfe5;"
+                                {% if pastDue or isDeptChair %}readonly{% endif %}
+                            >{{ savedResponse.value }}</textarea> <!-- made DeptChair read only -->
                         {% endif %}
                     </div>
                 </div>
             {% endfor %}
 
-            {% if not pastDue %}
+            {% if not pastDue and not isDeptChair %} <!-- made sure DeptChair can't read in-progress evaluations -->
                 <div class="mt-4">
                     <button
                         type="submit"

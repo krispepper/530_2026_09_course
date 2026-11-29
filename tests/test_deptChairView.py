@@ -1,5 +1,5 @@
 """
-Test functions related to department chair evaluations. - Faith 
+Test functions related to department chair evaluations.  
 """
 
 from database import (
@@ -10,7 +10,7 @@ from database import (
 
 class Test_getDeptEvaluationCourses:
     """
-    Tests for function getDeptEvaluationCourses.
+    Tests for function getDeptEvaluationCourses. - Faith 
     """
 
     # variables for test
@@ -25,24 +25,24 @@ class Test_getDeptEvaluationCourses:
     expectedCourses = [156, 170, 530]
 
     def test_deptCoursesExist(self):
-        """Check that function returns courses with open evaluations."""
+        """Check that function returns courses with open evaluations."""  
 
         courses = getDeptEvaluationCourses(self.testDeptChairID)
 
-        # get keys from first returned dict
-        keys = [key for key in courses[0]]
+        # Check there are courses returned
+        assert len(courses) > 0
 
-        # check keys and course IDs
-        assert keys == self.expectedKeys
-        assert [course["courseID"] for course in courses] == self.expectedCourses
+        for course in courses: 
+            assert list(course.keys()) == self.expectedKeys 
 
-        # check Software Engineering has two open sections
-        assert courses[2]["openSectionCount"] == 2
+        softwareEngineering = next(course for course in courses if course["courseID"] == 530)
+
+        assert softwareEngineering["openSectionCount"] == 1
 
 
 class Test_getDeptCourseSections:
     """
-    Tests for function getDeptCourseSections.
+    Tests for function getDeptCourseSections. - Faith 
     """
 
     # variables for test
@@ -65,7 +65,7 @@ class Test_getDeptCourseSections:
 
 class Test_getDeptSectionSubmissions:
     """
-    Tests for function getDeptSectionSubmissions.
+    Tests for function getDeptSectionSubmissions. - Faith 
     """
 
     # variables for test

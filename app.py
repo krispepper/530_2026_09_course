@@ -26,6 +26,11 @@ from database import (
     getUserRole,
     getUsersInfo,
     submitEvaluation,
+    createEvaluation,
+    getDept,
+    getDeptAbbreviation, 
+    getEvaluationFormByID,
+    getDepartmentEvaluations,
     getDeptEvaluationCourses,
     getDeptCourseSections,
     getDeptSectionSubmissions,
@@ -205,18 +210,22 @@ def viewEvaluationsList(userID):
         return render_template(
             "viewEvaluationsList.html",  
             userID=userID,
+            msg=evals,
             role=role,
-            msg=evals
-            )
+            ROLE=ROLE
+            ) # go back and check ROLE = ROLE 
     
-    # get unique evaluations
-    evals = getUniqueEvalList(evals)
+    # Only student and instructor evaluations need to be made unique
+    if role != ROLE.deptChair.value:
+        evals = getUniqueEvalList(evals)
 
     # render view for viewEvaluations
     return render_template(
         "viewEvaluationsList.html", 
         evals=evals, 
-        userID=userID
+        userID=userID, 
+        role=role, 
+        ROLE=ROLE
         )
 
 @app.route("/view-dept-section/<userID>/<evalID>", strict_slashes=False)
@@ -229,20 +238,35 @@ def viewDeptSection(userID, evalID):
         return "You are not authorized to view this page.", 403
 
     submissions = getDeptSectionSubmissions(userID, evalID)
+    evaluation = getEvaluationFormByID(evalID) # pull the evaluation 
+    print("EVALUATION:", evaluation)
+    courseID = evaluation[0]["courseID"] # get the course ID of that evlauation 
 
     return render_template(
         "viewDeptSection.html",
+        courseID=courseID,
+        courseName=getCourseName(courseID), # get the course name of that course ID 
         submissions=submissions,
         userID=userID,
         evalID=evalID
     )
 
+@app.route("/view-evals/<userID>/<evalID>", defaults={"studentID": ""}, strict_slashes=False)
 @app.route("/view-evals/<userID>/<studentID>/<evalID>", strict_slashes=False)
 def viewEvaluation(studentID, evalID, userID):
     """Route for viewing evaluation responses."""
-    # get fields for specific eval
-    eval = getSpecEval(evalID, studentID)
 
+    role = getUserRole(userID)
+
+    # Want to ensure this new form shows even when not filled in 
+    # Retrieve info based on ID for dept chair 
+    if role ==ROLE.deptChair.value: 
+        eval = getEvaluationFormByID(evalID)
+        print(eval)
+    else: 
+        eval = getSpecEval(evalID, studentID)
+
+    # Check if eval info was retrieved
     if isinstance(eval, str):
         # render view for viewEvaluations with error message
         return render_template(
@@ -250,19 +274,35 @@ def viewEvaluation(studentID, evalID, userID):
             msg=eval,
             evalID=evalID,
             studentID=studentID,
-            userID=userID
+            userID=userID, 
+            role=role, 
+            ROLE=ROLE
             )
-    
+
+    # Note: Department chair does not have student response timestamps
+    if role == ROLE.deptChair.value:
+        return render_template(
+            "completeEvaluation.html",
+            questions=eval, # want to grab from viewEvaluationFormByID
+            responses=[], #ensure no responses are displayed
+            pasteDue=False,
+            isDeptChair=True,
+            courseID=eval[0]["courseID"],
+            courseName=getCourseName(eval[0]["courseID"]), 
+            evalID=evalID,
+            userID=userID
+        )
 
     created_at=next( (field["created_at"] for field in eval if field["created_at"] is not None),
         None )
 
-    # get latest modified timestamp
+    # Get latest modified timestamp
     if [field["last_modified"] for field in eval if field["last_modified"]]:
         last_modified=max([field["last_modified"] for field in eval if field["last_modified"] is not None])
-    else: last_modified = created_at
+    else: 
+        last_modified = created_at
 
-    # render view for viewEvaluations
+    # Render view for viewEvaluations
     return render_template(
         "viewEvaluation.html", 
         eval=eval,
@@ -270,7 +310,9 @@ def viewEvaluation(studentID, evalID, userID):
         created_at=created_at,
         evalID=evalID,
         studentID=studentID,
-        userID=userID
+        userID=userID, 
+        role=role,
+        ROLE=ROLE
         )
 
 @app.route("/<userID>/view-roster/<courseID>/<secID>/<term>")
@@ -404,6 +446,59 @@ def exportXlsx(userID, courseID, secID, term):
         download_name=filename,
         mimetype='application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
     )
+
+@app.route("/<userID>/create-evaluation", methods=["GET", "POST"])
+def createEvaluationForm(userID):
+
+    # check if user is a department chair
+    if getUserRole(userID) != ROLE.deptChair.value:
+        return render_template("error.html", msg="Access denied.")
+
+    # get courses for the department chair
+    courses = getCourseListDeptChair(userID)
+
+    if request.method == "POST":
+        creator = userID
+
+        # get selected course information
+        selectedSection = request.form["section"]
+        courseID, secID, term = selectedSection.split("|")
+
+        # generate evaluation ID + get department abbreviation
+        dept = getDept(userID)
+        deptAbbrev = getDeptAbbreviation(dept)
+
+        evalID = f"{deptAbbrev}-{courseID}-{secID}-{term}"
+
+        customName = request.form["customName"]
+        deadline = request.form["deadline"]
+
+        if deadline == "":
+            deadline = None
+
+        result = createEvaluation(evalID, creator, secID, courseID, term, customName, deadline)
+
+        if result != evalID:
+            return render_template(
+            "createEvaluation.html",
+            userID=userID,
+            courses=courses,
+            msg=result,
+            selectedSection=selectedSection,
+            customName=customName,
+            deadline=deadline, )
+
+        return render_template(
+            "createEvaluation.html", 
+            userID=userID,
+            courses=courses,
+            success="Evaluation was successfully created with the 10 standard questions!" )
+
+    # handle GET requests 
+    return render_template(
+        "createEvaluation.html",
+        userID=userID,
+        courses=courses,)
 
 if __name__ == "__main__": 
     app.run(debug=True, use_reloader=False, port=PORT)

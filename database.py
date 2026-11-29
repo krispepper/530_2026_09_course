@@ -372,7 +372,6 @@ def getInstructorByCourse(courseID: int, secID: int, term: str) -> str:
         # return error message 
         return f"No instructor found for {courseID}-{secID}-{term}."
 
-
 # EVALUATION FUNCTIONS
 def getEvalListInstructor(instructorID: str) -> list[dict]:
     """ 
@@ -452,12 +451,12 @@ def getEvalListInstructor(instructorID: str) -> list[dict]:
 
     return evalResponses
 
-
+# Retrieves stuent responses associated with the dept 
 def getEvalListDeptChair(deptChairID: str) -> list[dict]:
     """ 
     Function returns a dict with evaluation responses associated with a given department chair.
     
-    argss: 
+    args: 
         deptChairID (str): id of department chair
     return: 
         evalResponses (dict): a dict of evaluation responses associated with a given dept chair.
@@ -491,6 +490,7 @@ def getEvalListDeptChair(deptChairID: str) -> list[dict]:
             "FROM evalDept "
             "WHERE deptID = %s;"
         )
+    
     # run query using instructorID
     evalcursor.execute(queryEvalIDs, (dept,))
     # get results from query as list 
@@ -526,6 +526,36 @@ def getEvalListDeptChair(deptChairID: str) -> list[dict]:
     # else return eval responses
     return evalResponses
 
+# Retrieves all evaluations associated with the dept (even without responses)
+def getDepartmentEvaluations(deptChairID):
+    """ 
+        Returns all the evaluations associated with the department chair's respective department. 
+        Includes evals that haven't been filled out 
+    """
+
+    dept = getDept(deptChairID)
+
+    evalDB = getDB()
+    evalcursor = evalDB.cursor(dictionary=True)
+
+    # Retrive evals that belong to that department 
+    query = (
+        "SELECT e.* FROM evaluation AS e "
+        "JOIN courses AS c ON e.courseID = c.courseID "
+        "WHERE c.deptID = %s ORDER BY e.evalID"
+    )
+
+    evalcursor.execute(query, (dept,) )
+    evaluations = evalcursor.fetchall()
+
+    evalcursor.close()
+    evalDB.close()
+
+    if not evaluations:
+        return "No evaluations found"
+
+    return evaluations
+
 def getEvalByClass(courseID: int, secID: int, term: str) -> list[dict]:
     """ 
     Function returns a dict with evaluation responses associated with a given class.
@@ -543,20 +573,12 @@ def getEvalByClass(courseID: int, secID: int, term: str) -> list[dict]:
     evalcursor = evalDB.cursor(dictionary=True)
 
     # query for getting evalIDs
+        # this needed to be changed because it was checking evaluations with responses, 
+        # but when they're just created they dont have responses. 
     queryEvalIDs = (
-         "WITH evals AS ("
-         "SELECT e.*, f.title, f.fieldSubject "
-         "FROM evalResponse AS e "
-         "JOIN formField AS f "
-         "ON e.evalID = f.evalID "
-         "AND e.fieldID = f.fieldID), "
-         "evalCourse AS ("
-         "SELECT ev.*, e.courseID, e.secID, e.term "
-         "FROM evals AS ev "
-         "JOIN evaluation AS e "
-         "ON ev.evalID = e.evalID " 
-         "WHERE courseID = %s AND secID = %s AND term = %s) "
-         "SELECT * from evalCourse" 
+         "SELECT * FROM evaluation "
+         "WHERE courseID = %s "
+         "AND secID = %s AND term = %s"
         )
     # run query using instructorID
     evalcursor.execute(queryEvalIDs, (courseID, secID, term))
@@ -872,6 +894,40 @@ def getEvaluationFormInfo(courseID, secID, term) -> str:
     else:
         return "Data not found."
 
+# Ensures this new created form shows under view based on using the eval ID 
+    # Avoids changing the flow of the getEvaluationFormInfo which is used for student 
+def getEvaluationFormByID(evalID: str) -> list[dict] | str:
+    evalDB = getDB()
+    evalcursor = evalDB.cursor(dictionary=True)
+
+    query = (
+        "SELECT evaluation.evalID, "
+        "evaluation.courseID, "
+        "formField.title, "
+        "formField.fieldType, "
+        "formField.fieldID, "
+        "formField.options, "
+        "formField.fieldSubject "
+        "FROM evaluation "
+        "INNER JOIN formField "
+        "ON evaluation.evalID = formField.evalID "
+        "WHERE evaluation.evalID = %s "
+        "ORDER BY formField.fieldID"
+    )
+
+    evalcursor.execute(query, (evalID,))
+    evaluationFormData = evalcursor.fetchall()
+
+    print("EVALUATION FORM DATA:", evaluationFormData)
+
+    evalcursor.close()
+    evalDB.close()
+
+    if evaluationFormData:
+        return evaluationFormData
+    else:
+        return "Evaluation not found."
+
 # Gets the enrollmentID of a student.
 # Takes the student's ID, the courseID, secID (sectionID), and the term.
 def getEnrollmentId(studentID, courseID, secID, term) -> str:
@@ -920,6 +976,79 @@ def submitEvaluation(studentID, response, created_at, last_modified, enrollID, f
         userDB.rollback()
         return "An error occured while submitting your course evaluation form. :'("
 
+# Add (like an import) 10 Standard Questions (these are on every form) to the database 
+# double check 
+def add_standardQuestions(eval_ID): 
+    db = getDB()
+    cursor = db.cursor()
+
+    query = """INSERT INTO formField (fieldID, evalID, title, fieldType, fieldSubject, options) 
+    VALUES (%s, %s, %s, %s, %s, %s)"""
+
+    questions = [
+        (1, eval_ID, "The instructor presents the subject matter in a clear and understandable way.", "int", "instructor", "1,2,3,4,5,NA"),
+        (2, eval_ID, "The instructor uses class time effectively and efficiently.", "int", "instructor", "1,2,3,4,5,NA"),
+        (3, eval_ID, "The instructor creates an atmosphere that encourages questions and discussion.", "int", "instructor", "1,2,3,4,5,NA"),
+        (4, eval_ID, "The instructor treats students with respect.", "int", "instructor", "1,2,3,4,5,NA"),
+        (5, eval_ID, "Exams and assignments are well connected to course objectives.", "int", "course", "1,2,3,4,5,NA"),
+        (6, eval_ID, "Assigned materials are relevant to class.", "int", "course", "1,2,3,4,5,NA"),
+        (7, eval_ID, "I would recommend this course to other students.", "int", "course", "1,2,3,4,5,NA"),
+        (8, eval_ID, "This course has improved my critical thinking skills.", "int", "learning", "1,2,3,4,5,NA"),
+        (9, eval_ID, "What did you like most about this course?", "shortText", "misc", None),
+        (10, eval_ID, "What suggestions do you have for improving this course?", "shortText", "misc", None)
+                ]
+
+    print("STANDARD QUESTIONS INSERTED")
+
+    cursor.executemany(query, questions)
+    db.commit()
+
+    cursor.close()
+    db.close()
+
+# Allows a Department Chair to create an evaluation 
+def createEvaluation(evalID, creator, secID, courseID, term, customName, deadline):
+    db = getDB()
+    cursor = db.cursor()
+
+    # Check if an evaluation already exists
+    checkQuery = """
+        SELECT evalID
+        FROM evaluation
+        WHERE secID = %s AND courseID = %s AND term = %s
+    """
+    cursor.execute(checkQuery, (secID, courseID, term))
+    existingEvaluation = cursor.fetchone()
+
+    if existingEvaluation:
+        cursor.close()
+        db.close()
+        return "An evaluation already exists for this course section and term."
+
+    query = """INSERT INTO evaluation (evalID, creator, secID, courseID, term, customName, deadline)
+    VALUES (%s, %s, %s, %s, %s, %s, %s)"""
+
+    cursor.execute(query, (evalID, creator, secID, courseID, term, customName, deadline))
+    db.commit()
+
+    add_standardQuestions(evalID)
+
+    cursor.close()
+    db.close()
+
+    return evalID
+
+# keep name in proper format 
+def getDeptAbbreviation(deptID: int) -> str:
+    """
+    Returns the department abbreviation for a given department ID.
+    """
+    db = getDB()
+    cursor = db.cursor(dictionary=True)
+
+    query = "SELECT code FROM dept WHERE ID = %s"
+    cursor.execute(query, (deptID,))
+    result = cursor.fetchone()
 def getEvalListStudent(studentID: str) -> list[dict]:
     """
     Returns all evaluations assigned to a student, including their current status.
