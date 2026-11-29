@@ -26,6 +26,9 @@ from database import (
     getUserRole,
     getUsersInfo,
     submitEvaluation,
+    getDeptEvaluationCourses,
+    getDeptCourseSections,
+    getDeptSectionSubmissions,
     )
 
 from evaluation import getUniqueEvalList
@@ -175,7 +178,17 @@ def viewEvaluationsList(userID):
         evals = getEvalListStudent(userID)
     elif role == ROLE.deptChair.value:
         # get eval responses
-        evals = getEvalListDeptChair(userID)
+        evals = getDeptEvaluationCourses(userID)
+
+        for course in evals: 
+            course["sections"] = getDeptCourseSections( userID, course["courseID"] )
+        
+        return render_template(
+            "viewDeptCourses.html",
+            evals=evals,
+            userID=userID
+        )
+    
     else:
         # render view for error
         return render_template(
@@ -205,6 +218,24 @@ def viewEvaluationsList(userID):
         evals=evals, 
         userID=userID
         )
+
+@app.route("/view-dept-section/<userID>/<evalID>", strict_slashes=False)
+def viewDeptSection(userID, evalID):
+    """Display students who submitted evaluations for a section."""
+
+    role = getUserRole(userID)
+
+    if role != ROLE.deptChair.value:
+        return "You are not authorized to view this page.", 403
+
+    submissions = getDeptSectionSubmissions(userID, evalID)
+
+    return render_template(
+        "viewDeptSection.html",
+        submissions=submissions,
+        userID=userID,
+        evalID=evalID
+    )
 
 @app.route("/view-evals/<userID>/<studentID>/<evalID>", strict_slashes=False)
 def viewEvaluation(studentID, evalID, userID):

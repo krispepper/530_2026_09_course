@@ -359,7 +359,6 @@ def getInstructorByCourse(courseID: int, secID: int, term: str) -> str:
     # get results as dict
     instructorInfo = usercursor.fetchone()
 
-
     # close DB and cursor
     usercursor.close() 
     userDB.close()
@@ -1069,3 +1068,100 @@ def getEvalListStudent(studentID: str) -> list[dict]:
         return "No evaluation responses found."
 
     return evalResponses
+
+# List just the courses with Open Evaluations 
+def getDeptEvaluationCourses(userID: str) -> list[dict]:
+    """Return courses in the department that have open evaluations."""
+
+    dept = getDept(userID)
+
+    db = getDB()
+    cursor = db.cursor(dictionary=True)
+
+    query = (
+        "SELECT c.courseID, c.name, COUNT(DISTINCT e.evalID) AS openSectionCount "
+        "FROM evaluation AS e "
+        "JOIN courses AS c "
+        "ON e.courseID = c.courseID "
+        "JOIN sections AS s "
+        "ON e.courseID = s.courseID "
+        "AND e.secID = s.secID "
+        "AND e.term = s.term "
+        "JOIN instructor AS i "
+        "ON s.instructorID = i.userID "
+        "WHERE i.deptID = %s "
+        "AND e.deadline > NOW() "
+        "GROUP BY c.courseID, c.name "
+        "ORDER BY c.name"
+    )
+
+    cursor.execute(query, (dept,))
+    courses = cursor.fetchall()
+
+    cursor.close()
+    db.close()
+
+    return courses
+
+# Lists the sections for each respective course 
+def getDeptCourseSections(userID: str, courseID: int) -> list[dict]:
+    """Return open evaluation sections for a course in the chair's department."""
+
+    dept = getDept(userID)
+
+    db = getDB()
+    cursor = db.cursor(dictionary=True)
+
+    query = (
+        "SELECT e.evalID, e.courseID, e.secID, e.term, e.deadline "
+        "FROM evaluation AS e "
+        "JOIN courses AS c "
+        "ON e.courseID = c.courseID "
+        "WHERE c.deptID = %s " # belongs to the chair 
+        "AND e.courseID = %s " # limits to specific course 
+        "AND e.deadline > NOW() " 
+        "ORDER BY e.secID"
+    )
+
+    cursor.execute(query, (dept, courseID))
+    sections = cursor.fetchall()
+
+    cursor.close()
+    db.close()
+
+    return sections
+
+# Gets the student submitted evaluations corresponding to the chosen course and section
+def getDeptSectionSubmissions(userID: str, evalID: str) -> list[dict]:
+    """Return student submissions for an evaluation in the chair's department."""
+
+    dept = getDept(userID)
+
+    db = getDB()
+    cursor = db.cursor(dictionary=True)
+
+    query = (
+        "SELECT DISTINCT er.studentID, u.firstName, u.lastName, e.evalID "
+        "FROM evaluation AS e "
+        "JOIN sections AS s "
+        "ON e.courseID = s.courseID "
+        "AND e.secID = s.secID "
+        "AND e.term = s.term "
+        "JOIN instructor AS i "
+        "ON s.instructorID = i.userID "
+        "JOIN evalResponse AS er "
+        "ON e.evalID = er.evalID "
+        "JOIN user AS u "
+        "ON er.studentID = u.userID "
+        "WHERE i.deptID = %s "
+        "AND e.evalID = %s "
+        "ORDER BY u.lastName, u.firstName"
+    )
+
+    cursor.execute(query, (dept, evalID))
+    submissions = cursor.fetchall()
+
+    cursor.close()
+    db.close()
+
+    return submissions
