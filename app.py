@@ -197,7 +197,7 @@ def viewEvaluationsList(userID):
             )
     
     # get unique evaluations
-    #evals = getUniqueEvalList(evals)
+    evals = getUniqueEvalList(evals)
 
     # render view for viewEvaluations
     return render_template(
