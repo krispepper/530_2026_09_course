@@ -1,0 +1,29 @@
+{% extends 'base.html' %}
+{% block title %} Department Evaluations {% endblock %}
+
+{% block content %}
+<h1 class="mb-5">{{ userID }} Department Evaluations</h1>
+
+<div style="width: 600px; max-width: 90%; margin-left: auto; margin-right: auto; text-align: left;">
+
+    {% if evals %}
+        {% for course in evals %}
+            <div class="mb-5 text-start">
+                <strong>{{ course.name }}</strong>
+                {% for section in course.sections %}
+                    <div> 
+                        <a href="{{ url_for('viewDeptSection', userID=userID, evalID=section.evalID) }}"> 
+                        Section {{ section.secID }} | {{ section.term }} 
+                        </a> 
+                    </div>
+                {% endfor %}
+            </div>
+        {% endfor %}
+
+    {% else %}
+        <p> No courses currently have open evaluations.</p>
+    {% endif %}
+
+</div>
+
+{% endblock %}

@@ -21,6 +21,13 @@ Once app is running, conduct the below User Acceptance Tests:
 
 **Sprint 3 Tests**
 
+__Issue Fix: User Login Distinguishes Matching Names__
+- Open the application.
+- Navigate to the login page.
+- Open dropdown when selecting a user
+    - [ ] Confirm that userID is visible for each user, which better helps to distinguish users with the same name
+- Example: There are two users with the name "Test Student"; they should have different userIDs that helps distinguish one from the other.
+
 __Roster from course list__
 (instructor)
 - login as "Test instructor"
@@ -49,3 +56,31 @@ __Blocked from Roster__
 - click on "VIEW COURSE LIST" then select "Software Engineering Methodology" sec = 050 and term = "F26" 
 - edit the url, change "F26" to "S27"
 - confirm a message is shown letting you know you don't have access to the roster
+
+
+__Department View__
+
+(Department chair with open evaluations)
+- Start the application (If it is not already running.)
+- Login as "CS Chair", "Math Chair", or "Physics Chair". 
+- Click "VIEW EVALUATION LIST" in the navbar. 
+- Confirm it displays a list of courses with open evaluations in the department chair's department.
+- Confirm each course displays its associated open evaluation sections.
+- Confirm sections with zero student submissions are still displayed.
+
+(View student submissions)
+- Login as "CS Chair", "Math Chair", or "Physics Chair". (If not already logged in.)
+- Navigate to the Department Evaluation List.
+- Select a course with an open evaluation. 
+- Select a section that has student submissions.
+- Confirm a list of students who submitted the evaluation is displayed.
+- Click on a student's name.
+- Confirm it opens the selected student's completed evaluation.
+
+(Section with no student submissions)
+- Login as "CS Chair", "Math Chair", or "Physics Chair". (If not already logged in.)
+- Navigate to the Department Evaluation List.
+- Select a course with an open evaluation.
+- Select a section with no student submissions.
+- Confirm the section remains visible in the Department View.
+- Confirm a message is displayed indicating that no students have submitted the evaluation.
