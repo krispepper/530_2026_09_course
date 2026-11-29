@@ -47,7 +47,7 @@ class Test_canViewRoster:
     testCourseID = 530
     testSecID = 50
     testTerm = 'F26'
-    returnedIDs = ['INS001', 'DEP001']
+    returnedIDs = ['LEU001', 'PEP001'] # user choice edited by faith
     testBadCourseID = 0
     testBadSecID = 0
     testBadTerm = 'F20'

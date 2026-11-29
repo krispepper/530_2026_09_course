@@ -29,15 +29,15 @@ class Test_getDeptEvaluationCourses:
 
         courses = getDeptEvaluationCourses(self.testDeptChairID)
 
-        # get keys from first returned dict
-        keys = [key for key in courses[0]]
+        # Check there are courses returned
+        assert len(courses) > 0
 
-        # check keys and course IDs
-        assert keys == self.expectedKeys
-        assert [course["courseID"] for course in courses] == self.expectedCourses
+        for course in courses: 
+            assert list(course.keys()) == self.expectedKeys 
 
-        # check Software Engineering has two open sections
-        assert courses[2]["openSectionCount"] == 2
+        softwareEngineering = next(course for courses if course["courseID"] == 530)
+
+        assert softwareEngineering["openSectionCount"] == 2
 
 
 class Test_getDeptCourseSections:

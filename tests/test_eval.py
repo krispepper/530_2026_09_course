@@ -33,9 +33,9 @@ class Test_getEvalListStudent:
     """
     # variables for mutliple tests
     # IDs for userID (DB ID)
-    testStudentID = "STU001"
+    testStudentID = "KAH001" # user choice edited by faith 
     testNonexistentID = "DNE000"
-    testStudentIDNone = "STU002"
+    testStudentIDNone = "MAR002" # user choice edited by faith 
     testEmptyID = ""
 
     expectedKeys = [
@@ -76,9 +76,9 @@ class Test_getEvalListInstructor:
     """
     # variables for mutliple tests
     # IDs for userID (DB ID)
-    testInstructorID = "INS001"
+    testInstructorID = "PEP001" # user choice edited by faith 
     testNonexistentID = "DNE000"
-    testInstructorIDNone = "INS002"
+    testInstructorIDNone = "MOC001" # user choice edited by faith 
     testEmptyID = ""
 
     expectedKeys = [
@@ -120,9 +120,9 @@ class Test_getEvalListDeptChair:
     """
     # variables for mutliple tests
     # IDs for userID (DB ID)
-    testDeptChairID = "DEP001"
+    testDeptChairID = "LEU001" # user choice edited by faith 
     testNonexistentID = "DNE000"
-    testDeptChairIDNone = "DEP002"
+    testDeptChairIDNone = "FOE001" # user choice edited by faith 
     testEmptyID = ""
 
     expectedKeys = [

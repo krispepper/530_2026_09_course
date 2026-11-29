@@ -66,7 +66,7 @@ class Test_getEvaluationFormInfo:
 
 # Tests the function getEnrollmentId.
 class Test_getEnrollmentId:
-    validStudentID = "STU001"
+    validStudentID = "KAH001" # user choice edited by faith
     invalidStudentID = "NOPE12"
     emptyStudentID = ""
     validCourseId = "530"
@@ -82,7 +82,7 @@ class Test_getEnrollmentId:
 
     def test_AllValid(self):
         """Check that the function returns ."""
-        assert getEnrollmentId(self.validStudentID, self.validCourseId, self.validSecId, self.validTerm) == {'enrollID': 1}
+        assert getEnrollmentId(self.validStudentID, self.validCourseId, self.validSecId, self.validTerm) == {'enrollID': 3}
 
     def test_invalidStudentID(self):
         """Check that the function returns that the enrollment ID was not found due to an invalid student ID."""
