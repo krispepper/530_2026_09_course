@@ -849,7 +849,7 @@ def getCourseListDeptChair(userID: str) -> list[dict]:
     """
     Function returns a list of course information for a given instructor.
         
-    argss: 
+    args: 
         userID (str): id of user
     return: 
         courses (list[dict]): course information (name, course, sec, term) for courses of an instructor 
@@ -1023,7 +1023,7 @@ def submitEvaluation(studentID, response, created_at, last_modified, enrollID, f
 
 # Add (like an import) 10 Standard Questions (these are on every form) to the database 
 # double check 
-def add_standardQuestions(eval_ID): 
+def add_standardQuestions(eval_ID, requiredQuestions): 
     db = getDB()
     cursor = db.cursor()
 
@@ -1043,16 +1043,29 @@ def add_standardQuestions(eval_ID):
         (10, eval_ID, "What suggestions do you have for improving this course?", "shortText", "misc", None)
                 ]
 
-    print("STANDARD QUESTIONS INSERTED")
-
     cursor.executemany(query, questions)
     db.commit()
+
+    # add required true to questions in requiredQuestions
+    if requiredQuestions:
+        placeholders = ", ".join(["%s"] * len(requiredQuestions))
+        updateRequiredQuery = (
+            "UPDATE formField " 
+            "SET required = 1 " 
+            "WHERE evalID = %s "
+            f"AND fieldID in ({placeholders})"
+        )
+        cursor.execute(updateRequiredQuery, (eval_ID, *requiredQuestions))
+        db.commit()
+
+    # print after commiting insertion
+    print("STANDARD QUESTIONS INSERTED")
 
     cursor.close()
     db.close()
 
 # Allows a Department Chair to create an evaluation 
-def createEvaluation(evalID, creator, secID, courseID, term, customName, deadline):
+def createEvaluation(evalID, creator, secID, courseID, term, customName, deadline, requiredQuestions):
     db = getDB()
     cursor = db.cursor()
 
@@ -1076,7 +1089,7 @@ def createEvaluation(evalID, creator, secID, courseID, term, customName, deadlin
     cursor.execute(query, (evalID, creator, secID, courseID, term, customName, deadline))
     db.commit()
 
-    add_standardQuestions(evalID)
+    add_standardQuestions(evalID, requiredQuestions)
 
     cursor.close()
     db.close()
