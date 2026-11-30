@@ -21,7 +21,7 @@ Once app is running, conduct the below User Acceptance Tests:
 
 **Sprint 3 Tests**
 
-__Issue Fix: User Login Distinguishes Matching Names__
+__Issue Fix: User Login Distinguishes Matching Names__  # Test STudent no longer exists so not just how to edit this one. :) 
 - Open the application.
 - Navigate to the login page.
 - Open dropdown when selecting a user
@@ -37,7 +37,7 @@ __Roster from course list__
 * can repeat for Dept chair signing in as "Test DeptChair", but it is not needed
 
 (student)
-- login as "Test Student"
+- login as "Noah Kahan"
 - click "VIEW COURSE LIST"
 - confirm there is no roster link
 
