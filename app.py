@@ -26,7 +26,6 @@ from database import (
     getUserRole,
     getUsersInfo,
     submitEvaluation,
-<<<<<<< HEAD
     createEvaluation,
     getDept,
     getDeptAbbreviation, 
@@ -37,9 +36,6 @@ from database import (
     getDeptSectionSubmissions,
     )
 
-=======
-)
->>>>>>> LimitStudentsSubmittingEvaluations
 from evaluation import getUniqueEvalList
 from export import exportCSVCourse, exportXlsxCourse
 
@@ -87,7 +83,6 @@ def home(userID):
         userName = getUserNameFromId(userID)
         firstName = userName["firstName"]
         lastName = userName["lastName"]
-<<<<<<< HEAD
         if userRole == ROLE.deptChair.value:
           isDeptChair = True
         else:
@@ -102,9 +97,7 @@ def home(userID):
           isDeptChair = isDeptChair, 
           userRole = userRole
         )
-=======
         return render_template('homepage.html', userID = userID, firstName = firstName, lastName = lastName, userRole = userRole)
->>>>>>> LimitStudentsSubmittingEvaluations
     else:
         # return error message; will appear if user attempts to type in url with an invalid userID
         return render_template("error.html", msg = "Error reaching homepage. User ID specified does not exist.")
@@ -223,14 +216,11 @@ def viewEvaluationsList(userID):
             ROLE=ROLE
             ) # go back and check ROLE = ROLE 
     
-<<<<<<< HEAD
     # Only student and instructor evaluations need to be made unique
     if role != ROLE.deptChair.value:
         evals = getUniqueEvalList(evals)
-=======
     # get unique evaluations
     evals = getUniqueEvalList(evals)
->>>>>>> LimitStudentsSubmittingEvaluations
 
     # render view for viewEvaluations
     return render_template(
@@ -241,7 +231,6 @@ def viewEvaluationsList(userID):
         ROLE=ROLE
         )
 
-<<<<<<< HEAD
 @app.route("/view-dept-section/<userID>/<evalID>", strict_slashes=False)
 def viewDeptSection(userID, evalID):
     """Display students who submitted evaluations for a section."""
@@ -264,8 +253,6 @@ def viewDeptSection(userID, evalID):
         userID=userID,
         evalID=evalID
     )
-=======
->>>>>>> LimitStudentsSubmittingEvaluations
 
 @app.route("/view-evals/<userID>/<evalID>", defaults={"studentID": ""}, strict_slashes=False)
 @app.route("/view-evals/<userID>/<studentID>/<evalID>", strict_slashes=False)
@@ -294,7 +281,6 @@ def viewEvaluation(studentID, evalID, userID):
             role=role, 
             ROLE=ROLE
             )
-<<<<<<< HEAD
 
     # Note: Department chair does not have student response timestamps
     if role == ROLE.deptChair.value:
@@ -312,11 +298,9 @@ def viewEvaluation(studentID, evalID, userID):
 
     created_at=next( (field["created_at"] for field in eval if field["created_at"] is not None),
         None )
-=======
     
     # get created timestamp
     created_at=eval[0]["created_at"]
->>>>>>> LimitStudentsSubmittingEvaluations
 
     # Get latest modified timestamp
     if [field["last_modified"] for field in eval if field["last_modified"]]:
