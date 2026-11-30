@@ -147,28 +147,6 @@ def evaluationSubmissionHandler(userID):
     # If nothing went wrong, we return a success message
     return render_template("studentEvalSubmission.html", formData = formData, userID = userID, submissionStatus = submissionStatus)
 
-@app.route("/instructor")
-def instructor(): 
-    return "I hope they liked me (ᵕó_ò)"
-
-@app.route("/admin")
-def admin(): 
-    return "Who's doing well ಠ_ಠ"
-
-# just to test if app can connect to DBs
-@app.route("/database-check")
-def dbCheck(): 
-    testdb = getDB()
-    testcursor = testdb.cursor()
-    query = "SELECT * FROM smithing;"
-    print(query)
-    testcursor.execute(query)
-    DBresult_dict = testcursor.fetchall()
-    testcursor.close()
-    testdb.close()
-
-    return f"DB: {DBresult_dict[0][0]}"
-
 @app.route("/view-evals-list/<userID>", strict_slashes=False)
 def viewEvaluationsList(userID):
     """Route for viewing evaluation list."""
