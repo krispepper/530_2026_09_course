@@ -906,9 +906,26 @@ def getEvaluationFormInfo(courseID, secID, term) -> str:
     usercursor = userDB.cursor(dictionary=True)
 
     # query that gathers the return info based on the parameters.
-    query = "select evaluation.evalID, formField.title, formField.fieldType, formField.fieldID, formField.options, formField.fieldSubject from evaluation inner join formField on (evaluation.evalID = formField.evalID) INNER JOIN sections ON (evaluation.courseID = sections.courseID AND evaluation.secID = sections.secID AND evaluation.term = sections.term) WHERE evaluation.courseID = %s AND evaluation.secID = %s AND evaluation.term = %s;"
-
-
+    query = (
+        "SELECT "
+            "e.evalID, "
+            "ff.title, "
+            "ff.fieldType, "
+            "ff.fieldID, "
+            "ff.options, "
+            "ff.fieldSubject, " 
+            "ff.required "
+        "FROM evaluation AS e "
+        "INNER JOIN formField AS ff "
+        "ON (e.evalID = ff.evalID) "
+        "INNER JOIN sections AS s "
+        "ON (e.courseID = s.courseID "
+            "AND e.secID = s.secID "
+            "AND e.term = s.term) "
+        "WHERE e.courseID = %s "
+            "AND e.secID = %s "
+            "AND e.term = %s"
+    )
     usercursor.execute(query, (courseID, secID, term,))
     DBresult_array = usercursor.fetchall() # get all the data
 
