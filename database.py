@@ -414,14 +414,12 @@ def getEvalListInstructor(instructorID: str) -> list[dict]:
 
     placeholders = ", ".join(["%s"] * len(evalIDs_list))
 
-<<<<<<< HEAD
     queryResponses = (
             "SELECT * "
             "FROM evalResponse "
             f"WHERE evalID IN ({placeholders}) "
             "ORDER BY evalID"
         )
-=======
 def getEvalListStudent(studentID: str) -> list[dict]:
     """ 
     Function returns a dict with eval responses associated with a given student.
@@ -435,7 +433,6 @@ def getEvalListStudent(studentID: str) -> list[dict]:
     evalDB = getDB()
     # cursor fetch will return as dict
     evalcursor = evalDB.cursor(dictionary=True)
->>>>>>> LimitStudentsSubmittingEvaluations
 
     evalcursor.execute(queryResponses, tuple(evalIDs_list))
     evalResponses = evalcursor.fetchall()
@@ -988,7 +985,6 @@ def submitEvaluation(studentID, response, created_at, last_modified, enrollID, f
     except Exception: # If ANYTHING goes wrong, roll back the changes & return error message.
         userDB.rollback()
         return "An error occured while submitting your course evaluation form. :'("
-<<<<<<< HEAD
 
 # Add (like an import) 10 Standard Questions (these are on every form) to the database 
 # double check 
@@ -1308,5 +1304,3 @@ def getDeptSectionSubmissions(userID: str, evalID: str) -> list[dict]:
     db.close()
 
     return submissions
-=======
->>>>>>> LimitStudentsSubmittingEvaluations
