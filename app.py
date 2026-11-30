@@ -5,7 +5,7 @@ from dotenv import load_dotenv
 from flask import Flask, redirect, render_template, request, send_file, url_for
 import os
 
-from constants import ROLE
+from constants import ROLE, standardQuestions
 from database import (
     canViewRoster,
     getCourseDept,
@@ -442,9 +442,12 @@ def createEvaluationForm(userID):
         selectedSection = request.form["section"]
         courseID, secID, term = selectedSection.split("|")
 
+        # get selected required questions
+        requiredQuestions = request.form.getlist("requireResponse")
+
         # generate evaluation ID + get department abbreviation
         dept = getDept(userID)
-        deptAbbrev = getDeptAbbreviation(dept)
+        deptAbbrev = getCourseDept(courseID) 
 
         evalID = f"{deptAbbrev}-{courseID}-{secID}-{term}"
 
@@ -454,7 +457,7 @@ def createEvaluationForm(userID):
         if deadline == "":
             deadline = None
 
-        result = createEvaluation(evalID, creator, secID, courseID, term, customName, deadline)
+        result = createEvaluation(evalID, creator, secID, courseID, term, customName, deadline, requiredQuestions)
 
         if result != evalID:
             return render_template(
@@ -472,11 +475,20 @@ def createEvaluationForm(userID):
             courses=courses,
             success="Evaluation was successfully created with the 10 standard questions!" )
 
+    # if dept chair has no courses 
+    if isinstance(courses, str):
+        return render_template(
+            "createEvaluation.html",
+            userID=userID,
+            nocourses=courses,
+            )
+    
     # handle GET requests 
     return render_template(
         "createEvaluation.html",
         userID=userID,
-        courses=courses,)
+        courses=courses,
+        standardQuestions=standardQuestions)
 
 if __name__ == "__main__": 
     app.run(debug=True, use_reloader=False, port=PORT)
