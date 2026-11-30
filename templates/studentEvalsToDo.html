@@ -6,6 +6,9 @@
 
 <h1>Evaluations Page</h1>
 <p>{{msg}}</p>
+{% if noEvals %}
+        <div class="alert alert-info" role="alert"> {{ noEvals }} </div>
+{% else %}
 <br>
 <div class="d-flex justify-content-center align-items-center">
     <div>
@@ -23,5 +26,6 @@
         {% endfor %}
     </div>
 </div>
+{% endif %}
 
 {% endblock %}

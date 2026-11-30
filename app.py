@@ -106,6 +106,10 @@ def home(userID):
 def student(userID):
     funny = "Time to evaluate your Professor 0.o" # I am laughter
     courseInfo = getCourseListStudent(userID) # gathers courses a student is in
+    # if no courses
+    if isinstance(courseInfo, str):
+        return render_template("studentEvalsToDo.html", noEvals = courseInfo, userID = userID)
+    # if courses
     return render_template("studentEvalsToDo.html", msg = funny, userID = userID, courseInfo = courseInfo)
 
 # Where students fill out an evaluation form for a selected class.
