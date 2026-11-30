@@ -57,7 +57,6 @@ __Blocked from Roster__
 - edit the url, change "F26" to "S27"
 - confirm a message is shown letting you know you don't have access to the roster
 
-<<<<<<< HEAD
 
 __Department View__  -Faith
 
@@ -112,11 +111,3 @@ __Create Evaluation__ - Faith
 - Confirm all 10 standard questions are displayed.
 - Compare the standard questions in both evaluations.
 - Confirm that both evaluations contain the same set of standard questions.
-=======
-__Students can only submit 1 evaluation per class__
-- start app if not already running
-- login as "different Student"
-- click on "VIEW COURSE LIST" and select "Software Engineering Methodology" sec = 050 and term = "F26"
-- Try submitting an evaluation, it should show an error message
-- Try again with a student/class combination with no submissions, and the submission should go through
->>>>>>> LimitStudentsSubmittingEvaluations
