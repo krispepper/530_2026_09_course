@@ -5,7 +5,7 @@ from dotenv import load_dotenv
 from flask import Flask, redirect, render_template, request, send_file, url_for
 import os
 
-from constants import ROLE
+from constants import ROLE, standardQuestions
 from database import (
     canViewRoster,
     getCourseDept,
@@ -99,6 +99,7 @@ def home(userID):
           userRole = userRole,
           globalRole = userRole
         )
+        return render_template('homepage.html', userID = userID, firstName = firstName, lastName = lastName, userRole = userRole)
     else:
         # return error message; will appear if user attempts to type in url with an invalid userID
         return render_template("error.html", msg = "Error reaching homepage. User ID specified does not exist.", globalRole = userRole)
@@ -112,7 +113,12 @@ def student(userID):
     relatedView = True
     name = getUserNameFromId(userID)
     if role == "stu":
-        return render_template("studentEvalsToDo.html", msg = funny, userID = userID, courseInfo = courseInfo, relatedView = relatedView, firstName = name["firstName"], lastName = name["lastName"], globalRole = role)
+        # if no courses
+        if isinstance(courseInfo, str):
+            return render_template("studentEvalsToDo.html", noEvals = courseInfo, userID = userID, relatedView = relatedView, firstName = name["firstName"], lastName = name["lastName"], globalRole = role)
+        # if courses
+        else:
+            return render_template("studentEvalsToDo.html", msg = funny, userID = userID, courseInfo = courseInfo, relatedView = relatedView, firstName = name["firstName"], lastName = name["lastName"], globalRole = role)
     else:
         relatedView = False
         return render_template("studentEvalsToDo.html", msg = funny, userID = userID, relatedView = relatedView, firstName = name["firstName"], lastName = name["lastName"], globalRole = role)
@@ -167,28 +173,6 @@ def evaluationSubmissionHandler(userID):
     # If nothing went wrong, we return a success message
     return render_template("studentEvalSubmission.html", formData = formData, userID = userID, submissionStatus = submissionStatus, globalRole = role)
 
-@app.route("/instructor")
-def instructor(): 
-    return "I hope they liked me (ᵕó_ò)"
-
-@app.route("/admin")
-def admin(): 
-    return "Who's doing well ಠ_ಠ"
-
-# just to test if app can connect to DBs
-@app.route("/database-check")
-def dbCheck(): 
-    testdb = getDB()
-    testcursor = testdb.cursor()
-    query = "SELECT * FROM smithing;"
-    print(query)
-    testcursor.execute(query)
-    DBresult_dict = testcursor.fetchall()
-    testcursor.close()
-    testdb.close()
-
-    return f"DB: {DBresult_dict[0][0]}"
-
 @app.route("/view-evals-list/<userID>", strict_slashes=False)
 def viewEvaluationsList(userID):
     """Route for viewing evaluation list."""
@@ -241,6 +225,8 @@ def viewEvaluationsList(userID):
     # Only student and instructor evaluations need to be made unique
     if role != ROLE.deptChair.value:
         evals = getUniqueEvalList(evals)
+    # get unique evaluations
+    evals = getUniqueEvalList(evals)
 
     # render view for viewEvaluations
     return render_template(
@@ -337,6 +323,9 @@ def viewEvaluation(studentID, evalID, userID):
 
     created_at=next( (field["created_at"] for field in eval if field["created_at"] is not None),
         None )
+    
+    # get created timestamp
+    created_at=eval[0]["created_at"]
 
     # Get latest modified timestamp
     if [field["last_modified"] for field in eval if field["last_modified"]]:
@@ -517,9 +506,12 @@ def createEvaluationForm(userID):
         selectedSection = request.form["section"]
         courseID, secID, term = selectedSection.split("|")
 
+        # get selected required questions
+        requiredQuestions = request.form.getlist("requireResponse")
+
         # generate evaluation ID + get department abbreviation
         dept = getDept(userID)
-        deptAbbrev = getDeptAbbreviation(dept)
+        deptAbbrev = getCourseDept(courseID) 
 
         evalID = f"{deptAbbrev}-{courseID}-{secID}-{term}"
 
@@ -529,7 +521,7 @@ def createEvaluationForm(userID):
         if deadline == "":
             deadline = None
 
-        result = createEvaluation(evalID, creator, secID, courseID, term, customName, deadline)
+        result = createEvaluation(evalID, creator, secID, courseID, term, customName, deadline, requiredQuestions)
 
         if result != evalID:
             return render_template(
@@ -549,12 +541,21 @@ def createEvaluationForm(userID):
             success="Evaluation was successfully created with the 10 standard questions!",
             globalRole = role)
 
+    # if dept chair has no courses 
+    if isinstance(courses, str):
+        return render_template(
+            "createEvaluation.html",
+            userID=userID,
+            nocourses=courses,
+            )
+    
     # handle GET requests 
     return render_template(
         "createEvaluation.html",
         userID=userID,
         courses=courses,
-        globalRole = role)
+        globalRole = role,
+        standardQuestions=standardQuestions)
 
 if __name__ == "__main__": 
     app.run(debug=True, use_reloader=False, port=PORT)

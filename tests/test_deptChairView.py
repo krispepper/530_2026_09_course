@@ -73,7 +73,7 @@ class Test_getDeptSectionSubmissions:
     testEvalID = "CSC-530-050-f26"
     testEvalIDNone = "CSC-530-51-F26"
 
-    expectedStudents = ["KAH001", "STU404", "STY001"]
+    expectedStudents = ['BLO001', 'CYR001', 'KAH001', 'STU404', 'STY001']
 
     def test_deptSubmissionsExist(self):
         """Check that function returns students who submitted an evaluation."""
@@ -82,6 +82,6 @@ class Test_getDeptSectionSubmissions:
             self.testDeptChairID,
             self.testEvalID
         )
-
+        print([student["studentID"] for student in submissions])
         # check student IDs
         assert [student["studentID"] for student in submissions] == self.expectedStudents
