@@ -4,13 +4,13 @@ Members:
 Carrie Smithing, Faith Mock, Hugo Ledesma, Ryan Maselli
 ***
 ### Quick links
-[Clone GitHub](#clone-github)
-[Set up venv](#set-up-venv)
-[Activate venv](#activate-venv-with-one-of-the-following)
-[Install requirements](#install-requirements)
-[Set up .env](#set-up-env-file)
-[Running application](#running-the-application)
-[Running pytest](#running-pytest)
+[Clone GitHub](#clone-github) |
+[Set up venv](#set-up-venv) |
+[Activate venv](#activate-venv-with-one-of-the-following) |
+[Install requirements](#install-requirements) |
+[Set up .env](#set-up-env-file) |
+[Running application](#running-the-application) |
+[Running pytest](#running-pytest) |
 [User Acceptance Test Links](#user-acceptance-testing)
 ## Clone GitHub
 * Navigate to directory you want to clone GitHub repository into 
