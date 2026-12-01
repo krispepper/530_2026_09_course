@@ -24,7 +24,8 @@ class Test_getEvaluationFormInfo:
                 'fieldType': 'int', 
                 'fieldID': 1, 
                 'options': None, 
-                'fieldSubject': 'misc'
+                'fieldSubject': 'misc',
+                'required': 0
             }, 
             {
                 'evalID': 'PHY-428-001-S27', 
@@ -32,7 +33,8 @@ class Test_getEvaluationFormInfo:
                 'fieldType': 'shortText', 
                 'fieldID': 2, 
                 'options': None, 
-                'fieldSubject': 'misc'
+                'fieldSubject': 'misc',
+                'required': 0
             }
         ]
         results = getEvaluationFormInfo(self.validCourseId, self.validSecId, self.validTerm)

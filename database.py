@@ -393,7 +393,14 @@ def getEvalListInstructor(instructorID: str) -> list[dict]:
 
     # query for getting evaluation responses
     queryResponses = (
-        "SELECT * "
+        "SELECT evalResponseID, "
+                "studentID, "
+                "response, "
+                "created_at, "
+                "last_modified, "
+                "enrollID, "
+                "fieldID, "
+                "evalID "
         "FROM evalResponse "
         f"WHERE evalID IN ({placeholders}) "
         "ORDER BY evalID"
@@ -415,7 +422,14 @@ def getEvalListInstructor(instructorID: str) -> list[dict]:
     placeholders = ", ".join(["%s"] * len(evalIDs_list))
 
     queryResponses = (
-            "SELECT * "
+            "SELECT evalResponseID, "
+                "studentID, "
+                "response, "
+                "created_at, "
+                "last_modified, "
+                "enrollID, "
+                "fieldID, "
+                "evalID "
             "FROM evalResponse "
             f"WHERE evalID IN ({placeholders}) "
             "ORDER BY evalID"
@@ -501,7 +515,14 @@ def getEvalListDeptChair(deptChairID: str) -> list[dict]:
 
     # query for getting evaluation responses
     queryResponses = (
-        "SELECT * "
+        "SELECT evalResponseID, "
+                "studentID, "
+                "response, "
+                "created_at, "
+                "last_modified, "
+                "enrollID, "
+                "fieldID, "
+                "evalID "
         "FROM evalResponse "
         f"WHERE evalID IN ({placeholders}) "
         "ORDER BY evalID"
@@ -571,7 +592,14 @@ def getEvalByClass(courseID: int, secID: int, term: str) -> list[dict]:
         # this needed to be changed because it was checking evaluations with responses, 
         # but when they're just created they dont have responses. 
     queryEvalIDs = (
-         "SELECT * FROM evaluation "
+         "SELECT evalID, "
+            "creator, "
+            "secID, "
+            "courseID, "
+            "term, "
+            "customName, "
+            "deadline "
+         "FROM evaluation "
          "WHERE courseID = %s "
          "AND secID = %s AND term = %s"
         )
@@ -815,7 +843,7 @@ def getCourseListDeptChair(userID: str) -> list[dict]:
     """
     Function returns a list of course information for a given instructor.
         
-    argss: 
+    args: 
         userID (str): id of user
     return: 
         courses (list[dict]): course information (name, course, sec, term) for courses of an instructor 
@@ -872,9 +900,26 @@ def getEvaluationFormInfo(courseID, secID, term) -> str:
     usercursor = userDB.cursor(dictionary=True)
 
     # query that gathers the return info based on the parameters.
-    query = "select evaluation.evalID, formField.title, formField.fieldType, formField.fieldID, formField.options, formField.fieldSubject from evaluation inner join formField on (evaluation.evalID = formField.evalID) INNER JOIN sections ON (evaluation.courseID = sections.courseID AND evaluation.secID = sections.secID AND evaluation.term = sections.term) WHERE evaluation.courseID = %s AND evaluation.secID = %s AND evaluation.term = %s;"
-
-
+    query = (
+        "SELECT "
+            "e.evalID, "
+            "ff.title, "
+            "ff.fieldType, "
+            "ff.fieldID, "
+            "ff.options, "
+            "ff.fieldSubject, " 
+            "ff.required "
+        "FROM evaluation AS e "
+        "INNER JOIN formField AS ff "
+        "ON (e.evalID = ff.evalID) "
+        "INNER JOIN sections AS s "
+        "ON (e.courseID = s.courseID "
+            "AND e.secID = s.secID "
+            "AND e.term = s.term) "
+        "WHERE e.courseID = %s "
+            "AND e.secID = %s "
+            "AND e.term = %s"
+    )
     usercursor.execute(query, (courseID, secID, term,))
     DBresult_array = usercursor.fetchall() # get all the data
 
@@ -988,7 +1033,7 @@ def submitEvaluation(studentID, response, created_at, last_modified, enrollID, f
 
 # Add (like an import) 10 Standard Questions (these are on every form) to the database 
 # double check 
-def add_standardQuestions(eval_ID): 
+def add_standardQuestions(eval_ID, requiredQuestions): 
     db = getDB()
     cursor = db.cursor()
 
@@ -1008,16 +1053,29 @@ def add_standardQuestions(eval_ID):
         (10, eval_ID, "What suggestions do you have for improving this course?", "shortText", "misc", None)
                 ]
 
-    print("STANDARD QUESTIONS INSERTED")
-
     cursor.executemany(query, questions)
     db.commit()
+
+    # add required true to questions in requiredQuestions
+    if requiredQuestions:
+        placeholders = ", ".join(["%s"] * len(requiredQuestions))
+        updateRequiredQuery = (
+            "UPDATE formField " 
+            "SET required = 1 " 
+            "WHERE evalID = %s "
+            f"AND fieldID in ({placeholders})"
+        )
+        cursor.execute(updateRequiredQuery, (eval_ID, *requiredQuestions))
+        db.commit()
+
+    # print after commiting insertion
+    print("STANDARD QUESTIONS INSERTED")
 
     cursor.close()
     db.close()
 
 # Allows a Department Chair to create an evaluation 
-def createEvaluation(evalID, creator, secID, courseID, term, customName, deadline):
+def createEvaluation(evalID, creator, secID, courseID, term, customName, deadline, requiredQuestions):
     db = getDB()
     cursor = db.cursor()
 
@@ -1041,7 +1099,7 @@ def createEvaluation(evalID, creator, secID, courseID, term, customName, deadlin
     cursor.execute(query, (evalID, creator, secID, courseID, term, customName, deadline))
     db.commit()
 
-    add_standardQuestions(evalID)
+    add_standardQuestions(evalID, requiredQuestions)
 
     cursor.close()
     db.close()
@@ -1166,7 +1224,14 @@ def getEvalListInstructor(instructorID: str) -> list[dict]:
     placeholders = ", ".join(["%s"] * len(evalIDs_list))
 
     queryResponses = (
-        "SELECT * "
+        "SELECT evalResponseID, "
+                "studentID, "
+                "response, "
+                "created_at, "
+                "last_modified, "
+                "enrollID, "
+                "fieldID, "
+                "evalID "
         "FROM evalResponse "
         f"WHERE evalID IN ({placeholders}) "
         "ORDER BY evalID"
@@ -1191,7 +1256,14 @@ def getEvalListStudent(studentID: str) -> list[dict]:
     evalcursor = evalDB.cursor(dictionary=True)
 
     query = (
-        "SELECT * "
+        "SELECT evalResponseID, "
+                "studentID, "
+                "response, "
+                "created_at, "
+                "last_modified, "
+                "enrollID, "
+                "fieldID, "
+                "evalID "
         "FROM evalResponse "
         "WHERE studentID = %s "
         "ORDER BY evalID, studentID, fieldID"

@@ -5,7 +5,7 @@ from dotenv import load_dotenv
 from flask import Flask, redirect, render_template, request, send_file, url_for
 import os
 
-from constants import ROLE
+from constants import ROLE, standardQuestions
 from database import (
     canViewRoster,
     getCourseDept,
@@ -107,6 +107,10 @@ def home(userID):
 def student(userID):
     funny = "Time to evaluate your Professor 0.o" # I am laughter
     courseInfo = getCourseListStudent(userID) # gathers courses a student is in
+    # if no courses
+    if isinstance(courseInfo, str):
+        return render_template("studentEvalsToDo.html", noEvals = courseInfo, userID = userID)
+    # if courses
     return render_template("studentEvalsToDo.html", msg = funny, userID = userID, courseInfo = courseInfo)
 
 # Where students fill out an evaluation form for a selected class.
@@ -147,28 +151,6 @@ def evaluationSubmissionHandler(userID):
 
     # If nothing went wrong, we return a success message
     return render_template("studentEvalSubmission.html", formData = formData, userID = userID, submissionStatus = submissionStatus)
-
-@app.route("/instructor")
-def instructor(): 
-    return "I hope they liked me (ᵕó_ò)"
-
-@app.route("/admin")
-def admin(): 
-    return "Who's doing well ಠ_ಠ"
-
-# just to test if app can connect to DBs
-@app.route("/database-check")
-def dbCheck(): 
-    testdb = getDB()
-    testcursor = testdb.cursor()
-    query = "SELECT * FROM smithing;"
-    print(query)
-    testcursor.execute(query)
-    DBresult_dict = testcursor.fetchall()
-    testcursor.close()
-    testdb.close()
-
-    return f"DB: {DBresult_dict[0][0]}"
 
 @app.route("/view-evals-list/<userID>", strict_slashes=False)
 def viewEvaluationsList(userID):
@@ -470,9 +452,12 @@ def createEvaluationForm(userID):
         selectedSection = request.form["section"]
         courseID, secID, term = selectedSection.split("|")
 
+        # get selected required questions
+        requiredQuestions = request.form.getlist("requireResponse")
+
         # generate evaluation ID + get department abbreviation
         dept = getDept(userID)
-        deptAbbrev = getDeptAbbreviation(dept)
+        deptAbbrev = getCourseDept(courseID) 
 
         evalID = f"{deptAbbrev}-{courseID}-{secID}-{term}"
 
@@ -482,7 +467,7 @@ def createEvaluationForm(userID):
         if deadline == "":
             deadline = None
 
-        result = createEvaluation(evalID, creator, secID, courseID, term, customName, deadline)
+        result = createEvaluation(evalID, creator, secID, courseID, term, customName, deadline, requiredQuestions)
 
         if result != evalID:
             return render_template(
@@ -500,11 +485,20 @@ def createEvaluationForm(userID):
             courses=courses,
             success="Evaluation was successfully created with the 10 standard questions!" )
 
+    # if dept chair has no courses 
+    if isinstance(courses, str):
+        return render_template(
+            "createEvaluation.html",
+            userID=userID,
+            nocourses=courses,
+            )
+    
     # handle GET requests 
     return render_template(
         "createEvaluation.html",
         userID=userID,
-        courses=courses,)
+        courses=courses,
+        standardQuestions=standardQuestions)
 
 if __name__ == "__main__": 
     app.run(debug=True, use_reloader=False, port=PORT)
