@@ -97,6 +97,7 @@ def home(userID):
           isDeptChair = isDeptChair, 
           userRole = userRole
         )
+        return render_template('homepage.html', userID = userID, firstName = firstName, lastName = lastName, userRole = userRole)
     else:
         # return error message; will appear if user attempts to type in url with an invalid userID
         return render_template("error.html", msg = "Error reaching homepage. User ID specified does not exist.")
@@ -200,6 +201,8 @@ def viewEvaluationsList(userID):
     # Only student and instructor evaluations need to be made unique
     if role != ROLE.deptChair.value:
         evals = getUniqueEvalList(evals)
+    # get unique evaluations
+    evals = getUniqueEvalList(evals)
 
     # render view for viewEvaluations
     return render_template(
@@ -277,6 +280,9 @@ def viewEvaluation(studentID, evalID, userID):
 
     created_at=next( (field["created_at"] for field in eval if field["created_at"] is not None),
         None )
+    
+    # get created timestamp
+    created_at=eval[0]["created_at"]
 
     # Get latest modified timestamp
     if [field["last_modified"] for field in eval if field["last_modified"]]:

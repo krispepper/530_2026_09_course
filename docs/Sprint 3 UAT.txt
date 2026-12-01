@@ -136,8 +136,14 @@ __required eval form fields__
 - submit the form 
     - [ ] confirm it was submitted
 
-
 __no to do evals__
 - Login as (or switch user to) a student with no evaluations to submit
 - click on "students, see ur evals here!!" 
     - [ ] confirm there is an alert letting you know you have no evaluations to fillout
+    
+__Students can only submit 1 evaluation per class__
+- start app if not already running
+- login as "different Student"
+- click on "VIEW COURSE LIST" and select "Software Engineering Methodology" sec = 050 and term = "F26"
+- Try submitting an evaluation, it should show an error message
+- Try again with a student/class combination with no submissions, and the submission should go through
