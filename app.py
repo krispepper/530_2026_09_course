@@ -110,11 +110,12 @@ def student(userID):
     courseInfo = getCourseListStudent(userID) # gathers courses a student is in
     role = getUserRole(userID)
     relatedView = True
+    name = getUserNameFromId(userID)
     if role == "stu":
-        return render_template("studentEvalsToDo.html", msg = funny, userID = userID, courseInfo = courseInfo, relatedView = relatedView, globalRole = role)
+        return render_template("studentEvalsToDo.html", msg = funny, userID = userID, courseInfo = courseInfo, relatedView = relatedView, firstName = name["firstName"], lastName = name["lastName"], globalRole = role)
     else:
         relatedView = False
-        return render_template("studentEvalsToDo.html", msg = funny, userID = userID, relatedView = relatedView, globalRole = role)
+        return render_template("studentEvalsToDo.html", msg = funny, userID = userID, relatedView = relatedView, firstName = name["firstName"], lastName = name["lastName"], globalRole = role)
 
 # Where students fill out an evaluation form for a selected class.
 @app.route("/student/<userID>/eval-<courseID>-<secID>-<term>")
