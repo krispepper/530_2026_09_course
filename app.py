@@ -34,6 +34,7 @@ from database import (
     getDeptEvaluationCourses,
     getDeptCourseSections,
     getDeptSectionSubmissions,
+    getEvaluationInstructorAndChair
     )
 
 from evaluation import getUniqueEvalList
@@ -106,7 +107,13 @@ def home(userID):
 def student(userID):
     funny = "Time to evaluate your Professor 0.o" # I am laughter
     courseInfo = getCourseListStudent(userID) # gathers courses a student is in
-    return render_template("studentEvalsToDo.html", msg = funny, userID = userID, courseInfo = courseInfo)
+    role = getUserRole(userID)
+    relatedView = True
+    if role == "stu":
+        return render_template("studentEvalsToDo.html", msg = funny, userID = userID, courseInfo = courseInfo, relatedView = relatedView)
+    else:
+        relatedView = False
+        return render_template("studentEvalsToDo.html", msg = funny, userID = userID, relatedView = relatedView)
 
 # Where students fill out an evaluation form for a selected class.
 @app.route("/student/<userID>/eval-<courseID>-<secID>-<term>")
@@ -118,10 +125,19 @@ def evaluationPage(userID, courseID, secID, term):
     instructorID = getInstructorByCourse(courseID, secID, term)
     instructorName = getUserNameFromId(instructorID)
     courseName = getCourseName(courseID)
-    enrollID = getEnrollmentId(userID, courseID, secID, term)["enrollID"]
+
+    # If a user is trying to fill out an evaluation form that is not supposed to be accessible to them, then they are prevented from filling out the form.
+    relatedView = True
+    enrollmentData = getEnrollmentId(userID, courseID, secID, term)
+    if enrollmentData == "Enrollment ID not found for student.":
+        relatedView = False
+        role = getUserRole(userID)
+        return render_template("fillEvaluationPage.html", userID = userID, role = role, relatedView = relatedView)
+    enrollID = enrollmentData["enrollID"]
+
     fieldAmount = len(evaluationFormData) # The amount of fields an evaluation has
 
-    return render_template("fillEvaluationPage.html", evaluationFormData = evaluationFormData, evalID = evalID, userID = userID, instructorName = instructorName, courseName = courseName, enrollID = enrollID, fieldAmount = fieldAmount)
+    return render_template("fillEvaluationPage.html", evaluationFormData = evaluationFormData, evalID = evalID, userID = userID, instructorName = instructorName, courseName = courseName, enrollID = enrollID, fieldAmount = fieldAmount, relatedView = relatedView)
 
 # Evaluation submission page, regardless of whether insertion was successful or not
 @app.route("/student/<userID>/evaluation-submission-handler", strict_slashes = False, methods=['POST'])
@@ -256,6 +272,20 @@ def viewDeptSection(userID, evalID):
 def viewEvaluation(studentID, evalID, userID):
     """Route for viewing evaluation responses."""
 
+    # Check if the user logged in has access to the form being viewed; if not, then the information is not presented to the user. Can either be the student themself, the instructor, or dept. chair related to the evaluation form.
+    relatedView = True
+    if studentID != "" and userID != studentID:
+        creatorAndChair = getEvaluationInstructorAndChair(studentID, evalID)
+        if userID != creatorAndChair["creator"] and userID != creatorAndChair["chair"]:
+            relatedView = False
+            return render_template(
+                "viewEvaluation.html", 
+                evalID=evalID,
+                studentID=studentID,
+                userID=userID, 
+                relatedView = relatedView
+            )
+
     role = getUserRole(userID)
 
     # Want to ensure this new form shows even when not filled in 
@@ -276,7 +306,8 @@ def viewEvaluation(studentID, evalID, userID):
             studentID=studentID,
             userID=userID, 
             role=role, 
-            ROLE=ROLE
+            ROLE=ROLE,
+            relatedView = relatedView
             )
 
     # Note: Department chair does not have student response timestamps
@@ -312,7 +343,8 @@ def viewEvaluation(studentID, evalID, userID):
         studentID=studentID,
         userID=userID, 
         role=role,
-        ROLE=ROLE
+        ROLE=ROLE,
+        relatedView = relatedView
         )
 
 @app.route("/<userID>/view-roster/<courseID>/<secID>/<term>")

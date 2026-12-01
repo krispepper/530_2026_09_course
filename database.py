@@ -949,7 +949,7 @@ def getEnrollmentId(studentID, courseID, secID, term) -> str:
         return DBresult_dict
     else:
         # return error message
-        return "Enrollment ID not found."
+        return "Enrollment ID not found for student."
 
 # Insert function; adds the results of a student's evaluation form submission to the database
 # Directly manipulates the evalResponse table. Parameters included are all of the fields for the evalResponse table (excluding evalResponseID column, since that one is auto increment)
@@ -1294,3 +1294,28 @@ def getDeptSectionSubmissions(userID: str, evalID: str) -> list[dict]:
     db.close()
 
     return submissions
+
+# Gets the instructor & dept. chair associated with an evaluation form
+# Takes parameters studentID & evalID
+# returns a dictionary of the instructor & chair if it was found, otherwise returns TO BE DETERMINED!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+def getEvaluationInstructorAndChair(studentID, evalID) -> str:
+    # establish DB connection & define cursor
+    userDB = getDB()
+    usercursor = userDB.cursor(dictionary=True)
+
+    # query that gathers the return info based on the parameters.
+    query = "select distinct evaluation.creator, dept.chair FROM evaluation INNER JOIN evalResponse ON (evaluation.evalID = evalResponse.evalID) INNER JOIN courses ON (evaluation.courseID = courses.courseID) INNER JOIN dept ON (courses.deptID = dept.ID) WHERE evalResponse.studentID = %s AND evalResponse.evalID = %s"
+
+
+    usercursor.execute(query, (studentID, evalID,))
+    DBresult_dict = usercursor.fetchone() # get all the data
+
+    # close everything
+    usercursor.close() 
+    userDB.close()
+
+    # Ensure we actually retrieved data.
+    if DBresult_dict != None:
+        return DBresult_dict # array of JSON
+    else:
+        return "Data not found."
