@@ -1007,7 +1007,7 @@ def submitEvaluation(studentID, response, created_at, last_modified, enrollID, f
     )
         
     # check if the student had already submitted an evaluation for a specific course
-    usercursor.execute(existQuery, (studentID, evalID))
+    usercursor.execute(existQuery, (enrollID, evalID))
     evalExists = usercursor.fetchone()
         
     # if yes, error message

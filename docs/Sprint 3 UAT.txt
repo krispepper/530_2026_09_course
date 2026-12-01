@@ -143,7 +143,7 @@ __no to do evals__
     
 __Students can only submit 1 evaluation per class__
 - start app if not already running
-- login as "different Student"
-- click on "VIEW COURSE LIST" and select "Software Engineering Methodology" sec = 050 and term = "F26"
-- Try submitting an evaluation, it should show an error message
+- login as "Miley Cyrus"
+- click on "VIEW COURSE LIST" and select "Quantum Mechanics" sec = 001 and term = "S27"
+- Try submitting an evaluation, it should show the following error message: "Error: You have already submitted an evaluation for this class."
 - Try again with a student/class combination with no submissions, and the submission should go through
