@@ -111,3 +111,33 @@ __Create Evaluation__ - Faith
 - Confirm all 10 standard questions are displayed.
 - Compare the standard questions in both evaluations.
 - Confirm that both evaluations contain the same set of standard questions.
+
+__required eval form fields__
+(has no courses)
+- Login as (or switch user to) Bio Chair (or an alternative who has no courses)
+- click "create evaluation"
+    - [ ] confirm you get an alert message letting you know you have no courses 
+
+(has courses + adding required fields)
+- Login (or switch user to) as CS Chair or Math Chair (both should have a class you can create a form for)
+- click "create evaluation"
+- fill form with desired input 
+- select 1+ evaluation questions to be required for submissions
+- click "create evaluation" 
+** check for if form was created correctly will be covered in the student submission test **
+
+(student submitting with missing required fields)
+- Login as (or switch user to) a student enrolled in the course you created a form for 
+- go to "students, see ur evals here!!" and select the evaluation for the form you created in the last test
+    - [ ] confirm the evaluation fields you selected as required in creation have a red asterisk following their title
+- try to submit the empty form 
+    - [ ] confirm you are prevented from submitting 
+- fill in the required fields and leave 1 of the non-required fields empty 
+- submit the form 
+    - [ ] confirm it was submitted
+
+
+__no to do evals__
+- Login as (or switch user to) a student with no evaluations to submit
+- click on "students, see ur evals here!!" 
+    - [ ] confirm there is an alert letting you know you have no evaluations to fillout
