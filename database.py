@@ -1386,7 +1386,18 @@ def getEvaluationInstructorAndChair(studentID, evalID) -> str:
     usercursor = userDB.cursor(dictionary=True)
 
     # query that gathers the return info based on the parameters.
-    query = "select distinct evaluation.creator, dept.chair FROM evaluation INNER JOIN evalResponse ON (evaluation.evalID = evalResponse.evalID) INNER JOIN courses ON (evaluation.courseID = courses.courseID) INNER JOIN dept ON (courses.deptID = dept.ID) WHERE evalResponse.studentID = %s AND evalResponse.evalID = %s"
+query = (
+        "SELECT distinct e.creator, d.chair "
+        "FROM evaluation AS e "
+        "INNER JOIN evalResponse AS er "
+            "ON (e.evalID = er.evalID) "
+        "INNER JOIN courses as c "
+            "ON (e.courseID = c.courseID) "
+        "INNER JOIN dept AS d "
+            "ON (c.deptID = d.ID) "
+        "WHERE er.studentID = %s "
+            "AND er.evalID = %s"
+    )
 
 
     usercursor.execute(query, (studentID, evalID,))
