@@ -49,7 +49,7 @@ class Test_getEvaluationInstructorAndChair:
     # evalId testing variables
     testValidEvalId = "CSC-530-050-f26" # present in database
     testNonexistantEvalId = "CSC-999-999-F99" # not present in database
-    testBadFormatEvalId = "abcd123abcd123abcd123aaa---" # 6 characters, but improperly formatted
+    testBadFormatEvalId = "abc123abc123---" # 15 characters, but improperly formatted
     testEmptyEvalId = "" # empty
     testValidEvalId2 = "CSC-190-1-F26"
 
