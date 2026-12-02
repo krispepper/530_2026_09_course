@@ -163,7 +163,7 @@ class Test_getSpecEval:
     # variables for mutliple tests
     # IDs for userID (DB ID)
     testEvalID = "CSC-530-050-f26"
-    testStudentID = "STU001"
+    testStudentID = "STU404"
     testStudentIDNone = "STU002"
     testNonexistentID = "DNE000"
     testEmptyID = ""

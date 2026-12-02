@@ -112,6 +112,69 @@ __Create Evaluation__ - Faith
 - Compare the standard questions in both evaluations.
 - Confirm that both evaluations contain the same set of standard questions.
 
+
+
+__Issue Fix: Related Views__
+(Students can no longer do course evaluations for courses they are not in)
+- Navigate to the login page.
+- Login as the user with UserID "STU404".
+    - [] Confirm that the url you are accessing is "/home/STU404".
+- Click on the "students, see ur evals here!!" link in the navbar.
+- Select the "Intro to Video Game Programming" course.
+    - [] Confirm that the url you are redirected to is "/student/STU404/eval-137-1-S27".
+- In the url of the webpage you are viewing, replace "STU404" with "ELE001".
+    - [] Confirm that the url is changed to "/student/ELE001/eval-137-1-S27"
+- The webpage navigated to should give a message telling the user that the form trying to be accessed is a course that the student is not enrolled in.
+
+(Non-students can no longer do course evaluations for courses at all)
+- Navigate to the login page.
+- Login as the user with UserID "STU404".
+    - [] Confirm that the url you are accessing is "/home/STU404".
+- Click on the "students, see ur evals here!!" link in the navbar.
+- Select the "Intro to Video Game Programming" course.
+    - [] Confirm that the url you are redirected to is "/student/STU404/eval-137-1-S27".
+    (Testing admins)
+    - In the url of the webpage you are viewing, replace "STU404" with "ADM001".
+        - [] Confirm that the url is changed to "/student/ADM001/eval-137-1-S27"
+    - The webpage navigated to should give a message telling the user that the user is not a student, and thus cannot submit course evaluations.
+    (Testing instructors)
+    - In the url of the webpage you are viewing, replace "ADM001" with "PEP001".
+        - [] Confirm that the url is changed to "/student/PEP001/eval-137-1-S27"
+    - The webpage navigated to should give a message telling the user that the user is not a student, and thus cannot submit course evaluations.
+    (Testing dept. chairs)
+    - In the url of the webpage you are viewing, replace "PEP001" with "LEU001".
+        - [] Confirm that the url is changed to "/student/LEU001/eval-137-1-S27"
+    - The webpage navigated to should give a message telling the user that the user is not a student, and thus cannot submit course evaluations.
+
+(Only those related to an evaluation may view the evaluation form results)
+- Navigate to the login page.
+- Login as the user with UserID "STU404".
+    - [] Confirm that the url you are accessing is "/home/STU404".
+- Click on the "VIEW EVALUATION LIST" link in the navbar.
+- Select the "CSC-530-050-f26" evaluation.
+    - [] Confirm that the url you are redirected to is "/view-evals/STU404/STU404/CSC-530-050-f26".
+- In the url of the webpage you are viewing, replace the first (left-most) "STU404" with "ELE001".
+    - [] Confirm that the url is changed to "/view-evals/ELE001/STU404/CSC-530-050-f26"
+- The webpage should output a message saying that the page attempting to be accessed is not realted to the user.
+
+(Non-students cannot view any courses to evaluate)
+- Navigate to the login page.
+- Login as the user with UserID "STU404".
+    - [] Confirm that the url you are accessing is "/home/STU404".
+- Click on the "students, see ur evals here!!" link in the navbar.
+    - [] Confirm that the url you are accessing is "/student/STU404".
+- In the url of the webpage you are viewing, replace "STU404" with "PEP001".
+    - [] Confirm that the url is changed to "/student/PEP001"
+- The webpage should output a message saying that the user is using a non-student account, and that only students have courses to evaluate.
+
+(Non-students cannot see the "students, see ur evals here!!" link)
+- Navigate to the login page.
+- Login as the user with UserID "PEP001".
+    - [] Confirm that the url you are accessing is "/home/PEP001".
+- User should not be able to see the "students, see ur evals here!!" link.
+
+
+
 __required eval form fields__
 (has no courses)
 - Login as (or switch user to) Bio Chair (or an alternative who has no courses)

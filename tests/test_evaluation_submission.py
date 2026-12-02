@@ -88,32 +88,32 @@ class Test_getEnrollmentId:
 
     def test_invalidStudentID(self):
         """Check that the function returns that the enrollment ID was not found due to an invalid student ID."""
-        assert getEnrollmentId(self.invalidStudentID, self.validCourseId, self.validSecId, self.validTerm) == "Enrollment ID not found."
+        assert getEnrollmentId(self.invalidStudentID, self.validCourseId, self.validSecId, self.validTerm) == "Enrollment ID not found for student."
 
     def test_emptyStudentID(self):
         """Check that the function returns that the enrollment ID was not found due to an empty student ID."""
-        assert getEnrollmentId(self.emptyStudentID, self.validCourseId, self.validSecId, self.validTerm) == "Enrollment ID not found."
+        assert getEnrollmentId(self.emptyStudentID, self.validCourseId, self.validSecId, self.validTerm) == "Enrollment ID not found for student."
 
     def test_invalidCourseId(self):
         """Check that the function returns that the enrollment ID was not found due to an invalid course ID."""
-        assert getEnrollmentId(self.validStudentID, self.invalidCourseId, self.validSecId, self.validTerm) == "Enrollment ID not found."
+        assert getEnrollmentId(self.validStudentID, self.invalidCourseId, self.validSecId, self.validTerm) == "Enrollment ID not found for student."
 
     def test_emptyCourseId(self):
         """Check that the function returns that the enrollment ID was not found due to an empty course ID."""
-        assert getEnrollmentId(self.validStudentID, self.emptyCourseId, self.validSecId, self.validTerm) == "Enrollment ID not found."
+        assert getEnrollmentId(self.validStudentID, self.emptyCourseId, self.validSecId, self.validTerm) == "Enrollment ID not found for student."
 
     def test_invalidSecId(self):
         """Check that the function returns that the enrollment ID was not found due to an invalid sec ID."""
-        assert getEnrollmentId(self.validStudentID, self.validCourseId, self.invalidSecId, self.validTerm) == "Enrollment ID not found."
+        assert getEnrollmentId(self.validStudentID, self.validCourseId, self.invalidSecId, self.validTerm) == "Enrollment ID not found for student."
 
     def test_emptySecId(self):
         """Check that the function returns that the enrollment ID was not found due to an empty sec ID."""
-        assert getEnrollmentId(self.validStudentID, self.validCourseId, self.emptySecId, self.validTerm) == "Enrollment ID not found."
+        assert getEnrollmentId(self.validStudentID, self.validCourseId, self.emptySecId, self.validTerm) == "Enrollment ID not found for student."
 
     def test_invalidTerm(self):
         """Check that the function returns that the enrollment ID was not found due to an invalid term."""
-        assert getEnrollmentId(self.validStudentID, self.validCourseId, self.validSecId, self.invalidTerm) == "Enrollment ID not found."
+        assert getEnrollmentId(self.validStudentID, self.validCourseId, self.validSecId, self.invalidTerm) == "Enrollment ID not found for student."
 
     def test_emptyTerm(self):
         """Check that the function returns that the enrollment ID was not found due to an empty term."""
-        assert getEnrollmentId(self.validStudentID, self.validCourseId, self.validSecId, self.emptyTerm) == "Enrollment ID not found."
+        assert getEnrollmentId(self.validStudentID, self.validCourseId, self.validSecId, self.emptyTerm) == "Enrollment ID not found for student."
