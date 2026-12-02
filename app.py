@@ -510,10 +510,8 @@ def createEvaluationForm(userID):
         # get selected required questions
         requiredQuestions = request.form.getlist("requireResponse")
 
-        # generate evaluation ID + get department abbreviation
-        deptAbbrev = getCourseDept(courseID) 
-
-        evalID = f"{deptAbbrev}-{courseID}-{secID}-{term}"
+        # generate evaluation ID
+        evalID = f"{getCourseDept(courseID)}--{int(courseID):03d}-{int(secID):03d}-{term}"
 
         customName = request.form["customName"]
         deadline = request.form["deadline"]
