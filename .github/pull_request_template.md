@@ -15,4 +15,4 @@
 -- Add a description of the updates made in this PR --
 
 ## Additional info (if applicable):
--- if you have aditional notes, such as mods that may be needed in the future, notes for future devs, etc... add that here --
+-- if you have additional notes, such as mods that may be needed in the future, notes for future devs, etc... add that here --
