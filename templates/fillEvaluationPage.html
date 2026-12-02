@@ -36,7 +36,7 @@
     {% if role == "stu" %}
         <p>The evaluation form you are attempting to access is for a class you are not enrolled in.</p>
     {% else %}
-        <p>You are not a student; you cannot submit course evaluations.</p>
+        <div class="alert alert-warning" role="alert">You are not a student; you cannot submit course evaluations.</div>
     {% endif %}
 {% endif %}
 {% endblock %}
