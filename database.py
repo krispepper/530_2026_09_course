@@ -1379,7 +1379,7 @@ def getDeptSectionSubmissions(userID: str, evalID: str) -> list[dict]:
 
 # Gets the instructor & dept. chair associated with an evaluation form
 # Takes parameters studentID & evalID
-# returns a dictionary of the instructor & chair if it was found, otherwise returns TO BE DETERMINED!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+# returns a dictionary of the instructor & chair if it was found, otherwise returns string
 def getEvaluationInstructorAndChair(studentID, evalID) -> str:
     # establish DB connection & define cursor
     userDB = getDB()
