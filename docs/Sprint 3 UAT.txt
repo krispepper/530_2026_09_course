@@ -162,7 +162,7 @@ __Issue Fix: Related Views__
 - Login as the user with UserID "STU404".
     - [] Confirm that the url you are accessing is "/home/STU404".
 - Click on the "students, see ur evals here!!" link in the navbar.
-    - [] Confirm that the url you are accessing is "/student/PEP001".
+    - [] Confirm that the url you are accessing is "/student/STU404".
 - In the url of the webpage you are viewing, replace "STU404" with "PEP001".
     - [] Confirm that the url is changed to "/student/PEP001"
 - The webpage should output a message saying that the user is using a non-student account, and that only students have courses to evaluate.
