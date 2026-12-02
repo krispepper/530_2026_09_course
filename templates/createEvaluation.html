@@ -60,7 +60,7 @@
 
         <div class="mb-3">
             <label for="requireResponse" class="form-label">Require Response on questions (Optional)</label>
-            <select class="form-select" id="requireResponse" name="requireResponse"  multiple size="4" required aria-describedby="help">
+            <select class="form-select" id="requireResponse" name="requireResponse"  multiple size="4" aria-describedby="help">
                 {% for question in standardQuestions %}
                     <option value="{{ question.value[0] }}">{{ question.value[1] }}</option>
                 {% endfor %}

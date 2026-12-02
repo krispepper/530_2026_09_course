@@ -3,22 +3,25 @@ from datetime import datetime
 
 from dotenv import load_dotenv
 from flask import Flask, redirect, render_template, request, send_file, url_for
-import os
 
 from constants import ROLE, standardQuestions
 from database import (
     canViewRoster,
+    createEvaluation,
     getCourseDept,
     getCourseListDeptChair,
     getCourseListInstructor,
     getCourseListStudent,
     getCourseName,
-    getDB,
+    getDeptCourseSections,
+    getDeptEvaluationCourses,
+    getDeptSectionSubmissions,
     getEnrollmentId,
-    getEvalListDeptChair,
     getEvalListInstructor,
     getEvalListStudent,
+    getEvaluationFormByID,
     getEvaluationFormInfo,
+    getEvaluationInstructorAndChair,
     getInstructorByCourse,
     getRoster,
     getSpecEval,
@@ -26,17 +29,7 @@ from database import (
     getUserRole,
     getUsersInfo,
     submitEvaluation,
-    createEvaluation,
-    getDept,
-    getDeptAbbreviation, 
-    getEvaluationFormByID,
-    getDepartmentEvaluations,
-    getDeptEvaluationCourses,
-    getDeptCourseSections,
-    getDeptSectionSubmissions,
-    getEvaluationInstructorAndChair
-    )
-
+)
 from evaluation import getUniqueEvalList
 from export import exportCSVCourse, exportXlsxCourse
 
@@ -226,7 +219,7 @@ def viewEvaluationsList(userID):
     if role != ROLE.deptChair.value:
         evals = getUniqueEvalList(evals)
     # get unique evaluations
-    evals = getUniqueEvalList(evals)
+    # evals = getUniqueEvalList(evals)
 
     # render view for viewEvaluations
     return render_template(
@@ -249,7 +242,6 @@ def viewDeptSection(userID, evalID):
 
     submissions = getDeptSectionSubmissions(userID, evalID)
     evaluation = getEvaluationFormByID(evalID) # pull the evaluation 
-    print("EVALUATION:", evaluation)
     courseID = evaluation[0]["courseID"] # get the course ID of that evlauation 
 
     return render_template(
@@ -272,6 +264,16 @@ def viewEvaluation(studentID, evalID, userID):
     relatedView = True
     if studentID != "" and userID != studentID:
         creatorAndChair = getEvaluationInstructorAndChair(studentID, evalID)
+        if isinstance(creatorAndChair, str):
+            return render_template(
+                "viewEvaluation.html", 
+                evalID=evalID,
+                studentID=studentID,
+                userID=userID, 
+                msg=creatorAndChair,
+                relatedView = relatedView,
+                globalRole = role
+            )
         if userID != creatorAndChair["creator"] and userID != creatorAndChair["chair"]:
             relatedView = False
             return render_template(
@@ -285,9 +287,8 @@ def viewEvaluation(studentID, evalID, userID):
 
     # Want to ensure this new form shows even when not filled in 
     # Retrieve info based on ID for dept chair 
-    if role ==ROLE.deptChair.value: 
+    if role == ROLE.deptChair.value: 
         eval = getEvaluationFormByID(evalID)
-        print(eval)
     else: 
         eval = getSpecEval(evalID, studentID)
 
@@ -509,11 +510,8 @@ def createEvaluationForm(userID):
         # get selected required questions
         requiredQuestions = request.form.getlist("requireResponse")
 
-        # generate evaluation ID + get department abbreviation
-        dept = getDept(userID)
-        deptAbbrev = getCourseDept(courseID) 
-
-        evalID = f"{deptAbbrev}-{courseID}-{secID}-{term}"
+        # generate evaluation ID
+        evalID = f"{getCourseDept(courseID)}--{int(courseID):03d}-{int(secID):03d}-{term}"
 
         customName = request.form["customName"]
         deadline = request.form["deadline"]
@@ -521,7 +519,18 @@ def createEvaluationForm(userID):
         if deadline == "":
             deadline = None
 
-        result = createEvaluation(evalID, creator, secID, courseID, term, customName, deadline, requiredQuestions)
+        result = createEvaluation(
+            evalID, 
+            creator, 
+            secID, 
+            courseID, 
+            term, 
+            customName, 
+            deadline, 
+            requiredQuestions
+        )
+
+        
 
         if result != evalID:
             return render_template(
@@ -532,14 +541,21 @@ def createEvaluationForm(userID):
             selectedSection=selectedSection,
             customName=customName,
             deadline=deadline, 
-            globalRole = role)
+            globalRole=role,
+            standardQuestions=standardQuestions
+        )
+
+        # renew with newly created eval (WOO!)
+        courses = getCourseListDeptChair(userID)
 
         return render_template(
             "createEvaluation.html", 
             userID=userID,
             courses=courses,
             success="Evaluation was successfully created with the 10 standard questions!",
-            globalRole = role)
+            globalRole=role,
+            standardQuestions=standardQuestions
+        )
 
     # if dept chair has no courses 
     if isinstance(courses, str):

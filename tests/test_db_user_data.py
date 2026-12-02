@@ -1,6 +1,6 @@
 # Tests for getUserNameFromId were all written by Hugo.
 # Test used for M4 Unit Test assignment submission is test_validId; written by Hugo.
-from database import getUserNameFromId, getEvaluationInstructorAndChair
+from database import getEvaluationInstructorAndChair, getUserNameFromId
 
 
 # Tests the function getUserNameFromId.

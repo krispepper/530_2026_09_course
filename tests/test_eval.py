@@ -4,12 +4,9 @@ Test functions related to evaluations.
 
 import datetime
 
-from app import app
 import pandas as pd
 
 from database import (
-    getDB,
-    #createEvaluation,
     getEvalByClass,
     getEvalListDeptChair,
     getEvalListInstructor,
@@ -17,7 +14,7 @@ from database import (
     #getEvalQuestions,
     #getEvalResponses,
     #getEvalStatus,
-    getSpecEval, 
+    getSpecEval,
     #saveEvalResponse, 
     #saveEvalStatus, 
     #isEvaluationPastDue, 
@@ -39,14 +36,15 @@ class Test_getEvalListStudent:
     testEmptyID = ""
 
     expectedKeys = [
-        "evalResponseID",
-        "studentID",
-        "response",
-        "created_at",
-        "last_modified",
-        "enrollID",
-        "fieldID",
-        "evalID"
+        'studentID', 
+        'evalID', 
+        'courseID', 
+        'secID', 
+        'term', 
+        'enrollID', 
+        'deadline', 
+        'status', 
+        'displayStatus'
     ]
 
     def test_studentEval(self):
@@ -94,8 +92,6 @@ class Test_getEvalListInstructor:
     def test_instructorEval(self):
         """Check that function returns evaluation responses for a specific instructor."""
         # get keys from first returned dict
-
-        print(getEvalListInstructor(self.testInstructorID))
         keys = [key for key in getEvalListInstructor(self.testInstructorID)[0]]
         assert keys == self.expectedKeys
 
@@ -180,7 +176,6 @@ class Test_getSpecEval:
         """Check that function returns evaluation responses for a specific student."""
         # get keys from first returned dict
         keys = [key for key in getSpecEval(self.testEvalID, self.testStudentID)[0]]
-        print (keys)
         assert keys == self.expectedKeys
 
     # This test won't work anymore because we are not returning nothing, we are returning the 

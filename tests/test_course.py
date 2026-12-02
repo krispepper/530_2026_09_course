@@ -56,7 +56,6 @@ class Test_getCourseListStudent:
 
     def test_courseListStudentNoEvals(self):
         """Checks function returns error message for given student with no evaluations."""
-        print(getCourseListStudent(self.testNonexistentStudentID))
         # check keys are the same
         assert getCourseListStudent(self.testNonexistentStudentID) == f"No courses found for {self.testStudentName}."
 

@@ -3,10 +3,11 @@ Test functions related to department chair evaluations.
 """
 
 from database import (
-    getDeptEvaluationCourses,
     getDeptCourseSections,
+    getDeptEvaluationCourses,
     getDeptSectionSubmissions,
 )
+
 
 class Test_getDeptEvaluationCourses:
     """
@@ -82,6 +83,5 @@ class Test_getDeptSectionSubmissions:
             self.testDeptChairID,
             self.testEvalID
         )
-        print([student["studentID"] for student in submissions])
         # check student IDs
         assert [student["studentID"] for student in submissions] == self.expectedStudents

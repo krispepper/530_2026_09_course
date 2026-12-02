@@ -418,47 +418,10 @@ def getEvalListInstructor(instructorID: str) -> list[dict]:
     # if empty return error message
     if all(evalResponse == {} for evalResponse in evalResponses):
         return "No evaluation responses found."
-
-    placeholders = ", ".join(["%s"] * len(evalIDs_list))
-
-    queryResponses = (
-            "SELECT evalResponseID, "
-                "studentID, "
-                "response, "
-                "created_at, "
-                "last_modified, "
-                "enrollID, "
-                "fieldID, "
-                "evalID "
-            "FROM evalResponse "
-            f"WHERE evalID IN ({placeholders}) "
-            "ORDER BY evalID"
-        )
-def getEvalListStudent(studentID: str) -> list[dict]:
-    """ 
-    Function returns a dict with eval responses associated with a given student.
     
-    argss: 
-        studentID (str): id of student
-    return: 
-        evalResponses (dict): a dict of evaluation responses associated with a given student
-    """
-    # open database connection
-    evalDB = getDB()
-    # cursor fetch will return as dict
-    evalcursor = evalDB.cursor(dictionary=True)
-
-    evalcursor.execute(queryResponses, tuple(evalIDs_list))
-    evalResponses = evalcursor.fetchall()
-
-    evalcursor.close() 
-    evalDB.close()
-
-    # if empty return error message
-    if all(evalResponse == {} for evalResponse in evalResponses):
-            return "No evaluation responses found."
-
+    # return eval responses
     return evalResponses
+
 
 # Retrieves stuent responses associated with the dept 
 def getEvalListDeptChair(deptChairID: str) -> list[dict]:
@@ -957,8 +920,6 @@ def getEvaluationFormByID(evalID: str) -> list[dict] | str:
     evalcursor.execute(query, (evalID,))
     evaluationFormData = evalcursor.fetchall()
 
-    print("EVALUATION FORM DATA:", evaluationFormData)
-
     evalcursor.close()
     evalDB.close()
 
@@ -1069,8 +1030,6 @@ def add_standardQuestions(eval_ID, requiredQuestions):
         db.commit()
 
     # print after commiting insertion
-    print("STANDARD QUESTIONS INSERTED")
-
     cursor.close()
     db.close()
 
@@ -1106,17 +1065,6 @@ def createEvaluation(evalID, creator, secID, courseID, term, customName, deadlin
 
     return evalID
 
-# keep name in proper format 
-def getDeptAbbreviation(deptID: int) -> str:
-    """
-    Returns the department abbreviation for a given department ID.
-    """
-    db = getDB()
-    cursor = db.cursor(dictionary=True)
-
-    query = "SELECT code FROM dept WHERE ID = %s"
-    cursor.execute(query, (deptID,))
-    result = cursor.fetchone()
 def getEvalListStudent(studentID: str) -> list[dict]:
     """
     Returns all evaluations assigned to a student, including their current status.
@@ -1196,89 +1144,6 @@ def getEnrollmentByID(enrollID: int) -> dict:
     evalDB.close()
 
     return enrollment
-
-def getEvalListInstructor(instructorID: str) -> list[dict]:
-    """
-    Function returns evaluation responses associated with a given instructor.
-    """
-    evalDB = getDB()
-    evalcursor = evalDB.cursor(dictionary=True)
-
-    queryEvalIDs = (
-        "SELECT evalID "
-        "FROM sections AS s JOIN evaluation AS e ON "
-        "s.courseID = e.courseID "
-        "AND s.secID = e.secID "
-        "AND s.term = e.term "
-        "WHERE instructorID = %s"
-    )
-
-    evalcursor.execute(queryEvalIDs, (instructorID,))
-    evalIDs_list = [eval['evalID'] for eval in evalcursor.fetchall()]
-
-    if not evalIDs_list:
-        evalcursor.close()
-        evalDB.close()
-        return "No evaluation responses found."
-
-    placeholders = ", ".join(["%s"] * len(evalIDs_list))
-
-    queryResponses = (
-        "SELECT evalResponseID, "
-                "studentID, "
-                "response, "
-                "created_at, "
-                "last_modified, "
-                "enrollID, "
-                "fieldID, "
-                "evalID "
-        "FROM evalResponse "
-        f"WHERE evalID IN ({placeholders}) "
-        "ORDER BY evalID"
-    )
-
-    evalcursor.execute(queryResponses, tuple(evalIDs_list))
-    evalResponses = evalcursor.fetchall()
-
-    evalcursor.close()
-    evalDB.close()
-
-    if not evalResponses:
-        return "No evaluation responses found."
-
-    return evalResponses
-
-def getEvalListStudent(studentID: str) -> list[dict]:
-    """
-    Function returns evaluation responses associated with a given student.
-    """
-    evalDB = getDB()
-    evalcursor = evalDB.cursor(dictionary=True)
-
-    query = (
-        "SELECT evalResponseID, "
-                "studentID, "
-                "response, "
-                "created_at, "
-                "last_modified, "
-                "enrollID, "
-                "fieldID, "
-                "evalID "
-        "FROM evalResponse "
-        "WHERE studentID = %s "
-        "ORDER BY evalID, studentID, fieldID"
-    )
-
-    evalcursor.execute(query, (studentID,))
-    evalResponses = evalcursor.fetchall()
-
-    evalcursor.close()
-    evalDB.close()
-
-    if not evalResponses:
-        return "No evaluation responses found."
-
-    return evalResponses
 
 # List just the courses with Open Evaluations 
 def getDeptEvaluationCourses(userID: str) -> list[dict]:
@@ -1386,7 +1251,7 @@ def getEvaluationInstructorAndChair(studentID, evalID) -> str:
     usercursor = userDB.cursor(dictionary=True)
 
     # query that gathers the return info based on the parameters.
-query = (
+    query = (
         "SELECT distinct e.creator, d.chair "
         "FROM evaluation AS e "
         "INNER JOIN evalResponse AS er "
