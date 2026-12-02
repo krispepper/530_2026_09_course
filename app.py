@@ -521,7 +521,18 @@ def createEvaluationForm(userID):
         if deadline == "":
             deadline = None
 
-        result = createEvaluation(evalID, creator, secID, courseID, term, customName, deadline, requiredQuestions)
+        result = createEvaluation(
+            evalID, 
+            creator, 
+            secID, 
+            courseID, 
+            term, 
+            customName, 
+            deadline, 
+            requiredQuestions
+        )
+
+        
 
         if result != evalID:
             return render_template(
@@ -532,14 +543,21 @@ def createEvaluationForm(userID):
             selectedSection=selectedSection,
             customName=customName,
             deadline=deadline, 
-            globalRole = role)
+            globalRole=role,
+            standardQuestions=standardQuestions
+        )
+
+        # renew with newly created eval (WOO!)
+        courses = getCourseListDeptChair(userID)
 
         return render_template(
             "createEvaluation.html", 
             userID=userID,
             courses=courses,
             success="Evaluation was successfully created with the 10 standard questions!",
-            globalRole = role)
+            globalRole=role,
+            standardQuestions=standardQuestions
+        )
 
     # if dept chair has no courses 
     if isinstance(courses, str):
