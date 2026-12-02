@@ -1,0 +1,212 @@
+USER ACCEPTANCE TESTING MANUAL
+
+Folder: on compsci server home\groupprojects\fall2026_530_course
+
+RUN APPLICATION:
+- Create venv if not already created:
+    - Follow steps in read me to do so 
+- Install requirements if needed 
+    - In CLI enter the following:
+        - cd home\groupprojects\fall2026_530_course 
+        - pip install -r requirements.txt
+- If not alreay in the correct directory run the following in CLI:
+    - cd home\groupprojects\fall2026_530_course
+- Start application run the following in the CLI:
+    - python app.py
+        - Can now ctrl+click on link in terminal window or type link into URL input on webpage
+
+Branch: Sprint3 (will edit to main when Sprint3 is merged)
+
+Once app is running, conduct the below User Acceptance Tests: 
+
+**Sprint 3 Tests**
+
+__Issue Fix: User Login Distinguishes Matching Names__  # Test STudent no longer exists so not just how to edit this one. :) 
+- Open the application.
+- Navigate to the login page.
+- Open dropdown when selecting a user
+    - [ ] Confirm that userID is visible for each user, which better helps to distinguish users with the same name
+- Example: There are two users with the name "Test Student"; they should have different userIDs that helps distinguish one from the other.
+
+__Roster from course list__
+(instructor)
+- login as "Test instructor"
+- click "VIEW COURSE LIST"
+- click on one of the rosters
+- confirm it brings you to a roster
+* can repeat for Dept chair signing in as "Test DeptChair", but it is not needed
+
+(student)
+- login as "Noah Kahan"
+- click "VIEW COURSE LIST"
+- confirm there is no roster link
+
+__Evaluation from Roster__
+(access to roster)
+- start app if not already running
+- login as "Test instructor" 
+- click on "VIEW COURSE LIST" then select "Software Engineering Methodology" sec = 050 and term = "F26" 
+- confirm students with status of "Completed" have a link to their evaluation
+- click on the link to a students evaluation and confirm it bring you to the evaluation
+
+__Blocked from Roster__
+(no access to roster)
+- start app if not already running
+- login as "Test instructor" 
+- click on "VIEW COURSE LIST" then select "Software Engineering Methodology" sec = 050 and term = "F26" 
+- edit the url, change "F26" to "S27"
+- confirm a message is shown letting you know you don't have access to the roster
+
+
+__Department View__  -Faith
+
+(Department chair with open evaluations)
+- Start the application (If it is not already running.)
+- Login as "CS Chair", "Math Chair", or "Physics Chair". 
+- Click "VIEW EVALUATION LIST" in the navbar. 
+- Confirm it displays a list of courses with open evaluations in the department chair's department.
+- Confirm each course displays its associated open evaluation sections.
+- Confirm sections with zero student submissions are still displayed.
+
+(View student submissions)
+- Login as "CS Chair", "Math Chair", or "Physics Chair". (If not already logged in.)
+- Navigate to the Department Evaluation List.
+- Select a course with an open evaluation. 
+- Select a section that has student submissions.
+- Confirm a list of students who submitted the evaluation is displayed.
+- Click on a student's name.
+- Confirm it opens the selected student's completed evaluation.
+
+(Section with no student submissions)
+- Login as "CS Chair", "Math Chair", or "Physics Chair". (If not already logged in.)
+- Navigate to the Department Evaluation List.
+- Select a course with an open evaluation.
+- Select a section with no student submissions.
+- Confirm the section remains visible in the Department View.
+- Confirm a message is displayed indicating that no students have submitted the evaluation.
+
+
+__Create Evaluation__ - Faith 
+
+(Department chair creates an evaluation)
+- Start the application (If it is not already running.)
+- Login as "CS Chair", "Math Chair", or "Physics Chair".
+- Navigate to the Create Evaluation page.
+- Select a course and section.
+- Enter an evaluation deadline.
+    - Optionally enter a custom evaluation name. (Recommended to run the app twice: one without a custom name and one with a custom name.)
+- Click "CREATE EVALUATION".
+- Confirm a success message is displayed indicating that the evaluation was created with the standard questions.
+- Navigate to the Department Evaluation List.
+- Select the course and section associated with the newly created evaluation.
+- Click "VIEW EVALUATION".
+- Confirm the empty, unanswered evaluation is displayed.
+- Confirm all 10 standard questions are included in the evaluation.
+- Confirm the department chair does not need to manually enter the standard questions.
+
+(Verify standard questions are consistent across evaluations)
+- Create an evaluation for a different course or section.
+- Navigate to the newly created evaluation.
+- Click "VIEW EVALUATION".
+- Confirm all 10 standard questions are displayed.
+- Compare the standard questions in both evaluations.
+- Confirm that both evaluations contain the same set of standard questions.
+
+
+
+__Issue Fix: Related Views__
+(Students can no longer do course evaluations for courses they are not in)
+- Navigate to the login page.
+- Login as the user with UserID "STU404".
+    - [] Confirm that the url you are accessing is "/home/STU404".
+- Click on the "students, see ur evals here!!" link in the navbar.
+- Select the "Intro to Video Game Programming" course.
+    - [] Confirm that the url you are redirected to is "/student/STU404/eval-137-1-S27".
+- In the url of the webpage you are viewing, replace "STU404" with "ELE001".
+    - [] Confirm that the url is changed to "/student/ELE001/eval-137-1-S27"
+- The webpage navigated to should give a message telling the user that the form trying to be accessed is a course that the student is not enrolled in.
+
+(Non-students can no longer do course evaluations for courses at all)
+- Navigate to the login page.
+- Login as the user with UserID "STU404".
+    - [] Confirm that the url you are accessing is "/home/STU404".
+- Click on the "students, see ur evals here!!" link in the navbar.
+- Select the "Intro to Video Game Programming" course.
+    - [] Confirm that the url you are redirected to is "/student/STU404/eval-137-1-S27".
+    (Testing admins)
+    - In the url of the webpage you are viewing, replace "STU404" with "ADM001".
+        - [] Confirm that the url is changed to "/student/ADM001/eval-137-1-S27"
+    - The webpage navigated to should give a message telling the user that the user is not a student, and thus cannot submit course evaluations.
+    (Testing instructors)
+    - In the url of the webpage you are viewing, replace "ADM001" with "PEP001".
+        - [] Confirm that the url is changed to "/student/PEP001/eval-137-1-S27"
+    - The webpage navigated to should give a message telling the user that the user is not a student, and thus cannot submit course evaluations.
+    (Testing dept. chairs)
+    - In the url of the webpage you are viewing, replace "PEP001" with "LEU001".
+        - [] Confirm that the url is changed to "/student/LEU001/eval-137-1-S27"
+    - The webpage navigated to should give a message telling the user that the user is not a student, and thus cannot submit course evaluations.
+
+(Only those related to an evaluation may view the evaluation form results)
+- Navigate to the login page.
+- Login as the user with UserID "STU404".
+    - [] Confirm that the url you are accessing is "/home/STU404".
+- Click on the "VIEW EVALUATION LIST" link in the navbar.
+- Select the "CSC-530-050-f26" evaluation.
+    - [] Confirm that the url you are redirected to is "/view-evals/STU404/STU404/CSC-530-050-f26".
+- In the url of the webpage you are viewing, replace the first (left-most) "STU404" with "ELE001".
+    - [] Confirm that the url is changed to "/view-evals/ELE001/STU404/CSC-530-050-f26"
+- The webpage should output a message saying that the page attempting to be accessed is not realted to the user.
+
+(Non-students cannot view any courses to evaluate)
+- Navigate to the login page.
+- Login as the user with UserID "STU404".
+    - [] Confirm that the url you are accessing is "/home/STU404".
+- Click on the "students, see ur evals here!!" link in the navbar.
+    - [] Confirm that the url you are accessing is "/student/STU404".
+- In the url of the webpage you are viewing, replace "STU404" with "PEP001".
+    - [] Confirm that the url is changed to "/student/PEP001"
+- The webpage should output a message saying that the user is using a non-student account, and that only students have courses to evaluate.
+
+(Non-students cannot see the "students, see ur evals here!!" link)
+- Navigate to the login page.
+- Login as the user with UserID "PEP001".
+    - [] Confirm that the url you are accessing is "/home/PEP001".
+- User should not be able to see the "students, see ur evals here!!" link.
+
+
+
+__required eval form fields__
+(has no courses)
+- Login as (or switch user to) Bio Chair (or an alternative who has no courses)
+- click "create evaluation"
+    - [ ] confirm you get an alert message letting you know you have no courses 
+
+(has courses + adding required fields)
+- Login (or switch user to) as CS Chair or Math Chair (both should have a class you can create a form for)
+- click "create evaluation"
+- fill form with desired input 
+- select 1+ evaluation questions to be required for submissions
+- click "create evaluation" 
+** check for if form was created correctly will be covered in the student submission test **
+
+(student submitting with missing required fields)
+- Login as (or switch user to) a student enrolled in the course you created a form for 
+- go to "students, see ur evals here!!" and select the evaluation for the form you created in the last test
+    - [ ] confirm the evaluation fields you selected as required in creation have a red asterisk following their title
+- try to submit the empty form 
+    - [ ] confirm you are prevented from submitting 
+- fill in the required fields and leave 1 of the non-required fields empty 
+- submit the form 
+    - [ ] confirm it was submitted
+
+__no to do evals__
+- Login as (or switch user to) a student with no evaluations to submit
+- click on "students, see ur evals here!!" 
+    - [ ] confirm there is an alert letting you know you have no evaluations to fillout
+    
+__Students can only submit 1 evaluation per class__
+- start app if not already running
+- login as "Miley Cyrus"
+- click on "VIEW COURSE LIST" and select "Quantum Mechanics" sec = 001 and term = "S27"
+- Try submitting an evaluation, it should show the following error message: "Error: You have already submitted an evaluation for this class."
+- Try again with a student/class combination with no submissions, and the submission should go through

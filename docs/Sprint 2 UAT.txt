@@ -24,7 +24,7 @@ __View Courses List + Exports__
 (Student with courses)
 - if you have not already, open the application
 - If not logged in click "LOGIN" in navbar. If logged in click "SWITCH USER" in navbar
-- Select "Test Student" and click the login button
+- Select "Noah Kahan" and click the login button
 - Click "VIEW COURSE LIST" in navbar
     - [ ] confirm it shows a table with course title, courseID, secID, and term
     - [ ] confirm student does not see export options in table
@@ -32,10 +32,10 @@ __View Courses List + Exports__
 (Student without courses)
 - if you have not already, open the application
 - If not logged in click "LOGIN" in navbar. If logged in click "SWITCH USER" in navbar
-- Select "Test Student2" and click the login button
+- Select "Bruno Mars" and click the login button
 - Click "VIEW COURSE LIST" in navbar
     - [ ] confirm it shows a message letting user know they have no courses
-    
+
 (instructor with courses)
 - if you have not already, open the application
 - If not logged in click "LOGIN" in navbar. If logged in click "SWITCH USER" in navbar
@@ -96,7 +96,7 @@ __Show edited evaluation__
 (evaluation with edited value)
 - If you have not already, open the application
 - If not logged in click "LOGIN" in navbar. If logged in click "SWITCH USER" in navbar
-- Select "Test Student" and click the login button
+- Select "Harry Styles" and click the login button
 - Click "VIEW EVALUATION LIST" in navbar
 - Click the evaluation "CSC-530-050-f26"
     - [ ] confirm it has indicators of edit occuring
@@ -104,15 +104,15 @@ __Show edited evaluation__
 
 (evaluation without edited value)
 - If you have not already, open the application
-- If not logged in as "Test Student", click "LOGIN" or "SWITCH USER" in navbar and select "Test Student" and click the login button
+- If not logged in as "Harry Styles", click "LOGIN" or "SWITCH USER" in navbar and select "Harry Styles" and click the login button
 - Click "VIEW EVALUATION LIST" in navbar
-- Click the evaluation "PHY-428-001-S27"
-    - [ ] confirm it has nio indicators of edit occuring (no last modified dates, no red text, no badge)
+- Click the evaluation for "CSC-530-050-f26"
+    - [ ] confirm it has no indicators of edit occuring (no last modified dates, no red text, no badge)
 
 __Students submit evaluation forms__
 - Open the application.
-- Login as "Test Student".
-    - [] Ensure that you are sent to a webpage that says "Hello, Test Student".
+- Login as "Harry Styles".
+    - [] Ensure that you are sent to a webpage that says "Hello, Harry Styles".
 - Click "students, see ur evals here!!" at the navbar at the top of the screen.
     - [] Ensure you are brought to a page that displays all of the courses a student is in.
 - Click on a course you would like to make an evaluation for.
@@ -122,3 +122,15 @@ __Students submit evaluation forms__
     - [] Ensure you are brought to a new screen that displays if your submission was successful.
 - On the screen, there should be a message displaying if the submission was successful or not.
 - Regardless of success or failure of form submission, there is a link to click that will take the user back to the page with their courses that they can evaluate.
+
+__Welcome page__
+- open application
+    - [ ] confirm you see the title of the app (Course evaluation)
+    - [ ] confirm the nav bar looks correct (WELCOME | LOGIN )
+- click login and select any user
+    - [ ] confirm you are brought to your user home page
+    - [ ] confirm welcome is still in nav bar
+- click HOME 
+    - [ ] confirm it just brings you right back to the user home page
+- click WELCOME
+    - [ ] confirm it brings you back to the initial page

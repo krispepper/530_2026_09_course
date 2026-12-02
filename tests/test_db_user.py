@@ -14,9 +14,9 @@ class Test_getUserRole:
     """
     # variables for mutliple tests
     # IDs for userID (DB ID)
-    testStudentID = "STU001"
-    testInstructorID = "INS001"
-    testDeptChairID = "DEP001"
+    testStudentID = "STY001" # user choice edited by faith 
+    testInstructorID = "PEP001" # user choice edited by faith 
+    testDeptChairID = "LEU001" # user choice edited by faith 
     testAdminID = "ADM001"
     testNonexistentID = "DNE000"
     testEmptyID = ""
@@ -53,17 +53,17 @@ class Test_getRoleID:
     written by Carrie.
     """
     # variables for mutliple tests
-    testStudentID = "STU001"
-    testInstructorID = "INS001"
-    testDeptChairID = "DEP001"
+    testStudentID = "STY001" # user choice edited by faith 
+    testInstructorID = "PEP001" # user choice edited by faith 
+    testDeptChairID = "LEU001" # user choice edited by faith 
     testAdminID = "ADM001"
     testNonexistentID = "DNE000"
     testEmptyID = ""
 
     # IDs for user roles (school related IDs)
-    testStudentRoleID = "9886690" 
-    testInstructorRoleID = "9638329"
-    testDeptChairRoleID = "8507749"
+    testStudentRoleID = "100002" #  edited by faith 
+    testInstructorRoleID = "9638330" # edited by faith 
+    testDeptChairRoleID = "8507749" # edited by faith 
     testAdminRoleID = "9940062"
     
     def test_studentRole(self):
@@ -97,8 +97,8 @@ class Test_getDept:
     written by Carrie.
     """
     # variables for tests
-    testInstructorID = "INS001"
-    testDeptChairID = "DEP001"
+    testInstructorID = "PEP001" # user choice edited by faith 
+    testDeptChairID = "LEU001" # user choice edited by faith 
     testNonexistentID = "DNE000"
     testEmptyID = ""
 
@@ -132,7 +132,7 @@ class Test_getInstructorByCourse:
     testSecID = 50
     testNoInstructorSecID = 51
     testTerm = 'F26'
-    testInstructorID = "INS001"
+    testInstructorID = "PEP001" # user choice edited by faith 
 
     def test_InstructorExists(self):
         """Check that function returns instructor given a course."""

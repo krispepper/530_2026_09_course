@@ -24,7 +24,8 @@ class Test_getEvaluationFormInfo:
                 'fieldType': 'int', 
                 'fieldID': 1, 
                 'options': None, 
-                'fieldSubject': 'misc'
+                'fieldSubject': 'misc',
+                'required': 0
             }, 
             {
                 'evalID': 'PHY-428-001-S27', 
@@ -32,7 +33,8 @@ class Test_getEvaluationFormInfo:
                 'fieldType': 'shortText', 
                 'fieldID': 2, 
                 'options': None, 
-                'fieldSubject': 'misc'
+                'fieldSubject': 'misc',
+                'required': 0
             }
         ]
         results = getEvaluationFormInfo(self.validCourseId, self.validSecId, self.validTerm)
@@ -66,7 +68,7 @@ class Test_getEvaluationFormInfo:
 
 # Tests the function getEnrollmentId.
 class Test_getEnrollmentId:
-    validStudentID = "STU001"
+    validStudentID = "KAH001" # user choice edited by faith
     invalidStudentID = "NOPE12"
     emptyStudentID = ""
     validCourseId = "530"
@@ -82,36 +84,36 @@ class Test_getEnrollmentId:
 
     def test_AllValid(self):
         """Check that the function returns ."""
-        assert getEnrollmentId(self.validStudentID, self.validCourseId, self.validSecId, self.validTerm) == {'enrollID': 1}
+        assert getEnrollmentId(self.validStudentID, self.validCourseId, self.validSecId, self.validTerm) == {'enrollID': 3}
 
     def test_invalidStudentID(self):
         """Check that the function returns that the enrollment ID was not found due to an invalid student ID."""
-        assert getEnrollmentId(self.invalidStudentID, self.validCourseId, self.validSecId, self.validTerm) == "Enrollment ID not found."
+        assert getEnrollmentId(self.invalidStudentID, self.validCourseId, self.validSecId, self.validTerm) == "Enrollment ID not found for student."
 
     def test_emptyStudentID(self):
         """Check that the function returns that the enrollment ID was not found due to an empty student ID."""
-        assert getEnrollmentId(self.emptyStudentID, self.validCourseId, self.validSecId, self.validTerm) == "Enrollment ID not found."
+        assert getEnrollmentId(self.emptyStudentID, self.validCourseId, self.validSecId, self.validTerm) == "Enrollment ID not found for student."
 
     def test_invalidCourseId(self):
         """Check that the function returns that the enrollment ID was not found due to an invalid course ID."""
-        assert getEnrollmentId(self.validStudentID, self.invalidCourseId, self.validSecId, self.validTerm) == "Enrollment ID not found."
+        assert getEnrollmentId(self.validStudentID, self.invalidCourseId, self.validSecId, self.validTerm) == "Enrollment ID not found for student."
 
     def test_emptyCourseId(self):
         """Check that the function returns that the enrollment ID was not found due to an empty course ID."""
-        assert getEnrollmentId(self.validStudentID, self.emptyCourseId, self.validSecId, self.validTerm) == "Enrollment ID not found."
+        assert getEnrollmentId(self.validStudentID, self.emptyCourseId, self.validSecId, self.validTerm) == "Enrollment ID not found for student."
 
     def test_invalidSecId(self):
         """Check that the function returns that the enrollment ID was not found due to an invalid sec ID."""
-        assert getEnrollmentId(self.validStudentID, self.validCourseId, self.invalidSecId, self.validTerm) == "Enrollment ID not found."
+        assert getEnrollmentId(self.validStudentID, self.validCourseId, self.invalidSecId, self.validTerm) == "Enrollment ID not found for student."
 
     def test_emptySecId(self):
         """Check that the function returns that the enrollment ID was not found due to an empty sec ID."""
-        assert getEnrollmentId(self.validStudentID, self.validCourseId, self.emptySecId, self.validTerm) == "Enrollment ID not found."
+        assert getEnrollmentId(self.validStudentID, self.validCourseId, self.emptySecId, self.validTerm) == "Enrollment ID not found for student."
 
     def test_invalidTerm(self):
         """Check that the function returns that the enrollment ID was not found due to an invalid term."""
-        assert getEnrollmentId(self.validStudentID, self.validCourseId, self.validSecId, self.invalidTerm) == "Enrollment ID not found."
+        assert getEnrollmentId(self.validStudentID, self.validCourseId, self.validSecId, self.invalidTerm) == "Enrollment ID not found for student."
 
     def test_emptyTerm(self):
         """Check that the function returns that the enrollment ID was not found due to an empty term."""
-        assert getEnrollmentId(self.validStudentID, self.validCourseId, self.validSecId, self.emptyTerm) == "Enrollment ID not found."
+        assert getEnrollmentId(self.validStudentID, self.validCourseId, self.validSecId, self.emptyTerm) == "Enrollment ID not found for student."

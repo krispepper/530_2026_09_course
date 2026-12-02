@@ -4,18 +4,24 @@ from datetime import datetime
 from dotenv import load_dotenv
 from flask import Flask, redirect, render_template, request, send_file, url_for
 
-from constants import ROLE
+from constants import ROLE, standardQuestions
 from database import (
+    canViewRoster,
+    createEvaluation,
+    getCourseDept,
     getCourseListDeptChair,
     getCourseListInstructor,
     getCourseListStudent,
     getCourseName,
-    getDB,
+    getDeptCourseSections,
+    getDeptEvaluationCourses,
+    getDeptSectionSubmissions,
     getEnrollmentId,
-    getEvalListDeptChair,
     getEvalListInstructor,
     getEvalListStudent,
+    getEvaluationFormByID,
     getEvaluationFormInfo,
+    getEvaluationInstructorAndChair,
     getInstructorByCourse,
     getRoster,
     getSpecEval,
@@ -33,12 +39,12 @@ load_dotenv()
 
 PORT = os.getenv("PORT")
 
-@app.route("/")
+@app.route("/",strict_slashes = False)
 def index():
     return render_template('base.html')
 
-@app.route("/homepage")
-def homepage():
+@app.route("/welcome")
+def welcome():
     return render_template("base.html")
 
 # routes to the login page. dynamically generates user options for the dropdown
@@ -71,17 +77,44 @@ def home(userID):
         userName = getUserNameFromId(userID)
         firstName = userName["firstName"]
         lastName = userName["lastName"]
+        if userRole == ROLE.deptChair.value:
+          isDeptChair = True
+        else:
+          isDeptChair = False
+  
+
+        return render_template(
+          'homepage.html', 
+          userID = userID, 
+          firstName = firstName, 
+          lastName = lastName, 
+          isDeptChair = isDeptChair, 
+          userRole = userRole,
+          globalRole = userRole
+        )
         return render_template('homepage.html', userID = userID, firstName = firstName, lastName = lastName, userRole = userRole)
     else:
         # return error message; will appear if user attempts to type in url with an invalid userID
-        return render_template("error.html", msg = "Error reaching homepage. User ID specified does not exist.")
+        return render_template("error.html", msg = "Error reaching homepage. User ID specified does not exist.", globalRole = userRole)
 
 # Student view for courses with evaluations to complete.
 @app.route("/student/<userID>")
 def student(userID):
     funny = "Time to evaluate your Professor 0.o" # I am laughter
     courseInfo = getCourseListStudent(userID) # gathers courses a student is in
-    return render_template("studentEvalsToDo.html", msg = funny, userID = userID, courseInfo = courseInfo)
+    role = getUserRole(userID)
+    relatedView = True
+    name = getUserNameFromId(userID)
+    if role == "stu":
+        # if no courses
+        if isinstance(courseInfo, str):
+            return render_template("studentEvalsToDo.html", noEvals = courseInfo, userID = userID, relatedView = relatedView, firstName = name["firstName"], lastName = name["lastName"], globalRole = role)
+        # if courses
+        else:
+            return render_template("studentEvalsToDo.html", msg = funny, userID = userID, courseInfo = courseInfo, relatedView = relatedView, firstName = name["firstName"], lastName = name["lastName"], globalRole = role)
+    else:
+        relatedView = False
+        return render_template("studentEvalsToDo.html", msg = funny, userID = userID, relatedView = relatedView, firstName = name["firstName"], lastName = name["lastName"], globalRole = role)
 
 # Where students fill out an evaluation form for a selected class.
 @app.route("/student/<userID>/eval-<courseID>-<secID>-<term>")
@@ -93,14 +126,25 @@ def evaluationPage(userID, courseID, secID, term):
     instructorID = getInstructorByCourse(courseID, secID, term)
     instructorName = getUserNameFromId(instructorID)
     courseName = getCourseName(courseID)
-    enrollID = getEnrollmentId(userID, courseID, secID, term)["enrollID"]
+    role = getUserRole(userID)
+
+    # If a user is trying to fill out an evaluation form that is not supposed to be accessible to them, then they are prevented from filling out the form.
+    relatedView = True
+    enrollmentData = getEnrollmentId(userID, courseID, secID, term)
+    if enrollmentData == "Enrollment ID not found for student.":
+        relatedView = False
+        return render_template("fillEvaluationPage.html", userID = userID, role = role, relatedView = relatedView, globalRole = role)
+    enrollID = enrollmentData["enrollID"]
+
     fieldAmount = len(evaluationFormData) # The amount of fields an evaluation has
 
-    return render_template("fillEvaluationPage.html", evaluationFormData = evaluationFormData, evalID = evalID, userID = userID, instructorName = instructorName, courseName = courseName, enrollID = enrollID, fieldAmount = fieldAmount)
+    return render_template("fillEvaluationPage.html", evaluationFormData = evaluationFormData, evalID = evalID, userID = userID, instructorName = instructorName, courseName = courseName, enrollID = enrollID, fieldAmount = fieldAmount, relatedView = relatedView, globalRole = role)
 
 # Evaluation submission page, regardless of whether insertion was successful or not
 @app.route("/student/<userID>/evaluation-submission-handler", strict_slashes = False, methods=['POST'])
 def evaluationSubmissionHandler(userID):
+    role = getUserRole(userID)
+
     # Gather the form data from the form submission
     formData = request.form.to_dict()
 
@@ -117,33 +161,10 @@ def evaluationSubmissionHandler(userID):
         response = formData[currentField]
         submissionStatus = submitEvaluation(userID, response, dateAndTime, dateAndTime, enrollID, fieldID, evalID)
         if submissionStatus != "Your course evaluation form was submitted successfully! :D": # If something went wrong, we stop immediately and return an error message
-            return render_template("studentEvalSubmission.html", formData = formData, userID = userID, submissionStatus = submissionStatus)
+            return render_template("studentEvalSubmission.html", formData = formData, userID = userID, submissionStatus = submissionStatus, globalRole = role)
 
     # If nothing went wrong, we return a success message
-    return render_template("studentEvalSubmission.html", formData = formData, userID = userID, submissionStatus = submissionStatus)
-
-@app.route("/instructor")
-def instructor(): 
-    return "I hope they liked me (ᵕó_ò)"
-
-@app.route("/admin")
-def admin(): 
-    return "Who's doing well ಠ_ಠ"
-
-
-# just to test if app can connect to DBs
-@app.route("/database-check")
-def dbCheck(): 
-    testdb = getDB()
-    testcursor = testdb.cursor()
-    query = "SELECT * FROM smithing;"
-    print(query)
-    testcursor.execute(query)
-    DBresult_dict = testcursor.fetchall()
-    testcursor.close()
-    testdb.close()
-
-    return f"DB: {DBresult_dict[0][0]}"
+    return render_template("studentEvalSubmission.html", formData = formData, userID = userID, submissionStatus = submissionStatus, globalRole = role)
 
 @app.route("/view-evals-list/<userID>", strict_slashes=False)
 def viewEvaluationsList(userID):
@@ -159,7 +180,18 @@ def viewEvaluationsList(userID):
         evals = getEvalListStudent(userID)
     elif role == ROLE.deptChair.value:
         # get eval responses
-        evals = getEvalListDeptChair(userID)
+        evals = getDeptEvaluationCourses(userID)
+
+        for course in evals: 
+            course["sections"] = getDeptCourseSections( userID, course["courseID"] )
+        
+        return render_template(
+            "viewDeptCourses.html",
+            evals=evals,
+            userID=userID,
+            globalRole = role
+        )
+    
     else:
         # render view for error
         return render_template(
@@ -167,7 +199,8 @@ def viewEvaluationsList(userID):
             msg = ("That's weird. You have no role. " 
             "OR you're a school admin and that access "
             "is under construction."),
-            userID = userID
+            userID = userID,
+            globalRole = role
             )
 
     # check if evals returned error message 
@@ -176,26 +209,90 @@ def viewEvaluationsList(userID):
         return render_template(
             "viewEvaluationsList.html",  
             userID=userID,
-            msg=evals
-            )
+            msg=evals,
+            role=role,
+            ROLE=ROLE,
+            globalRole = role
+            ) # go back and check ROLE = ROLE 
     
+    # Only student and instructor evaluations need to be made unique
+    if role != ROLE.deptChair.value:
+        evals = getUniqueEvalList(evals)
     # get unique evaluations
-    evals = getUniqueEvalList(evals)
+    # evals = getUniqueEvalList(evals)
 
     # render view for viewEvaluations
     return render_template(
         "viewEvaluationsList.html", 
         evals=evals, 
-        userID=userID
+        userID=userID, 
+        role=role, 
+        ROLE=ROLE,
+        globalRole = role
         )
 
+@app.route("/view-dept-section/<userID>/<evalID>", strict_slashes=False)
+def viewDeptSection(userID, evalID):
+    """Display students who submitted evaluations for a section."""
 
+    role = getUserRole(userID)
+
+    if role != ROLE.deptChair.value:
+        return "You are not authorized to view this page.", 403
+
+    submissions = getDeptSectionSubmissions(userID, evalID)
+    evaluation = getEvaluationFormByID(evalID) # pull the evaluation 
+    courseID = evaluation[0]["courseID"] # get the course ID of that evlauation 
+
+    return render_template(
+        "viewDeptSection.html",
+        courseID=courseID,
+        courseName=getCourseName(courseID), # get the course name of that course ID 
+        submissions=submissions,
+        userID=userID,
+        evalID=evalID,
+        globalRole = role
+    )
+
+@app.route("/view-evals/<userID>/<evalID>", defaults={"studentID": ""}, strict_slashes=False)
 @app.route("/view-evals/<userID>/<studentID>/<evalID>", strict_slashes=False)
 def viewEvaluation(studentID, evalID, userID):
     """Route for viewing evaluation responses."""
-    # get fields for specific eval
-    eval = getSpecEval(evalID, studentID)
+    role = getUserRole(userID)
 
+    # Check if the user logged in has access to the form being viewed; if not, then the information is not presented to the user. Can either be the student themself, the instructor, or dept. chair related to the evaluation form.
+    relatedView = True
+    if studentID != "" and userID != studentID:
+        creatorAndChair = getEvaluationInstructorAndChair(studentID, evalID)
+        if isinstance(creatorAndChair, str):
+            return render_template(
+                "viewEvaluation.html", 
+                evalID=evalID,
+                studentID=studentID,
+                userID=userID, 
+                msg=creatorAndChair,
+                relatedView = relatedView,
+                globalRole = role
+            )
+        if userID != creatorAndChair["creator"] and userID != creatorAndChair["chair"]:
+            relatedView = False
+            return render_template(
+                "viewEvaluation.html", 
+                evalID=evalID,
+                studentID=studentID,
+                userID=userID, 
+                relatedView = relatedView,
+                globalRole = role
+            )
+
+    # Want to ensure this new form shows even when not filled in 
+    # Retrieve info based on ID for dept chair 
+    if role == ROLE.deptChair.value: 
+        eval = getEvaluationFormByID(evalID)
+    else: 
+        eval = getSpecEval(evalID, studentID)
+
+    # Check if eval info was retrieved
     if isinstance(eval, str):
         # render view for viewEvaluations with error message
         return render_template(
@@ -203,18 +300,41 @@ def viewEvaluation(studentID, evalID, userID):
             msg=eval,
             evalID=evalID,
             studentID=studentID,
-            userID=userID
+            userID=userID, 
+            role=role, 
+            ROLE=ROLE,
+            relatedView = relatedView,
+            globalRole = role
             )
+
+    # Note: Department chair does not have student response timestamps
+    if role == ROLE.deptChair.value:
+        return render_template(
+            "completeEvaluation.html",
+            questions=eval, # want to grab from viewEvaluationFormByID
+            responses=[], #ensure no responses are displayed
+            pasteDue=False,
+            isDeptChair=True,
+            courseID=eval[0]["courseID"],
+            courseName=getCourseName(eval[0]["courseID"]), 
+            evalID=evalID,
+            userID=userID,
+            globalRole = role
+        )
+
+    created_at=next( (field["created_at"] for field in eval if field["created_at"] is not None),
+        None )
     
     # get created timestamp
     created_at=eval[0]["created_at"]
 
-    # get latest modified timestamp
+    # Get latest modified timestamp
     if [field["last_modified"] for field in eval if field["last_modified"]]:
         last_modified=max([field["last_modified"] for field in eval if field["last_modified"] is not None])
-    else: last_modified = created_at
+    else: 
+        last_modified = created_at
 
-    # render view for viewEvaluations
+    # Render view for viewEvaluations
     return render_template(
         "viewEvaluation.html", 
         eval=eval,
@@ -222,14 +342,64 @@ def viewEvaluation(studentID, evalID, userID):
         created_at=created_at,
         evalID=evalID,
         studentID=studentID,
-        userID=userID
+        userID=userID, 
+        role=role,
+        ROLE=ROLE,
+        relatedView = relatedView,
+        globalRole = role
         )
 
-@app.route("/view-roster/<courseID>/<secID>/<term>")
-def viewRoster(courseID, secID, term):
+@app.route("/<userID>/view-roster/<courseID>/<secID>/<term>")
+def viewRoster(userID, courseID, secID, term):
     """Route for viewing class roster."""
+    role = getUserRole(userID)
+
+    # get course name
+    course = getCourseName(courseID)
+    courseDept = getCourseDept(courseID)
+    secID = f"{int(secID):03d}"
+    courseID = f"{int(courseID):03d}"
+
+    # check if user can view roster
+    if userID not in canViewRoster(courseID, secID, term):
+        msg = (
+            "Sorry looks like you do not have access to this roster.<br>"
+            "Please try looking at a roster you have access to.<br>"
+            "You can find rosters you have access to in "
+            '"'
+            f'<a href="{url_for("viewCourseList", userID=userID)}">'
+            "VIEW COURSE LIST</a>"
+            '"'
+        )
+        return render_template(
+            "viewRoster.html", 
+            userID = userID,
+            msg = msg,
+            courseID = courseID,
+            secID = secID,
+            term = term,
+            course = course,
+            courseDept = courseDept,
+            globalRole = role
+            )
+
     # get the roster
     roster = getRoster(secID, courseID, term)
+
+    # check if roster returned error message
+    if isinstance(roster, str):
+        return render_template(
+            "viewRoster.html",
+            userID = userID,
+            msg = roster,
+            courseID = courseID,
+            secID = secID,
+            term = term,
+            course = course,
+            globalRole = role
+        )
+    # 03d will make it so the secID is 3 digits: ex- 50 to 050
+    evalID = f"{getCourseDept(courseID)}-{int(courseID):03d}-{int(secID):03d}-{term}"
 
     # render view of class roster
     return render_template(
@@ -237,7 +407,12 @@ def viewRoster(courseID, secID, term):
         roster = roster,
         courseID = courseID,
         secID = secID,
-        term = term
+        term = term,
+        evalID = evalID,
+        userID = userID,
+        course = course,
+        courseDept = courseDept,
+        globalRole = role
     )
 
 @app.route("/<userID>/view-courses", strict_slashes=False)
@@ -266,7 +441,8 @@ def viewCourseList(userID):
             msg = ("That's weird. You have no role. " 
             "OR you're a school admin and that access "
             "is under construction."),
-            userID = userID
+            userID = userID,
+            globalRole = role
             )
 
     # check if courses returned error message 
@@ -276,7 +452,8 @@ def viewCourseList(userID):
             "courseList.html",  
             userID=userID,
             msg=courses,
-            name=name
+            name=name,
+            globalRole = role
             )
     
     return render_template(
@@ -284,7 +461,8 @@ def viewCourseList(userID):
         courses=courses,
         name=name, 
         userID=userID,
-        role=role
+        role=role,
+        globalRole = role
     )
 
 @app.route("/<userID>/export/csv/<courseID>-<secID>-<term>/", strict_slashes=False)
@@ -310,6 +488,90 @@ def exportXlsx(userID, courseID, secID, term):
         download_name=filename,
         mimetype='application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
     )
+
+@app.route("/<userID>/create-evaluation", methods=["GET", "POST"])
+def createEvaluationForm(userID):
+    role = getUserRole(userID)
+
+    # check if user is a department chair
+    if role != ROLE.deptChair.value:
+        return render_template("error.html", msg="Access denied.", globalRole = role)
+
+    # get courses for the department chair
+    courses = getCourseListDeptChair(userID)
+
+    if request.method == "POST":
+        creator = userID
+
+        # get selected course information
+        selectedSection = request.form["section"]
+        courseID, secID, term = selectedSection.split("|")
+
+        # get selected required questions
+        requiredQuestions = request.form.getlist("requireResponse")
+
+        # generate evaluation ID
+        evalID = f"{getCourseDept(courseID)}--{int(courseID):03d}-{int(secID):03d}-{term}"
+
+        customName = request.form["customName"]
+        deadline = request.form["deadline"]
+
+        if deadline == "":
+            deadline = None
+
+        result = createEvaluation(
+            evalID, 
+            creator, 
+            secID, 
+            courseID, 
+            term, 
+            customName, 
+            deadline, 
+            requiredQuestions
+        )
+
+        
+
+        if result != evalID:
+            return render_template(
+            "createEvaluation.html",
+            userID=userID,
+            courses=courses,
+            msg=result,
+            selectedSection=selectedSection,
+            customName=customName,
+            deadline=deadline, 
+            globalRole=role,
+            standardQuestions=standardQuestions
+        )
+
+        # renew with newly created eval (WOO!)
+        courses = getCourseListDeptChair(userID)
+
+        return render_template(
+            "createEvaluation.html", 
+            userID=userID,
+            courses=courses,
+            success="Evaluation was successfully created with the 10 standard questions!",
+            globalRole=role,
+            standardQuestions=standardQuestions
+        )
+
+    # if dept chair has no courses 
+    if isinstance(courses, str):
+        return render_template(
+            "createEvaluation.html",
+            userID=userID,
+            nocourses=courses,
+            )
+    
+    # handle GET requests 
+    return render_template(
+        "createEvaluation.html",
+        userID=userID,
+        courses=courses,
+        globalRole = role,
+        standardQuestions=standardQuestions)
 
 if __name__ == "__main__": 
     app.run(debug=True, use_reloader=False, port=PORT)

@@ -1,27 +1,36 @@
 {% extends 'base.html' %}
 
-{% block title %} Homepage {% endblock %}
+{% block title %} {{firstName}} {{lastName}} Evaluations {% endblock %}
 
 {% block content %}
 
-<h1>Evaluations Page</h1>
-<p>{{msg}}</p>
-<br>
-<div class="d-flex justify-content-center align-items-center">
-    <div>
-        {% for course in courseInfo %}
-            <div class = "card mb-2" style = "max-width: 300px; margin: 10px;">
-                <a href="{{url_for('evaluationPage', userID=userID, courseID = course['courseID'], secID = course['secID'], term = course['term'])}}">
-                    <div class="card-body">
-                        <h1>{{course["name"]}}</h1>
-                        <p>Course: {{course["courseID"]}}</p>
-                        <p>Section: {{course["secID"]}}</p>
-                        <p>Term: {{course["term"]}}</p>
-                    </div>
-                </a>
-            </div>
-        {% endfor %}
+{% if relatedView %}
+    <h1>Evaluations Page</h1>
+    <p>{{msg}}</p>
+    {% if noEvals %}
+        <div class="alert alert-info" role="alert"> {{ noEvals }} </div>
+    {% else %}
+    <br>
+    <div class="d-flex justify-content-center align-items-center">
+        <div>
+            {% for course in courseInfo %}
+                <div class = "card mb-2" style = "max-width: 300px; margin: 10px;">
+                    <a href="{{url_for('evaluationPage', userID=userID, courseID = course['courseID'], secID = course['secID'], term = course['term'])}}">
+                        <div class="card-body">
+                            <h1>{{course["name"]}}</h1>
+                            <p>Course: {{course["courseID"]}}</p>
+                            <p>Section: {{course["secID"]}}</p>
+                            <p>Term: {{course["term"]}}</p>
+                        </div>
+                    </a>
+                </div>
+            {% endfor %}
+        </div>
     </div>
-</div>
+    {% endif %}
+{% else %}
+    <h1>Not so fast!</h1>
+    <div class="alert alert-warning" role="alert">You are using a non-student account. Only students have courses to evaluate.</div>
+{% endif %}
 
 {% endblock %}

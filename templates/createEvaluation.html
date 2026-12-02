@@ -1,0 +1,81 @@
+{% extends 'base.html' %}
+
+{% block title %} Create Evaluation {% endblock %}
+
+{% block content %}
+
+<h1>Create Evaluation</h1>
+
+<div class="container mt-4">
+
+    {% if nocourses %}
+        <div class="alert alert-info" role="alert"> {{ nocourses }} </div>
+    {% else %}
+        {% if msg %}
+            <div class="alert alert-danger" role="alert"> {{ msg }} </div>
+        {% endif %}
+
+        {% if success %}
+            <div class="alert alert-success" role="alert">
+                {{ success }}
+            </div>
+        {% endif %}
+
+        <form method="POST">
+
+        <div class="mb-3">
+            <label for="section" class="form-label">Course and Section</label>
+            <select class="form-select" id="section" name="section" required>
+                <option value="">Select a course</option>
+                {% for course in courses %}
+                    <option value="{{ course.courseID }}|{{ course.secID }}|{{ course.term }}"
+                    {% if course.hasEval %}
+                        disabled class="text-muted"
+                    {% endif %}>
+
+                    {% if course.hasEval %}
+                        ✓ 
+                    {% endif %}
+
+                    {{ course.name }} - Section {{ course.secID }} ({{ course.term }})
+
+                    {% if course.hasEval %}
+                        (Evaluation created)
+                    {% endif %}
+                    
+                    </option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="mb-3">
+            <label for="customName" class="form-label">Custom Evaluation Name (Optional)</label>
+            <input type="text" class="form-control" id="customName" name="customName" value="{{ customName or '' }}">
+        </div>
+
+        <div class="mb-3">
+            <label for="deadline" class="form-label">Evaluation Deadline</label>
+            <input type="datetime-local" class="form-control" id="deadline" name="deadline" required>
+        </div>
+
+        <div class="mb-3">
+            <label for="requireResponse" class="form-label">Require Response on questions (Optional)</label>
+            <select class="form-select" id="requireResponse" name="requireResponse"  multiple size="4" aria-describedby="help">
+                {% for question in standardQuestions %}
+                    <option value="{{ question.value[0] }}">{{ question.value[1] }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div id="Help" class="form-text">
+            Select one or more questions to required; hold Ctrl/Cmd to pick multiple.
+        </div>
+        <div class="mt-5">
+            <button type="submit" class="btn btn-primary">Create Evaluation</button>
+            <a href="{{ url_for('home', userID=userID) }}" class="btn btn-secondary">Cancel</a>
+        </div>
+        
+    </form>
+    {% endif %}
+</div>
+
+{% endblock %}

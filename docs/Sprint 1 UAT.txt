@@ -8,7 +8,7 @@ __Student associated evaluations__
 Has evaluations
 - if you have not already, open the application
 - click on "login" in nav bar
-- select "Test Student" or another student user with submitted evaluations (as of now it is just "Test Student")
+- select "Noah Kahan" or another student user with submitted evaluations
 - click on "View evaluation list" in nav bar
     - [ ] confirm this opens the evaluations list page
     - [ ] confirm there is a list of evaluation IDs
@@ -21,7 +21,7 @@ Has evaluations
 Has no evaluations
 - if you have not already, open the application
 - click on "login" in nav bar
-- select "Test Student2" or another student user without submitted evaluations (as of now it is just "Test Student2")
+- select "Bruno Mars" or another student user without submitted evaluations
 - click on "View evaluation list" in nav bar
     - [ ] confirm this opens the evaluations list page 
     - [ ] confirm there is a message informing user they have no evaluations submitted
