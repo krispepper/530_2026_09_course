@@ -2,12 +2,20 @@ import os
 from datetime import datetime
 
 from dotenv import load_dotenv
-from flask import Flask, redirect, render_template, request, send_file, url_for
-
+from flask import (
+    Flask, 
+    redirect, 
+    render_template,
+    request, 
+    send_file, 
+    session,
+    url_for
+)
 from constants import ROLE, standardQuestions
 from database import (
     canViewRoster,
     createEvaluation,
+    getClosedEvals,
     getCourseDept,
     getCourseListDeptChair,
     getCourseListInstructor,
@@ -28,6 +36,7 @@ from database import (
     getUserNameFromId,
     getUserRole,
     getUsersInfo,
+    isClosedEval,
     submitEvaluation,
 )
 from evaluation import getUniqueEvalList
@@ -172,6 +181,9 @@ def viewEvaluationsList(userID):
     # check user type
     role = getUserRole(userID)
 
+    # get list of closed evaluation IDs
+    closedEvals = closedEvals()
+
     if role == ROLE.instructor.value:
         # get eval responses
         evals = getEvalListInstructor(userID)
@@ -189,6 +201,7 @@ def viewEvaluationsList(userID):
             "viewDeptCourses.html",
             evals=evals,
             userID=userID,
+            closedEvals=closedEvals,
             globalRole = role
         )
     
@@ -228,6 +241,7 @@ def viewEvaluationsList(userID):
         userID=userID, 
         role=role, 
         ROLE=ROLE,
+        closedEvals=closedEvals,
         globalRole = role
         )
 
@@ -259,6 +273,10 @@ def viewDeptSection(userID, evalID):
 def viewEvaluation(studentID, evalID, userID):
     """Route for viewing evaluation responses."""
     role = getUserRole(userID)
+
+    # check if evaluation is closed
+    if isClosed := isClosedEval(evalID):
+        studentID = session.get("studentID", "")
 
     # Check if the user logged in has access to the form being viewed; if not, then the information is not presented to the user. Can either be the student themself, the instructor, or dept. chair related to the evaluation form.
     relatedView = True
@@ -292,6 +310,7 @@ def viewEvaluation(studentID, evalID, userID):
     else: 
         eval = getSpecEval(evalID, studentID)
 
+    
     # Check if eval info was retrieved
     if isinstance(eval, str):
         # render view for viewEvaluations with error message
@@ -303,6 +322,7 @@ def viewEvaluation(studentID, evalID, userID):
             userID=userID, 
             role=role, 
             ROLE=ROLE,
+            isClosed=isClosed,
             relatedView = relatedView,
             globalRole = role
             )
@@ -319,6 +339,7 @@ def viewEvaluation(studentID, evalID, userID):
             courseName=getCourseName(eval[0]["courseID"]), 
             evalID=evalID,
             userID=userID,
+            isClosed=isClosed,
             globalRole = role
         )
 
@@ -345,6 +366,7 @@ def viewEvaluation(studentID, evalID, userID):
         userID=userID, 
         role=role,
         ROLE=ROLE,
+        isClosed=isClosed,
         relatedView = relatedView,
         globalRole = role
         )
