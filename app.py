@@ -29,6 +29,7 @@ from database import (
     getUserRole,
     getUsersInfo,
     submitEvaluation,
+    getUnevaluatedStudentCourses,
 )
 from evaluation import getUniqueEvalList
 from export import exportCSVCourse, exportXlsxCourse
@@ -101,17 +102,20 @@ def home(userID):
 @app.route("/student/<userID>")
 def student(userID):
     funny = "Time to evaluate your Professor 0.o" # I am laughter
-    courseInfo = getCourseListStudent(userID) # gathers courses a student is in
+    studentCourses = getUnevaluatedStudentCourses(userID) # gathers courses a student is in
+    print(studentCourses)
     role = getUserRole(userID)
     relatedView = True
     name = getUserNameFromId(userID)
     if role == "stu":
         # if no courses
-        if isinstance(courseInfo, str):
-            return render_template("studentEvalsToDo.html", noEvals = courseInfo, userID = userID, relatedView = relatedView, firstName = name["firstName"], lastName = name["lastName"], globalRole = role)
+        if isinstance(studentCourses, str):
+            print("no courses")
+            return render_template("studentEvalsToDo.html", noEvals = studentCourses, userID = userID, relatedView = relatedView, firstName = name["firstName"], lastName = name["lastName"], globalRole = role)
         # if courses
         else:
-            return render_template("studentEvalsToDo.html", msg = funny, userID = userID, courseInfo = courseInfo, relatedView = relatedView, firstName = name["firstName"], lastName = name["lastName"], globalRole = role)
+            print("has courses")
+            return render_template("studentEvalsToDo.html", msg = funny, userID = userID, courseInfo = studentCourses, relatedView = relatedView, firstName = name["firstName"], lastName = name["lastName"], globalRole = role)
     else:
         relatedView = False
         return render_template("studentEvalsToDo.html", msg = funny, userID = userID, relatedView = relatedView, firstName = name["firstName"], lastName = name["lastName"], globalRole = role)
