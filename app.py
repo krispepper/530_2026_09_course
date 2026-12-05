@@ -520,10 +520,8 @@ def createEvaluationForm(userID):
         deadline = request.form["deadline"]
 
         # get if evaluation is closed (anonymous) or open 
-        if request.form["anon"]:
-            anon = "Closed"
-        else:
-            anon = "Open"
+
+        anon = "Closed" if "anonymousForm" in request.form else "Open"
 
         if deadline == "":
             deadline = None
