@@ -1090,9 +1090,9 @@ def isClosedEval(evalID: str) -> bool:
     evalDB.close()
 
     # check if retrieved value
-    if anon == "Closed":
+    if anon[0] == "Closed":
         isClosed = True
-    elif anon == "Open":
+    elif anon[0] == "Open":
         isClosed = False
     else:
         isClosed = f"There is no evaluation with ID: '{evalID}'"
