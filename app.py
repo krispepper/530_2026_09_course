@@ -42,11 +42,14 @@ from database import (
 from evaluation import getUniqueEvalList
 from export import exportCSVCourse, exportXlsxCourse
 
-app = Flask(__name__) 
 
 load_dotenv()
 
+app = Flask(__name__) 
+
 PORT = os.getenv("PORT")
+app.config["SECRET_KEY"] = os.getenv("SECRET_KEY")
+
 
 @app.route("/",strict_slashes = False)
 def index():
@@ -182,7 +185,7 @@ def viewEvaluationsList(userID):
     role = getUserRole(userID)
 
     # get list of closed evaluation IDs
-    closedEvals = closedEvals()
+    closedEvals = getClosedEvals()
 
     if role == ROLE.instructor.value:
         # get eval responses
@@ -257,6 +260,7 @@ def viewDeptSection(userID, evalID):
     submissions = getDeptSectionSubmissions(userID, evalID)
     evaluation = getEvaluationFormByID(evalID) # pull the evaluation 
     courseID = evaluation[0]["courseID"] # get the course ID of that evlauation 
+    closedEvals = getClosedEvals()
 
     return render_template(
         "viewDeptSection.html",
@@ -265,34 +269,43 @@ def viewDeptSection(userID, evalID):
         submissions=submissions,
         userID=userID,
         evalID=evalID,
+        closedEvals=closedEvals,
         globalRole = role
     )
 
-@app.route("/view-evals/<userID>/<evalID>", defaults={"studentID": ""}, strict_slashes=False)
+@app.route("/view-evals/<userID>/<evalID>", defaults={"studentID": ""}, strict_slashes=False,  methods=["POST"])
 @app.route("/view-evals/<userID>/<studentID>/<evalID>", strict_slashes=False)
 def viewEvaluation(studentID, evalID, userID):
     """Route for viewing evaluation responses."""
     role = getUserRole(userID)
 
+    # save studentID from hidden form input to session
+    if request.method == 'POST':
+        session["studentID"] = request.form.get("studentID")
+
     # check if evaluation is closed
     if isClosed := isClosedEval(evalID):
-        studentID = session.get("studentID", "")
+        studentID = session.get("studentID")
 
     # Check if the user logged in has access to the form being viewed; if not, then the information is not presented to the user. Can either be the student themself, the instructor, or dept. chair related to the evaluation form.
     relatedView = True
     if studentID != "" and userID != studentID:
-        creatorAndChair = getEvaluationInstructorAndChair(studentID, evalID)
-        if isinstance(creatorAndChair, str):
+        creatorAndChairAndIns = getEvaluationInstructorAndChair(studentID, evalID)
+        if isinstance(creatorAndChairAndIns, str):
             return render_template(
                 "viewEvaluation.html", 
                 evalID=evalID,
                 studentID=studentID,
                 userID=userID, 
-                msg=creatorAndChair,
+                msg=creatorAndChairAndIns,
                 relatedView = relatedView,
                 globalRole = role
             )
-        if userID != creatorAndChair["creator"] and userID != creatorAndChair["chair"]:
+        if (
+            userID != creatorAndChairAndIns["creator"] 
+            and userID != creatorAndChairAndIns["chair"] 
+            and userID != creatorAndChairAndIns["instructor"]
+        ):
             relatedView = False
             return render_template(
                 "viewEvaluation.html", 
