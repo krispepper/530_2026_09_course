@@ -544,27 +544,28 @@ def getEvalByClass(courseID: int, secID: int, term: str) -> list[dict]:
         courseID (int): id of course for class
         term (int): term for class (format: F or S followed by last two digits of year ex: F26)
     return: 
-        a dict of evaluation responses associated with a given dept chair.
+        a dict of evaluation responses associated with a class.
     """
     # open database connection
     evalDB = getDB()
     # cursor fetch will return as dictionary
     evalcursor = evalDB.cursor(dictionary=True)
 
-    # query for getting evalIDs
-        # this needed to be changed because it was checking evaluations with responses, 
-        # but when they're just created they dont have responses. 
+    # query for getting evalIDs 
     queryEvalIDs = (
-         "SELECT evalID, "
-            "creator, "
-            "secID, "
-            "courseID, "
-            "term, "
-            "customName, "
-            "deadline "
-         "FROM evaluation "
-         "WHERE courseID = %s "
-         "AND secID = %s AND term = %s"
+         "WITH evals AS ("
+         "SELECT e.*, f.title, f.fieldSubject "
+         "FROM evalResponse AS e "
+         "JOIN formField AS f "
+         "ON e.evalID = f.evalID "
+         "AND e.fieldID = f.fieldID), "
+         "evalCourse AS ("
+         "SELECT ev.*, e.courseID, e.secID, e.term "
+         "FROM evals AS ev "
+         "JOIN evaluation AS e "
+         "ON ev.evalID = e.evalID " 
+         "WHERE courseID = %s AND secID = %s AND term = %s) "
+         "SELECT * from evalCourse" 
         )
     # run query using instructorID
     evalcursor.execute(queryEvalIDs, (courseID, secID, term))
