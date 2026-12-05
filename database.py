@@ -1097,6 +1097,36 @@ def isClosedEval(evalID: str) -> bool:
     else:
         isClosed = f"There is no evaluation with ID: '{evalID}'"
 
+def getClosedEvals() -> list[str]:
+    """
+    Returns list of evalIDs for closed (anonymous) evaluations
+
+    args: 
+        N/A
+    return:
+        closedEvals (list[str]): list of evaluation IDs for evaluations marked closed
+    """
+    # open database connection
+    evalDB = getDB()
+    evalcursor = evalDB.cursor()
+
+    # query
+    query = "SELECT evalID FROM evaluation WHERE anon = 'Closed'"
+    evalcursor.execute(query)
+
+    # get results as dict
+    anon = evalcursor.fetchall()
+
+    # close connection
+    evalcursor.close()
+    evalDB.close()
+
+    # turn into list
+    closedEvals = [a[0] for a in anon] 
+
+    # list of evalIDs for closed evaluations
+    return closedEvals
+
 
 
 def getEvalListStudent(studentID: str) -> list[dict]:
