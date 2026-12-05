@@ -1034,7 +1034,7 @@ def add_standardQuestions(eval_ID, requiredQuestions):
     db.close()
 
 # Allows a Department Chair to create an evaluation 
-def createEvaluation(evalID, creator, secID, courseID, term, customName, deadline, requiredQuestions):
+def createEvaluation(evalID, creator, secID, courseID, term, customName, deadline, requiredQuestions, anon):
     db = getDB()
     cursor = db.cursor()
 
@@ -1052,10 +1052,10 @@ def createEvaluation(evalID, creator, secID, courseID, term, customName, deadlin
         db.close()
         return "An evaluation already exists for this course section and term."
 
-    query = """INSERT INTO evaluation (evalID, creator, secID, courseID, term, customName, deadline)
-    VALUES (%s, %s, %s, %s, %s, %s, %s)"""
+    query = """INSERT INTO evaluation (evalID, creator, secID, courseID, term, customName, deadline, anon)
+    VALUES (%s, %s, %s, %s, %s, %s, %s, %s)"""
 
-    cursor.execute(query, (evalID, creator, secID, courseID, term, customName, deadline))
+    cursor.execute(query, (evalID, creator, secID, courseID, term, customName, deadline, anon))
     db.commit()
 
     add_standardQuestions(evalID, requiredQuestions)
