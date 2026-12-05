@@ -1097,6 +1097,8 @@ def isClosedEval(evalID: str) -> bool:
     else:
         isClosed = f"There is no evaluation with ID: '{evalID}'"
 
+    return isClosed
+
 def getClosedEvals() -> list[str]:
     """
     Returns list of evalIDs for closed (anonymous) evaluations
@@ -1126,7 +1128,6 @@ def getClosedEvals() -> list[str]:
 
     # list of evalIDs for closed evaluations
     return closedEvals
-
 
 
 def getEvalListStudent(studentID: str) -> list[dict]:
@@ -1316,16 +1317,22 @@ def getEvaluationInstructorAndChair(studentID, evalID) -> str:
 
     # query that gathers the return info based on the parameters.
     query = (
-        "SELECT distinct e.creator, d.chair "
-        "FROM evaluation AS e "
-        "INNER JOIN evalResponse AS er "
+        "SELECT distinct e.creator, d.chair, s.instructorID AS instructor "
+            "FROM evaluation AS e "
+        "INNER JOIN evalResponse AS er " 
             "ON (e.evalID = er.evalID) "
+        "INNER JOIN sections AS s "
+            "ON ("
+                "e.secID = s.secID "
+                "AND e.courseID = s.courseID "
+                "AND e.term = s.term"
+            ")"
         "INNER JOIN courses as c "
             "ON (e.courseID = c.courseID) "
-        "INNER JOIN dept AS d "
+        "INNER JOIN dept AS d " 
             "ON (c.deptID = d.ID) "
-        "WHERE er.studentID = %s "
-            "AND er.evalID = %s"
+       "WHERE er.studentID = %s "
+            "AND er.evalID = %s "
     )
 
 
