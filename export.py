@@ -15,6 +15,7 @@ from database import (
     getRoleID,
     getRoster,
     getUserNameFromId,
+    isClosedEval
 )
 from evaluation import getAvgCourseRating, getUniqueEvalList, organizeEval
 
@@ -110,8 +111,15 @@ def exportCSVCourse(courseID: int, secID: int, term: str) -> str:
 
         o2 = BytesIO()
 
+        # reformat the evalResponses for export        
+        evaluations = organizeEval(evalResponses)
+        # remove studentIDs if closed evaluation
+        evalID = f"{getCourseDept(courseID)}-{int(courseID):03d}-{int(secID):03d}-{term}"
+        if isClosedEval(evalID):
+            evaluations["studentID"] = "Anonymous"
+
         # export evaluations information
-        organizeEval(evalResponses).to_csv(o2, index=False)
+        evaluations.to_csv(o2, index=False)
 
         zip_file.writestr(
             evalsFile,
@@ -135,6 +143,11 @@ def exportXlsxCourse(courseID: int, secID: int, term: str):
     # eval responses for class
     evalResponses = getEvalByClass(courseID, secID, term)
     eval_df = organizeEval(evalResponses)
+
+    # remove studentIDs if closed evaluation
+    evalID = f"{getCourseDept(courseID)}-{int(courseID):03d}-{int(secID):03d}-{term}"
+    if isClosedEval(evalID):
+        eval_df["studentID"] = "Anonymous"
 
     # export xlsx file
     dfs_export = {"general stats": gen_df, "feedback": eval_df}
