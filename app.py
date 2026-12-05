@@ -513,12 +513,22 @@ def createEvaluationForm(userID):
         # generate evaluation ID
         evalID = f"{getCourseDept(courseID)}-{int(courseID):03d}-{int(secID):03d}-{term}"
 
+        # get custom evaluation name (if applicable)
         customName = request.form["customName"]
+
+        # get evaluation deadline
         deadline = request.form["deadline"]
+
+        # get if evaluation is closed (anonymous) or open 
+        if request.form["anon"]:
+            anon = "Closed"
+        else:
+            anon = "Open"
 
         if deadline == "":
             deadline = None
 
+        # try to create evaluation
         result = createEvaluation(
             evalID, 
             creator, 
@@ -527,11 +537,11 @@ def createEvaluationForm(userID):
             term, 
             customName, 
             deadline, 
-            requiredQuestions
+            requiredQuestions,
+            anon
         )
 
-        
-
+        # creation failed
         if result != evalID:
             return render_template(
             "createEvaluation.html",
@@ -548,6 +558,7 @@ def createEvaluationForm(userID):
         # renew with newly created eval (WOO!)
         courses = getCourseListDeptChair(userID)
 
+        # creation success
         return render_template(
             "createEvaluation.html", 
             userID=userID,
