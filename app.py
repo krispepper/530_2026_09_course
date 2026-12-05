@@ -427,6 +427,9 @@ def viewRoster(userID, courseID, secID, term):
         )
     # 03d will make it so the secID is 3 digits: ex- 50 to 050
     evalID = f"{getCourseDept(courseID)}-{int(courseID):03d}-{int(secID):03d}-{term}"
+    
+    # get list of closed evaluation IDs
+    closedEvals = getClosedEvals()
 
     # render view of class roster
     return render_template(
@@ -438,6 +441,7 @@ def viewRoster(userID, courseID, secID, term):
         evalID = evalID,
         userID = userID,
         course = course,
+        closedEvals = closedEvals,
         courseDept = courseDept,
         globalRole = role
     )
