@@ -2,15 +2,8 @@ import os
 from datetime import datetime
 
 from dotenv import load_dotenv
-from flask import (
-    Flask, 
-    redirect, 
-    render_template,
-    request, 
-    send_file, 
-    session,
-    url_for
-)
+from flask import Flask, redirect, render_template, request, send_file, session, url_for
+
 from constants import ROLE, standardQuestions
 from database import (
     canViewRoster,
@@ -41,7 +34,6 @@ from database import (
 )
 from evaluation import getUniqueEvalList
 from export import exportCSVCourse, exportXlsxCourse
-
 
 load_dotenv()
 

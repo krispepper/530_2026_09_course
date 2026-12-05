@@ -15,7 +15,7 @@ from database import (
     getRoleID,
     getRoster,
     getUserNameFromId,
-    isClosedEval
+    isClosedEval,
 )
 from evaluation import getAvgCourseRating, getUniqueEvalList, organizeEval
 
