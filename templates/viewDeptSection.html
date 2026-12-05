@@ -18,11 +18,24 @@
     {% if submissions %}
         {% for student in submissions %}
             <div class="mb-3">
-                <a href="{{ url_for('viewEvaluation',
-                    userID=userID,
-                    studentID=student.studentID,
-                    evalID=student.evalID) }}">
-                {{ student.firstName }} {{ student.lastName }}
+                {% if student.evalID in closedEvals %}
+                    <form action="{{ url_for('viewEvaluation', 
+                        userID=userID, 
+                        evalID=student.evalID) }}" method="POST">
+                        <input type="hidden"
+                            name="studentID"
+                            value="{{ student.studentID }}">
+                        <button class="link-button" type="submit">
+                            Anonymous Evaluation {{ loop.index }}
+                        </button>
+                    </form>
+                {% else %}
+                    <a href="{{ url_for('viewEvaluation',
+                        userID=userID,
+                        studentID=student.studentID,
+                        evalID=student.evalID) }}">
+                    {{ student.firstName }} {{ student.lastName }}
+                {% endif %}
             </div>
         {% endfor %}
     {% else %}
