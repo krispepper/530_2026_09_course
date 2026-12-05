@@ -1065,6 +1065,40 @@ def createEvaluation(evalID, creator, secID, courseID, term, customName, deadlin
 
     return evalID
 
+def isClosedEval(evalID: str) -> bool:
+    """
+    Returns if the evaluation of a given ID is a closed (True) or open (False) evalutation
+
+    args: 
+        evalID (str): ID of an evaluation 
+    return:
+        isClosed (bool): if true the evaluation is closed, if false the evaluation is open
+    """
+    # open database connection
+    evalDB = getDB()
+    evalcursor = evalDB.cursor()
+
+    # query
+    query = "SELECT anon FROM evaluation WHERE evalID = %s"
+    evalcursor.execute(query, (evalID,))
+
+    # get results as dict
+    anon = evalcursor.fetchone()
+
+    # close connection
+    evalcursor.close()
+    evalDB.close()
+
+    # check if retrieved value
+    if anon == "Closed":
+        isClosed = True
+    elif anon == "Open":
+        isClosed = False
+    else:
+        isClosed = f"There is no evaluation with ID: '{evalID}'"
+
+
+
 def getEvalListStudent(studentID: str) -> list[dict]:
     """
     Returns all evaluations assigned to a student, including their current status.
