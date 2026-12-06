@@ -13,9 +13,19 @@
 
     {% for eval in evals %}
         <div class="mb-3">
-            <strong>{{ eval.evalID }}</strong>
+            <strong>{{ eval.name }}</strong>
+            <br>
+            {{ eval.evalID }}
+            <br>
+            {% if role != ROLE.student.value %}
+                {% if eval.anon == "Open" %}
+                    {{ eval.studentID }}
+                {% else %}
+                    Anonymous
+                {% endif %}
+            {% endif %}
             {% if role == 'stu' %}
-                — Status: {{ eval.displayStatus }}
+                Status: {{ eval.displayStatus }}
 
                 {% if eval.status == 'Not Started' %}
                     <a href="{{ url_for('completeEvaluation', userID=userID, enrollID=eval.enrollID, evalID=eval.evalID) }}">Complete Evaluation</a>
@@ -25,7 +35,6 @@
                 
                 {% endif %}
             {% endif %} 
-
             <br>
 
             {% if role == ROLE.deptChair.value %}

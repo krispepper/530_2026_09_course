@@ -15,12 +15,14 @@ def getUniqueEvalList(evalResponse: list[dict]) -> list[dict] | str:
     """
     if all(eval == {} for eval in evalResponse):
         return "No evaluations found."
-    
+
     uniqueEvals = list({
         (eval['studentID'], eval['enrollID'], eval['evalID']): {
             'studentID': eval['studentID'],
             'enrollID': eval['enrollID'],
-            'evalID': eval['evalID']
+            'evalID': eval['evalID'],
+            **({'name': eval['name']} if 'name' in eval else {}), # will add name column if name exists
+            **({'anon': eval['anon']} if 'anon' in eval else {}) # will add anon column if anon exists
         }
         for eval in evalResponse
     }.values())
