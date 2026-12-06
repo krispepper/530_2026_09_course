@@ -131,7 +131,7 @@ def evaluationPage(userID, courseID, secID, term):
     instructorName = getUserNameFromId(instructorID)
     courseName = getCourseName(courseID)
     role = getUserRole(userID)
-
+    isClosed = isClosedEval(evalID)
     # If a user is trying to fill out an evaluation form that is not supposed to be accessible to them, then they are prevented from filling out the form.
     relatedView = True
     enrollmentData = getEnrollmentId(userID, courseID, secID, term)
@@ -142,7 +142,18 @@ def evaluationPage(userID, courseID, secID, term):
 
     fieldAmount = len(evaluationFormData) # The amount of fields an evaluation has
 
-    return render_template("fillEvaluationPage.html", evaluationFormData = evaluationFormData, evalID = evalID, userID = userID, instructorName = instructorName, courseName = courseName, enrollID = enrollID, fieldAmount = fieldAmount, relatedView = relatedView, globalRole = role)
+    return render_template(
+        "fillEvaluationPage.html", 
+        evaluationFormData = evaluationFormData, 
+        evalID = evalID, 
+        userID = userID, 
+        instructorName = instructorName, 
+        courseName = courseName, 
+        enrollID = enrollID, 
+        fieldAmount = fieldAmount, 
+        isClosed = isClosed,
+        relatedView = relatedView, 
+        globalRole = role)
 
 # Evaluation submission page, regardless of whether insertion was successful or not
 @app.route("/student/<userID>/evaluation-submission-handler", strict_slashes = False, methods=['POST'])
