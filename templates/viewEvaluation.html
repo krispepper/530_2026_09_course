@@ -9,7 +9,10 @@
     <div class="alert alert-warning">{{ msg }}</div>
 {% else %}
     {% if relatedView %}
-        <h1>{{ evalID }} </h1>
+    
+        <h1>Course Evaluation</h1>
+        <h4>{{ courseID }} - {{ courseName }}</h4>
+
         {% if role == ROLE.deptChair.value %}
 
             <h3>Evaluation Questions</h3>
