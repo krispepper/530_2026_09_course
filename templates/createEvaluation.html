@@ -29,17 +29,17 @@
                 <option value="">Select a course</option>
                 {% for course in courses %}
                     <option value="{{ course.courseID }}|{{ course.secID }}|{{ course.term }}"
-                    {% if course.hasEval %}
+                    {% if course.createdEval %}
                         disabled class="text-muted"
                     {% endif %}>
 
-                    {% if course.hasEval %}
+                    {% if course.createdEval %}
                         ✓ 
                     {% endif %}
 
                     {{ course.name }} - Section {{ course.secID }} ({{ course.term }})
 
-                    {% if course.hasEval %}
+                    {% if course.createdEval %}
                         (Evaluation created)
                     {% endif %}
                     

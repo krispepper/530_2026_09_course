@@ -583,6 +583,51 @@ def getEvalByClass(courseID: int, secID: int, term: str) -> list[dict]:
     # else return eval responses
     return evalResponses
 
+def getClassEval(courseID: int, secID: int, term: str) -> list[dict]:
+    """ 
+    Function returns a dict of evaluation form information for a given class.
+    
+    argss: 
+        secID (int): id of section for class
+        courseID (int): id of course for class
+        term (int): term for class (format: F or S followed by last two digits of year ex: F26)
+    return: 
+        a dict of evaluation information
+    """
+    # open database connection
+    evalDB = getDB()
+    # cursor fetch will return as dictionary
+    evalcursor = evalDB.cursor(dictionary=True)
+
+    # query for getting evalIDs 
+    queryEvalIDs = (
+         "SELECT evalID, "
+            "creator, "
+            "secID, "
+            "courseID, "
+            "term, "
+            "customName, "
+            "deadline "
+         "FROM evaluation "
+         "WHERE courseID = %s "
+         "AND secID = %s AND term = %s"
+        )
+    # run query using instructorID
+    evalcursor.execute(queryEvalIDs, (courseID, secID, term))
+    # get results from query as list 
+    evalInfo = evalcursor.fetchall()
+
+    # close DB and cursor
+    evalcursor.close() 
+    evalDB.close()
+
+    # if empty return error message
+    if all(info == {} for info in evalInfo):
+         return f"No evaluation found for {courseID}-{secID}-{term}."
+
+    # else return eval information
+    return evalInfo
+
 def getSpecEval(evalID: str, studentID: str) -> list[dict]:
     """ 
     Returns eval response of based on evalID.
@@ -794,12 +839,19 @@ def getCourseListInstructor(userID: str) -> list[dict]:
         # return error message 
         return f"No courses found for {userName["firstName"]} {userName["lastName"]}."
     else:
-        # add column for if evaluations exist
+        # add columns
         for course in courses:
+            # evaluation responses exist (hasEval)
             if isinstance(getEvalByClass(course["courseID"], course["secID"], course["term"]), str):
                 course["hasEval"] = False
             else:
                 course["hasEval"] = True
+            # evaluation was created (createdEval)
+            if isinstance(getClassEval(course["courseID"], course["secID"], course["term"]), str):
+                course["createdEval"] = False
+            else:
+                course["createdEval"] = True
+        
         # return list of courses
         return courses
 
@@ -846,12 +898,19 @@ def getCourseListDeptChair(userID: str) -> list[dict]:
         # return error message 
         return f"No courses found for {userName["firstName"]} {userName["lastName"]}."
     else:
-        # add column for if evaluations exist
+        # add columns
         for course in courses:
+            # evaluation responses exist (hasEval)
             if isinstance(getEvalByClass(course["courseID"], course["secID"], course["term"]), str):
                 course["hasEval"] = False
             else:
                 course["hasEval"] = True
+            # evaluation was created (createdEval)
+            if isinstance(getClassEval(course["courseID"], course["secID"], course["term"]), str):
+                course["createdEval"] = False
+            else:
+                course["createdEval"] = True
+        
         # return list of courses
         return courses
 
