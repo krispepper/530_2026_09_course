@@ -22,3 +22,50 @@ Once app is running, conduct the below User Acceptance Tests:
 
 **Sprint 4 Tests**
 
+__Closed Evals__
+(create closed eval)
+- Login (or switch user to) as CS Chair or Math Chair (both should have a class you can create a form for)
+- click "create evaluation"
+- fill form with desired input (select a course with at least 1 enrolled student)
+- fill checkbox for making evaluation closed/anonymous
+- click "create evaluation"
+**can check mysql db to see it was properly created as anonymous 
+    otherwise you must wait for a student to be enrolled student and submit eval**
+
+(roster for class with closed evaluation - Dept Chair)
+- Be logged in as dept chair used to test create close eval
+- click on "VIEW COURSE LIST"
+- locate the class used in test create close eval
+- click on "ROSTER" for that class
+    - [ ] confirm "VIEW EVALUATION" and "EVALUATION STATUS" columns are not shown
+
+(export for class with closed evaluation - Dept Chair)
+- Be logged in as dept chair used to test create close eval
+- click on "VIEW COURSE LIST"
+- locate the class used in test create close eval
+- click on both export options for that class
+    - [ ] confirm studentID for both export types in the feedback sheet/file shows as "Anonymous" instead of student's ID
+
+(roster for class with closed evaluation - Instructor)
+- Be logged in as Faith Mock
+- click on "VIEW COURSE LIST"
+- locate the class "Survey of Statistics" - section "001" term "F26"
+- click on "ROSTER" for that class
+    - [ ] confirm "VIEW EVALUATION" and "EVALUATION STATUS" columns are not shown
+
+(export for class with closed evaluation - Instructor)
+- Be logged in as Faith Mock
+- click on "VIEW COURSE LIST"
+- locate the class "Survey of Statistics" - section "001" term "F26"
+- click on both export options for that class
+    - [ ] confirm studentID for both export types in the feedback sheet/file shows as "Anonymous" instead of student's ID
+
+(Dept evaluations view)
+- Be logged in as Math dept chair
+- click on "VIEW EVALUATION LIST"
+- locate the class "Survey of Statistics" - section "001" term "F26"
+- click on link to class 
+    - [ ] confirm the submitted students are not named 
+    - [ ] confirm a count of submitted student count is shown in place of names
+
+
