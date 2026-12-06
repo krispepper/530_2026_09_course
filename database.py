@@ -645,13 +645,21 @@ def getSpecEval(evalID: str, studentID: str) -> list[dict]:
 
     # query for db
     query = (
-        "SELECT f.fieldID, f.title, e.response, e.created_at, e.last_modified "
-        "FROM evalResponse AS e "
+        "SELECT "
+            "f.fieldID, "
+            "f.title, "
+            "er.response, "
+            "er.created_at, "
+            "er.last_modified, "
+            "e.courseID "
+        "FROM evalResponse AS er "
         "JOIN formField AS f "
-        "ON e.evalID = f.evalID "
-        "AND e.fieldID = f.fieldID "
-        "WHERE e.studentID = %s " 
-        "AND e.evalID = %s "
+        "ON er.evalID = f.evalID "
+        "AND er.fieldID = f.fieldID "
+        "JOIN evaluation AS e "
+        "ON er.evalID = e.evalID "
+        "WHERE er.studentID = %s " 
+        "AND er.evalID = %s "
         "ORDER BY fieldID"
     )
     # run query using section IDs
