@@ -170,7 +170,8 @@ class Test_getSpecEval:
         "title",
         "response",
         "created_at",
-        "last_modified"
+        "last_modified",
+        "courseID"
     ]
 
     def test_studentEval(self):
