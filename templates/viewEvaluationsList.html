@@ -31,7 +31,17 @@
             {% if role == ROLE.deptChair.value %}
                 <a href="{{ url_for('viewEvaluation', evalID=eval.evalID, studentID='none', userID=userID) }}">View Evaluation</a>
             {% else %}
-                <a href="{{ url_for('viewEvaluation', evalID=eval.evalID, studentID=eval.studentID, userID=userID) }}">View Evaluation</a>
+                {% if eval.evalID in closedEvals %}
+                <form action="{{ url_for('viewEvaluation', userID=userID, evalID=eval.evalID) }}" method="POST">
+                    <input type="hidden"
+                        name="studentID"
+                        value="{{ eval.studentID }}">
+
+                    <button class="link-button" type="submit">View Evaluation</button>
+                </form>
+                {% else %}
+                    <a href="{{ url_for('viewEvaluation', evalID=eval.evalID, studentID=eval.studentID, userID=userID) }}">View Evaluation</a>
+                {% endif %}
             {% endif %}
 
         </div>

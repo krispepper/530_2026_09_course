@@ -74,7 +74,8 @@ class Test_getCourseListInstructor:
         "courseID",
         "secID",
         "term",
-        "hasEval"
+        "hasEval",
+        'createdEval'
     ]
 
     def test_courseListInstructor(self):
@@ -106,7 +107,8 @@ class Test_getCourseListDeptChair:
         "courseID",
         "secID",
         "term",
-        "hasEval"
+        "hasEval",
+        "createdEval"
     ]
 
     def test_courseListDeptChair(self):

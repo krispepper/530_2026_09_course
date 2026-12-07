@@ -13,6 +13,13 @@
                 <h2>{{courseName}}</h2>
                 <h3>Evaluation ID: <br>{{evalID}}<br></h3>
                 <h4>Instructor: {{instructorName["firstName"]}} {{instructorName["lastName"]}}</h4>
+                <h6>{% if isClosed %}Closed{% else %}Open{% endif %} Evaluation
+                    <span 
+                        title="Closed: Anonymous evaluations - instructors and dept chairs are not informed which feedback belongs to each student.&#10; Open: Non-Anonymous evaluations - instructors and dept chairs are informed which feedback belongs to each student." 
+                        style="cursor: help;">
+                        <i class="fa-regular fa-circle-question"></i>
+                    </span>
+                </h6>
                 <form action="{{ url_for('evaluationSubmissionHandler',userID = userID) }}" method="POST">
                     <input type="hidden" name="userID" value="{{userID}}">
                     <input type="hidden" name="enrollID" value="{{enrollID}}">

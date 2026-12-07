@@ -544,27 +544,28 @@ def getEvalByClass(courseID: int, secID: int, term: str) -> list[dict]:
         courseID (int): id of course for class
         term (int): term for class (format: F or S followed by last two digits of year ex: F26)
     return: 
-        a dict of evaluation responses associated with a given dept chair.
+        a dict of evaluation responses associated with a class.
     """
     # open database connection
     evalDB = getDB()
     # cursor fetch will return as dictionary
     evalcursor = evalDB.cursor(dictionary=True)
 
-    # query for getting evalIDs
-        # this needed to be changed because it was checking evaluations with responses, 
-        # but when they're just created they dont have responses. 
+    # query for getting evalIDs 
     queryEvalIDs = (
-         "SELECT evalID, "
-            "creator, "
-            "secID, "
-            "courseID, "
-            "term, "
-            "customName, "
-            "deadline "
-         "FROM evaluation "
-         "WHERE courseID = %s "
-         "AND secID = %s AND term = %s"
+         "WITH evals AS ("
+         "SELECT e.*, f.title, f.fieldSubject "
+         "FROM evalResponse AS e "
+         "JOIN formField AS f "
+         "ON e.evalID = f.evalID "
+         "AND e.fieldID = f.fieldID), "
+         "evalCourse AS ("
+         "SELECT ev.*, e.courseID, e.secID, e.term "
+         "FROM evals AS ev "
+         "JOIN evaluation AS e "
+         "ON ev.evalID = e.evalID " 
+         "WHERE courseID = %s AND secID = %s AND term = %s) "
+         "SELECT * from evalCourse" 
         )
     # run query using instructorID
     evalcursor.execute(queryEvalIDs, (courseID, secID, term))
@@ -581,6 +582,51 @@ def getEvalByClass(courseID: int, secID: int, term: str) -> list[dict]:
 
     # else return eval responses
     return evalResponses
+
+def getClassEval(courseID: int, secID: int, term: str) -> list[dict]:
+    """ 
+    Function returns a dict of evaluation form information for a given class.
+    
+    argss: 
+        secID (int): id of section for class
+        courseID (int): id of course for class
+        term (int): term for class (format: F or S followed by last two digits of year ex: F26)
+    return: 
+        a dict of evaluation information
+    """
+    # open database connection
+    evalDB = getDB()
+    # cursor fetch will return as dictionary
+    evalcursor = evalDB.cursor(dictionary=True)
+
+    # query for getting evalIDs 
+    queryEvalIDs = (
+         "SELECT evalID, "
+            "creator, "
+            "secID, "
+            "courseID, "
+            "term, "
+            "customName, "
+            "deadline "
+         "FROM evaluation "
+         "WHERE courseID = %s "
+         "AND secID = %s AND term = %s"
+        )
+    # run query using instructorID
+    evalcursor.execute(queryEvalIDs, (courseID, secID, term))
+    # get results from query as list 
+    evalInfo = evalcursor.fetchall()
+
+    # close DB and cursor
+    evalcursor.close() 
+    evalDB.close()
+
+    # if empty return error message
+    if all(info == {} for info in evalInfo):
+         return f"No evaluation found for {courseID}-{secID}-{term}."
+
+    # else return eval information
+    return evalInfo
 
 def getSpecEval(evalID: str, studentID: str) -> list[dict]:
     """ 
@@ -793,12 +839,19 @@ def getCourseListInstructor(userID: str) -> list[dict]:
         # return error message 
         return f"No courses found for {userName["firstName"]} {userName["lastName"]}."
     else:
-        # add column for if evaluations exist
+        # add columns
         for course in courses:
+            # evaluation responses exist (hasEval)
             if isinstance(getEvalByClass(course["courseID"], course["secID"], course["term"]), str):
                 course["hasEval"] = False
             else:
                 course["hasEval"] = True
+            # evaluation was created (createdEval)
+            if isinstance(getClassEval(course["courseID"], course["secID"], course["term"]), str):
+                course["createdEval"] = False
+            else:
+                course["createdEval"] = True
+        
         # return list of courses
         return courses
 
@@ -845,12 +898,19 @@ def getCourseListDeptChair(userID: str) -> list[dict]:
         # return error message 
         return f"No courses found for {userName["firstName"]} {userName["lastName"]}."
     else:
-        # add column for if evaluations exist
+        # add columns
         for course in courses:
+            # evaluation responses exist (hasEval)
             if isinstance(getEvalByClass(course["courseID"], course["secID"], course["term"]), str):
                 course["hasEval"] = False
             else:
                 course["hasEval"] = True
+            # evaluation was created (createdEval)
+            if isinstance(getClassEval(course["courseID"], course["secID"], course["term"]), str):
+                course["createdEval"] = False
+            else:
+                course["createdEval"] = True
+        
         # return list of courses
         return courses
 
@@ -1034,7 +1094,7 @@ def add_standardQuestions(eval_ID, requiredQuestions):
     db.close()
 
 # Allows a Department Chair to create an evaluation 
-def createEvaluation(evalID, creator, secID, courseID, term, customName, deadline, requiredQuestions):
+def createEvaluation(evalID, creator, secID, courseID, term, customName, deadline, requiredQuestions, anon):
     db = getDB()
     cursor = db.cursor()
 
@@ -1052,10 +1112,10 @@ def createEvaluation(evalID, creator, secID, courseID, term, customName, deadlin
         db.close()
         return "An evaluation already exists for this course section and term."
 
-    query = """INSERT INTO evaluation (evalID, creator, secID, courseID, term, customName, deadline)
-    VALUES (%s, %s, %s, %s, %s, %s, %s)"""
+    query = """INSERT INTO evaluation (evalID, creator, secID, courseID, term, customName, deadline, anon)
+    VALUES (%s, %s, %s, %s, %s, %s, %s, %s)"""
 
-    cursor.execute(query, (evalID, creator, secID, courseID, term, customName, deadline))
+    cursor.execute(query, (evalID, creator, secID, courseID, term, customName, deadline, anon))
     db.commit()
 
     add_standardQuestions(evalID, requiredQuestions)
@@ -1064,6 +1124,71 @@ def createEvaluation(evalID, creator, secID, courseID, term, customName, deadlin
     db.close()
 
     return evalID
+
+def isClosedEval(evalID: str) -> bool:
+    """
+    Returns if the evaluation of a given ID is a closed (True) or open (False) evalutation
+
+    args: 
+        evalID (str): ID of an evaluation 
+    return:
+        isClosed (bool): if true the evaluation is closed, if false the evaluation is open
+    """
+    # open database connection
+    evalDB = getDB()
+    evalcursor = evalDB.cursor()
+
+    # query
+    query = "SELECT anon FROM evaluation WHERE evalID = %s"
+    evalcursor.execute(query, (evalID,))
+
+    # get results as dict
+    anon = evalcursor.fetchone()
+
+    # close connection
+    evalcursor.close()
+    evalDB.close()
+
+    # check if retrieved value
+    if anon[0] == "Closed":
+        isClosed = True
+    elif anon[0] == "Open":
+        isClosed = False
+    else:
+        isClosed = f"There is no evaluation with ID: '{evalID}'"
+
+    return isClosed
+
+def getClosedEvals() -> list[str]:
+    """
+    Returns list of evalIDs for closed (anonymous) evaluations
+
+    args: 
+        N/A
+    return:
+        closedEvals (list[str]): list of evaluation IDs for evaluations marked closed
+    """
+    # open database connection
+    evalDB = getDB()
+    evalcursor = evalDB.cursor()
+
+    # query
+    query = "SELECT evalID FROM evaluation WHERE anon = 'Closed'"
+    evalcursor.execute(query)
+
+    # get results as dict
+    anon = evalcursor.fetchall()
+
+    # close connection
+    evalcursor.close()
+    evalDB.close()
+
+    # turn into list
+    closedEvals = [a[0] for a in anon] 
+
+    # list of evalIDs for closed evaluations
+    return closedEvals
+
 
 def getEvalListStudent(studentID: str) -> list[dict]:
     """
@@ -1252,16 +1377,22 @@ def getEvaluationInstructorAndChair(studentID, evalID) -> str:
 
     # query that gathers the return info based on the parameters.
     query = (
-        "SELECT distinct e.creator, d.chair "
-        "FROM evaluation AS e "
-        "INNER JOIN evalResponse AS er "
+        "SELECT distinct e.creator, d.chair, s.instructorID AS instructor "
+            "FROM evaluation AS e "
+        "INNER JOIN evalResponse AS er " 
             "ON (e.evalID = er.evalID) "
+        "INNER JOIN sections AS s "
+            "ON ("
+                "e.secID = s.secID "
+                "AND e.courseID = s.courseID "
+                "AND e.term = s.term"
+            ")"
         "INNER JOIN courses as c "
             "ON (e.courseID = c.courseID) "
-        "INNER JOIN dept AS d "
+        "INNER JOIN dept AS d " 
             "ON (c.deptID = d.ID) "
-        "WHERE er.studentID = %s "
-            "AND er.evalID = %s"
+       "WHERE er.studentID = %s "
+            "AND er.evalID = %s "
     )
 
 
