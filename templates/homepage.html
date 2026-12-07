@@ -10,8 +10,17 @@
     <div class="card mb-2" style="max-width: 320px;">
         <div class="card-body">
             <h1>Hello, {{ firstName }} {{ lastName }}</h1>
-            <p>User ID: {{ userID }}</p>
-            <p>{{ temp }}</p>
+            <p>
+                {% if userRole == ROLE.deptChair.value %}
+                    Department Chair 
+                {% elif userRole == ROLE.instructor.value %}
+                    Instructor 
+                {% elif userRole == ROLE.student.value %}
+                    Student 
+                {% else %}
+                    Admin 
+                {% endif %}
+                    ID: {{ roleID }}</p>
         </div>
     </div>
 </div>

@@ -24,6 +24,7 @@ from database import (
     getEvaluationFormInfo,
     getEvaluationInstructorAndChair,
     getInstructorByCourse,
+    getRoleID,
     getRoster,
     getSpecEval,
     getUserNameFromId,
@@ -73,6 +74,9 @@ def home(userID):
 
     # Gets the role of the user.
     userRole = getUserRole(userID)
+
+    # get user role ID
+    roleID = getRoleID(userID)
     
     # checks if userID specified is valid
     if userID in validUserIDS:
@@ -94,9 +98,11 @@ def home(userID):
           lastName = lastName, 
           isDeptChair = isDeptChair, 
           userRole = userRole,
+          roleID = roleID,
+          ROLE = ROLE,
           globalRole = userRole
         )
-        return render_template('homepage.html', userID = userID, firstName = firstName, lastName = lastName, userRole = userRole)
+    
     else:
         # return error message; will appear if user attempts to type in url with an invalid userID
         return render_template("error.html", msg = "Error reaching homepage. User ID specified does not exist.", globalRole = userRole)
@@ -187,6 +193,9 @@ def viewEvaluationsList(userID):
     # check user type
     role = getUserRole(userID)
 
+    # get user name
+    name = getUserNameFromId(userID)
+    
     # get list of closed evaluation IDs
     closedEvals = getClosedEvals()
 
@@ -231,6 +240,7 @@ def viewEvaluationsList(userID):
             msg=evals,
             role=role,
             ROLE=ROLE,
+            name = name,
             globalRole = role
             ) # go back and check ROLE = ROLE 
     
@@ -247,6 +257,7 @@ def viewEvaluationsList(userID):
         userID=userID, 
         role=role, 
         ROLE=ROLE,
+        name = name,
         closedEvals=closedEvals,
         globalRole = role
         )

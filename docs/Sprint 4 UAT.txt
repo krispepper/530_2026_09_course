@@ -22,6 +22,13 @@ Once app is running, conduct the below User Acceptance Tests:
 
 **Sprint 4 Tests**
 
+__Show Role ID and Name Instead of User ID__
+- login as anyone
+- homepage should show [Role Name] ID
+- for students, go to "View Evaluations List", it should say "[Name] Evaluations"
+
+
+
 __Closed Evals__
 (create closed eval)
 - Login as (or switch user to) CS Chair
