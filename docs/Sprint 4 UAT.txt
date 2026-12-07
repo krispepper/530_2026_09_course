@@ -22,3 +22,6 @@ Once app is running, conduct the below User Acceptance Tests:
 
 **Sprint 4 Tests**
 
+__Better Login Selection__
+- Navigate to the Login page.
+- You will see that the dropdown has been changed; options now have borders, and there is no longer a long dropdown.
