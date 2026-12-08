@@ -1408,3 +1408,28 @@ def getEvaluationInstructorAndChair(studentID, evalID) -> str:
         return DBresult_dict # array of JSON
     else:
         return "Data not found."
+
+# Create a User
+# This function enters new users into teh database 
+def createUser(userID, firstName, lastName, email, role):
+    db = getDB()
+    cursor = db.cursor()
+
+    try:
+        query = """
+            INSERT INTO `user` (userID, firstName, lastName, email, role)
+            VALUES (%s, %s, %s, %s, %s)
+        """
+
+        values = (userID, firstName, lastName, email, role)
+
+        cursor.execute(query, values)
+        db.commit()
+
+    except Exception:
+        db.rollback()
+        raise
+
+    finally:
+        cursor.close()
+        db.close()
