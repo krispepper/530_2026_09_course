@@ -27,7 +27,7 @@
             <summary><h4>View Responses</h4></summary>
             {% for response in entry["responses"] %}
                 <div class = "responseEntry">
-                    <p>Student from {{response["evalID"]}}: {{response["response"]}}</p>
+                    <p>Student from {{response["evalID"]}}: <strong>{{response["response"]}}</strong></p>
                 </div>
             {% endfor %}
         </details>

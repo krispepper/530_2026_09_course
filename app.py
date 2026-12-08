@@ -647,7 +647,7 @@ def summarize(userID):
 
     fieldData = getInstructorEvaluationFormFields(userID) # gets the fieldData
     if isinstance(fieldData, str):
-        return render_template("summarize.html", fieldData = fieldData, globalRole = role)
+        return render_template("summarize.html", userID = userID, fieldData = fieldData, globalRole = role)
     for field in fieldData:
         field["responses"] = []
         if field["fieldType"] == "int":
@@ -658,7 +658,7 @@ def summarize(userID):
 
     responseData = getEvaluationFormResponses(userID)
     if isinstance(responseData, str):
-        return render_template("summarize.html",fieldData = fieldData, globalRole = role)
+        return render_template("summarize.html", userID = userID, fieldData = fieldData, globalRole = role)
 
     # compile the data from response into fieldData
     for response in responseData:
@@ -668,26 +668,37 @@ def summarize(userID):
                 tempJSON["evalID"] = response["evalID"]
                 tempJSON["response"] = response["response"]
                 if field["fieldType"] == "int":
-                    tempJSON["response"] = int(tempJSON["response"])
-                    if tempJSON["response"] < field["min"]:
-                        field["min"] = tempJSON["response"]
-                    elif tempJSON["response"] > field["max"]:
-                        field["max"] = tempJSON["response"]
+                    try:
+                        tempJSON["response"] = int(tempJSON["response"])
+                        if tempJSON["response"] < field["min"]:
+                            field["min"] = tempJSON["response"]
+                        elif tempJSON["response"] > field["max"]:
+                            field["max"] = tempJSON["response"]
+                    except:
+                        tempJSON["response"] = response["response"]
                 field["responses"].append(tempJSON)
 
     for field in fieldData:
         if field["fieldType"] == "int":
             total = 0
             values = []
+            errorBuffer = 0
             for entry in field["responses"]:
-                total += entry["response"]
-                values.append(entry["response"])
-            field["avg"] = total/len(field["responses"])
-            field["mode"] = mode(values)
-
-        
-
-    
+                if isinstance(entry["response"], int):
+                    total += entry["response"]
+                    values.append(entry["response"])
+                else:
+                    errorBuffer += 1
+            responseAmount = len(field["responses"])-errorBuffer
+            if responseAmount > 0:
+                field["avg"] = total/responseAmount
+                field["mode"] = mode(values)
+            else:
+                field["avg"] = "Unable to calculate; data issue."
+                field["mode"] = "Unable to calculate; data issue."
+                field["min"] = "Unable to calculate; data issue."
+                field["max"] = "Unable to calculate; data issue."
+                field["mode"] = "Unable to calculate; data issue."
             
 
 
@@ -702,7 +713,7 @@ def summarize(userID):
     else:
         relatedView = False
         return render_template("studentEvalsToDo.html", msg = funny, userID = userID, relatedView = relatedView, firstName = name["firstName"], lastName = name["lastName"], globalRole = role)'''
-    return render_template("summarize.html",fieldData = fieldData, globalRole = role)
+    return render_template("summarize.html",userID = userID, fieldData = fieldData, globalRole = role)
 
 
 
