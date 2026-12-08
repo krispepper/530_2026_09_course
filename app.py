@@ -1,8 +1,9 @@
-import os
+import os, re
 from datetime import datetime
 
 from dotenv import load_dotenv
-from flask import Flask, redirect, render_template, request, send_file, session, url_for
+from mysql.connector import IntegrityError
+from flask import Flask, redirect, render_template, request, send_file, session, url_for, request, jsonify 
 
 from constants import ROLE, standardQuestions
 from database import (
@@ -32,6 +33,7 @@ from database import (
     getUsersInfo,
     isClosedEval,
     submitEvaluation,
+    createUser
 )
 from evaluation import getUniqueEvalList
 from export import exportCSVCourse, exportXlsxCourse
@@ -634,6 +636,53 @@ def createEvaluationForm(userID):
         courses=courses,
         globalRole = role,
         standardQuestions=standardQuestions)
+
+# Run the page to add the user
+@app.route("/users", methods=["POST"])
+def add_user(): 
+
+    data = request.get_json()
+    if not data: 
+        return jsonify({"error":"Invvalid request"}, 400)
+
+    userID= data.get("userID")
+    firstName = data.get("firstName")
+    lastName = data.get("lastName")
+    email = data.get("email")
+    role = data.get("role")
+
+    # Check that all fields are completed
+    if not all([userID, firstName, lastName, email, role]):
+        return jsonify({"error": "All fields must be completed"}), 400
+
+    # Validate user ID length
+    if len(userID) > 6:
+        return jsonify({"error": "User ID cannot exceed 6 characters"}), 400
+
+    # Validate name lengths
+    if len(firstName) > 45 or len(lastName) > 45:
+        return jsonify({"error": "Names cannot exceed 45 characters"}), 400
+
+    # Validate email length and format
+    if len(email) > 254 or not re.match(r"^[^@\s]+@[^@\s]+\.[^@\s]+$", email):
+        return jsonify({"error": "Invalid email"}), 400
+
+    # Validate role using the ROLE enum
+    valid_roles = [r.value for r in ROLE]
+
+    if role not in valid_roles:
+        return jsonify({"error": "Invalid role"}), 400
+
+    try:
+        createUser(userID, firstName, lastName, email, role)
+        return jsonify({"message": "User was successfully created"}), 201
+
+    # If duplicate user ID or email
+    except IntegrityError as e:
+        return jsonify({"error": 
+            "A user with this ID or email already exists"}), 409
+
+        raise
 
 if __name__ == "__main__": 
     app.run(debug=True, use_reloader=False, port=PORT)
