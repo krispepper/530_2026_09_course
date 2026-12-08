@@ -373,10 +373,11 @@ def getEvalListInstructor(instructorID: str) -> list[dict]:
     # query for getting evalIDs
     queryEvalIDs = (
         "SELECT evalID "
-        "FROM sections AS s JOIN evaluation AS e ON "
-        "s.courseID = e.courseID "
-        "AND s.secID = e.secID " 
-        "AND s.term = e.term "
+        "FROM sections AS s "
+        "JOIN evaluation AS e "
+            "ON s.courseID = e.courseID "
+            "AND s.secID = e.secID " 
+            "AND s.term = e.term "
         "WHERE instructorID = %s"
         )
     # run query using instructorID
@@ -393,17 +394,23 @@ def getEvalListInstructor(instructorID: str) -> list[dict]:
 
     # query for getting evaluation responses
     queryResponses = (
-        "SELECT evalResponseID, "
-                "studentID, "
-                "response, "
-                "created_at, "
-                "last_modified, "
-                "enrollID, "
-                "fieldID, "
-                "evalID "
-        "FROM evalResponse "
-        f"WHERE evalID IN ({placeholders}) "
-        "ORDER BY evalID"
+        "SELECT er.evalResponseID, "
+            "er.studentID, "
+            "er.response, "
+            "er.created_at, "
+            "er.last_modified, "
+            "er.enrollID, "
+            "er.fieldID, "
+            "er.evalID, "
+            "e.anon, " 
+            "c.name "
+        "FROM evalResponse AS er " 
+        "JOIN evaluation AS e "
+            "ON er.evalID = e.evalID "
+        "JOIN courses AS c " 
+            "ON e.courseID = c.courseID "
+        f"WHERE er.evalID IN ({placeholders}) "
+        "ORDER BY er.evalID"
     )
     # run query using evalIDs
     evalcursor.execute(queryResponses, tuple(evalIDs_list))
@@ -645,13 +652,21 @@ def getSpecEval(evalID: str, studentID: str) -> list[dict]:
 
     # query for db
     query = (
-        "SELECT f.fieldID, f.title, e.response, e.created_at, e.last_modified "
-        "FROM evalResponse AS e "
+        "SELECT "
+            "f.fieldID, "
+            "f.title, "
+            "er.response, "
+            "er.created_at, "
+            "er.last_modified, "
+            "e.courseID "
+        "FROM evalResponse AS er "
         "JOIN formField AS f "
-        "ON e.evalID = f.evalID "
-        "AND e.fieldID = f.fieldID "
-        "WHERE e.studentID = %s " 
-        "AND e.evalID = %s "
+        "ON er.evalID = f.evalID "
+        "AND er.fieldID = f.fieldID "
+        "JOIN evaluation AS e "
+        "ON er.evalID = e.evalID "
+        "WHERE er.studentID = %s " 
+        "AND er.evalID = %s "
         "ORDER BY fieldID"
     )
     # run query using section IDs
@@ -1205,15 +1220,26 @@ def getEvalListStudent(studentID: str) -> list[dict]:
     evalcursor = evalDB.cursor(dictionary=True)
 
     query = (
-        "SELECT enrol.studentID, eval.evalID, enrol.courseID, enrol.secID, enrol.term, enrol.enrollID, eval.deadline, "
-        "COALESCE(ev_st.status, 'Not Started') AS status, CASE "
-        "WHEN eval.deadline IS NOT NULL AND eval.deadline < NOW() "
-        "AND COALESCE(ev_st.status, 'Not Started') != 'Completed' "
-        "THEN 'Past Due' "
-        "ELSE COALESCE(ev_st.status, 'Not Started') "
-        "END AS displayStatus "
+        "SELECT "
+            "enrol.studentID, "
+            "eval.evalID, "
+            "enrol.courseID, "
+            "enrol.secID, "
+            "enrol.term, "
+            "c.name, "
+            "enrol.enrollID, "
+            "eval.deadline, " 
+            "eval.anon, "
+            "COALESCE(ev_st.status, 'Not Started') AS status, CASE "
+            "WHEN eval.deadline IS NOT NULL AND eval.deadline < NOW() "
+            "AND COALESCE(ev_st.status, 'Not Started') != 'Completed' "
+            "THEN 'Past Due' "
+            "ELSE COALESCE(ev_st.status, 'Not Started') "
+            "END AS displayStatus "
         "FROM enrollment AS enrol JOIN evaluation AS eval "
-        "ON enrol.courseID = eval.courseID AND enrol.secID = eval.secID AND enrol.term = eval.term "
+            "ON enrol.courseID = eval.courseID AND enrol.secID = eval.secID AND enrol.term = eval.term "
+        "JOIN courses AS c " 
+            "ON eval.courseID = c.courseID "
         "LEFT JOIN evaluationStatus AS ev_st ON enrol.enrollID = ev_st.enrollID AND eval.evalID = ev_st.evalID "
         "WHERE enrol.studentID = %s ORDER BY eval.evalID"
     )
