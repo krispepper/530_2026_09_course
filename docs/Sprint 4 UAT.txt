@@ -110,4 +110,18 @@ __Closed Evals__
     - [ ] confirm the evaluation has a tag stating evaluation type as "Open"
     - [ ] confirm hovering over icon shows help text to explain closed vs open
     
+(Instructor viewing evaluation of student-closed)
+- Login as (or switch user to) Faith Mock 
+- click on "VIEW EVALUATION LIST"
+- click on the evaluation marked as by "Anonymous"
+    - [ ] confirm the student name is not revealed 
+    - [ ] confirm student ID is not in the URL (should just show the ID for current user)
+    - [ ] confirm page shows the name of the course above the evaluation 
 
+(Dept Chair viewing evaluation of student-closed)
+- Login as (or switch user to) Math Chair 
+- click on "VIEW EVALUATION LIST"
+- click on the evaluation marked as by "Anonymous"
+    - [ ] confirm the student name is not revealed 
+    - [ ] confirm student ID is not in the URL (should just show the ID for current user)
+    - [ ] confirm page shows the name of the course above the evaluation 
