@@ -1,5 +1,6 @@
 import os
 from datetime import datetime
+from statistics import mode
 
 from dotenv import load_dotenv
 from flask import Flask, redirect, render_template, request, send_file, session, url_for
@@ -657,7 +658,7 @@ def summarize(userID):
 
     responseData = getEvaluationFormResponses(userID)
     if isinstance(responseData, str):
-        return render_template("summarize.html",fieldData = fieldData, responses = responseData, globalRole = role)
+        return render_template("summarize.html",fieldData = fieldData, globalRole = role)
 
     # compile the data from response into fieldData
     for response in responseData:
@@ -674,7 +675,15 @@ def summarize(userID):
                         field["max"] = tempJSON["response"]
                 field["responses"].append(tempJSON)
 
-    
+    for field in fieldData:
+        if field["fieldType"] == "int":
+            total = 0
+            values = []
+            for entry in field["responses"]:
+                total += entry["response"]
+                values.append(entry["response"])
+            field["avg"] = total/len(field["responses"])
+            field["mode"] = mode(values)
 
         
 
@@ -693,7 +702,7 @@ def summarize(userID):
     else:
         relatedView = False
         return render_template("studentEvalsToDo.html", msg = funny, userID = userID, relatedView = relatedView, firstName = name["firstName"], lastName = name["lastName"], globalRole = role)'''
-    return render_template("summarize.html",fieldData = fieldData, responses = responseData, globalRole = role)
+    return render_template("summarize.html",fieldData = fieldData, globalRole = role)
 
 
 

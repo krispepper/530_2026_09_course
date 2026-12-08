@@ -1,20 +1,39 @@
 {% extends 'base.html' %}
 
-{% block title %} Homepage {% endblock %}
+{% block title %} Feedback Summary {% endblock %}
 
 {% block content %}
 
-<h1>Summary Page</h1>
+<h1>Feedback Summary</h1>
+<h4>Below is a summary/breakdown of the responses across all of your courses, for each question.</h4>
 <br>
-<div class="d-flex justify-content-center align-items-center">
-    <div class="card mb-2" style="max-width: 320px;">
-        <div class="card-body">
-            <h1>TESTING TESTING 123</h1>
-            <p>{{fieldData}}</p>
-            <hr>
-            <p>{{responses}}</p>
+
+{% for entry in fieldData %}
+    <div class = "summaryBox">
+        <div class = "stack summaryItem">
+            <h3>{{entry["title"]}}</h3>
+            <p>Response Options: {{entry["options"]}}</p>
         </div>
+        <div class = "stack summaryItem">
+            <h4>Responses Received: {{entry["responses"] | length}}</h4>
+            {% if entry["fieldType"] == "int" %}
+                <p>Average Rating: {{entry["avg"]}}</p>
+                <p>Mode Rating: {{entry["mode"]}}</p>
+                <p>Minimum Rating: {{entry["min"]}}</p>
+                <p>Maximum Rating: {{entry["max"]}}</p>
+            {% endif %}
+        </div>
+        <details class = "summaryItem">
+            <summary><h4>View Responses</h4></summary>
+            {% for response in entry["responses"] %}
+                <div class = "responseEntry">
+                    <p>Student from {{response["evalID"]}}: {{response["response"]}}</p>
+                </div>
+            {% endfor %}
+        </details>
     </div>
-</div>
+{% endfor %}
+<br><br>
+<p>You have reached the end; no more responses to form fields were completed.</p>
 
 {% endblock %}
