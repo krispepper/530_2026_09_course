@@ -641,22 +641,48 @@ def createEvaluationForm(userID):
 # Instructor view for course evaluation summaries
 @app.route("/<userID>/summarize")
 def summarize(userID):
+    role = getUserRole(userID)
+    relatedView = True
+
     fieldData = getInstructorEvaluationFormFields(userID) # gets the fieldData
     if isinstance(fieldData, str):
         return render_template("summarize.html", fieldData = fieldData, globalRole = role)
-    responses = getEvaluationFormResponses(userID)
-    if isinstance(fieldData, str):
-        return render_template("summarize.html",fieldData = fieldData, responses = responses, globalRole = role)
+    for field in fieldData:
+        field["responses"] = []
+        if field["fieldType"] == "int":
+            field["min"] = 0
+            field["max"] = 0
+            field["avg"] = 0
+            field["mode"] = 0
 
-    dataArray = []
-    for i in range(len(responses)):
-        if(responses[i]["title"] == fieldData[i]["title"]):
-            pass
+    responseData = getEvaluationFormResponses(userID)
+    if isinstance(responseData, str):
+        return render_template("summarize.html",fieldData = fieldData, responses = responseData, globalRole = role)
+
+    # compile the data from response into fieldData
+    for response in responseData:
+        for field in fieldData:
+            if response["title"] == field["title"]:
+                tempJSON = {}
+                tempJSON["evalID"] = response["evalID"]
+                tempJSON["response"] = response["response"]
+                if field["fieldType"] == "int":
+                    tempJSON["response"] = int(tempJSON["response"])
+                    if tempJSON["response"] < field["min"]:
+                        field["min"] = tempJSON["response"]
+                    elif tempJSON["response"] > field["max"]:
+                        field["max"] = tempJSON["response"]
+                field["responses"].append(tempJSON)
+
+    
+
+        
+
+    
+            
 
 
 
-    #role = getUserRole(userID)
-    #relatedView = True
     '''if role == "stu":
         # if no courses
         if isinstance(courseInfo, str):
@@ -667,7 +693,7 @@ def summarize(userID):
     else:
         relatedView = False
         return render_template("studentEvalsToDo.html", msg = funny, userID = userID, relatedView = relatedView, firstName = name["firstName"], lastName = name["lastName"], globalRole = role)'''
-    return render_template("summarize.html",fieldData = fieldData, responses = responses, globalRole = role)
+    return render_template("summarize.html",fieldData = fieldData, responses = responseData, globalRole = role)
 
 
 
