@@ -1433,3 +1433,36 @@ def createUser(userID, firstName, lastName, email, role):
     finally:
         cursor.close()
         db.close()
+
+def generateUserID(lastName):
+    db = getDB()
+    cursor = db.cursor()
+
+    # Get the first three letters of the last name
+    prefix = lastName[:3].upper()
+
+    # Find existing user IDs with this prefix 
+    # (to ensure same last name doesnt repeat ID)
+    query = """
+        SELECT userID
+        FROM `user`
+        WHERE userID LIKE %s
+    """
+
+    cursor.execute(query, (prefix + "%",))
+    results = cursor.fetchall()
+
+    # Find the next available number
+    highestNumber = 0
+
+    for result in results:
+        number = int(result[0][3:])
+        if number > highestNumber:
+            highestNumber = number
+
+    newUserID = prefix + str(highestNumber + 1).zfill(3)
+
+    cursor.close()
+    db.close()
+
+    return newUserID
