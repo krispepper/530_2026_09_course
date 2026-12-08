@@ -1434,9 +1434,9 @@ def getInstructorEvaluationFormFields(instructorID) -> str:
     else:
         return "No evaluation form field data was found."
 
-# Gets the evaluation form field titles, along with the type & options of the fields. CHANGE
-# Takes the instructorID associated with the evaluation form that the form fields are from. CHANGE
-# returns the form field title, the form field type (int, float, str, etc.), and the options CHANGE
+# Gets the evaluation form field responses for all evaluations associated with an instructor, aka all the responses across all courses for an instructor.
+# Takes the instructorID associated with the courses that are associated with the evlauation form fields' evaluation form.
+# returns the form field title, the evaluation ID, the form field ID, and the response itself.
 def getEvaluationFormResponses(instructorID) -> str:
     # establish DB connection & define cursor
     userDB = getDB()
