@@ -644,10 +644,18 @@ def createEvaluationForm(userID):
 def summarize(userID):
     role = getUserRole(userID)
     relatedView = True
+    dataExists = True
 
+    # Only proceed with logic if user accessing the webpage is an instructor/deptChair
+    if role != ROLE.instructor.value and role != ROLE.deptChair.value:
+        relatedView = False
+        return render_template("summarize.html", userID = userID, relatedView = relatedView, globalRole = role)
+
+    # We get all the field titles & prepare the min, max, avg, & mode columns for numerical data.
     fieldData = getInstructorEvaluationFormFields(userID) # gets the fieldData
     if isinstance(fieldData, str):
-        return render_template("summarize.html", userID = userID, fieldData = fieldData, globalRole = role)
+        dataExists = False
+        return render_template("summarize.html", userID = userID, dataExists = dataExists, relatedView = relatedView, globalRole = role)
     for field in fieldData:
         field["responses"] = []
         if field["fieldType"] == "int":
@@ -656,19 +664,21 @@ def summarize(userID):
             field["avg"] = 0
             field["mode"] = 0
 
+    # Student responses
     responseData = getEvaluationFormResponses(userID)
     if isinstance(responseData, str):
-        return render_template("summarize.html", userID = userID, fieldData = fieldData, globalRole = role)
+        return render_template("summarize.html", userID = userID, dataExists = dataExists, relatedView = relatedView, globalRole = role)
 
-    # compile the data from response into fieldData
+    # compile the data from responseData into fieldData, joining them based on matching titles
+    # We need to see what response aligns with what field title
     for response in responseData:
         for field in fieldData:
             if response["title"] == field["title"]:
                 tempJSON = {}
                 tempJSON["evalID"] = response["evalID"]
                 tempJSON["response"] = response["response"]
-                if field["fieldType"] == "int":
-                    try:
+                if field["fieldType"] == "int": # If it's an int field, we can prepare the statistics
+                    try: # Handles if int field has non-numerical data
                         tempJSON["response"] = int(tempJSON["response"])
                         if tempJSON["response"] < field["min"]:
                             field["min"] = tempJSON["response"]
@@ -678,11 +688,12 @@ def summarize(userID):
                         tempJSON["response"] = response["response"]
                 field["responses"].append(tempJSON)
 
+    # If it's an int field, we can prepare the statistics
     for field in fieldData:
         if field["fieldType"] == "int":
             total = 0
             values = []
-            errorBuffer = 0
+            errorBuffer = 0 # If one of our entries for a title has non-numerical data, we don't include it in calculations for statistics.
             for entry in field["responses"]:
                 if isinstance(entry["response"], int):
                     total += entry["response"]
@@ -690,7 +701,7 @@ def summarize(userID):
                 else:
                     errorBuffer += 1
             responseAmount = len(field["responses"])-errorBuffer
-            if responseAmount > 0:
+            if responseAmount > 0: # To prevent divide by zero error.
                 field["avg"] = total/responseAmount
                 field["mode"] = mode(values)
             else:
@@ -699,26 +710,11 @@ def summarize(userID):
                 field["min"] = "Unable to calculate; data issue."
                 field["max"] = "Unable to calculate; data issue."
                 field["mode"] = "Unable to calculate; data issue."
-            
+
+    return render_template("summarize.html", userID = userID, fieldData = fieldData, dataExists = dataExists, relatedView = relatedView, globalRole = role)
 
 
-
-    '''if role == "stu":
-        # if no courses
-        if isinstance(courseInfo, str):
-            return render_template("studentEvalsToDo.html", noEvals = courseInfo, userID = userID, relatedView = relatedView, firstName = name["firstName"], lastName = name["lastName"], globalRole = role)
-        # if courses
-        else:
-            return render_template("studentEvalsToDo.html", msg = funny, userID = userID, courseInfo = courseInfo, relatedView = relatedView, firstName = name["firstName"], lastName = name["lastName"], globalRole = role)
-    else:
-        relatedView = False
-        return render_template("studentEvalsToDo.html", msg = funny, userID = userID, relatedView = relatedView, firstName = name["firstName"], lastName = name["lastName"], globalRole = role)'''
-    return render_template("summarize.html",userID = userID, fieldData = fieldData, globalRole = role)
-
-
-
-
-
+# Initializes our app
 if __name__ == "__main__": 
     app.run(debug=True, use_reloader=False, port=PORT)
 

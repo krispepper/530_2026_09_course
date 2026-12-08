@@ -49,7 +49,6 @@ class Test_getInstructorEvaluationFormFields:
         """Check that the function returns a message saying that no form field data was found."""
         assert getInstructorEvaluationFormFields(self.testWrongRole) == "No evaluation form field data was found."
 
-# test getEvaluationInstructorAndChair was added on 11/30 during M6, 
 class Test_getEvaluationFormResponses:
     testValidId = "PEP001" # present in database
     testNonexistantId = "ABC999" # not present in database
