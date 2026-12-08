@@ -37,6 +37,7 @@
     | <a href="{{ url_for ('home', userID=userID) }}"> HOME </a>
     |<a href="{{ url_for('viewEvaluationsList', userID=userID) }}"> VIEW EVALUATION LIST </a>
     |<a href="{{ url_for('viewCourseList', userID=userID) }}"> VIEW COURSE LIST </a> 
+    |<a href="{{ url_for('summarize', userID=userID) }}"> RESPONSE SUMMARY </a> 
     {% if globalRole == "stu" %}
     |<a href = "{{url_for('student', userID=userID)}}"> students, see ur evals here!!</a>
     {% endif %}

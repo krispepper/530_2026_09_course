@@ -32,6 +32,8 @@ from database import (
     getUsersInfo,
     isClosedEval,
     submitEvaluation,
+    getInstructorEvaluationFormFields,
+    getEvaluationFormResponses,
 )
 from evaluation import getUniqueEvalList
 from export import exportCSVCourse, exportXlsxCourse
@@ -634,6 +636,42 @@ def createEvaluationForm(userID):
         courses=courses,
         globalRole = role,
         standardQuestions=standardQuestions)
+
+
+# Instructor view for course evaluation summaries
+@app.route("/<userID>/summarize")
+def summarize(userID):
+    fieldData = getInstructorEvaluationFormFields(userID) # gets the fieldData
+    if isinstance(fieldData, str):
+        return render_template("summarize.html", fieldData = fieldData, globalRole = role)
+    responses = getEvaluationFormResponses(userID)
+    if isinstance(fieldData, str):
+        return render_template("summarize.html",fieldData = fieldData, responses = responses, globalRole = role)
+
+    dataArray = []
+    for i in range(len(responses)):
+        if(responses[i]["title"] == fieldData[i]["title"]):
+            pass
+
+
+
+    #role = getUserRole(userID)
+    #relatedView = True
+    '''if role == "stu":
+        # if no courses
+        if isinstance(courseInfo, str):
+            return render_template("studentEvalsToDo.html", noEvals = courseInfo, userID = userID, relatedView = relatedView, firstName = name["firstName"], lastName = name["lastName"], globalRole = role)
+        # if courses
+        else:
+            return render_template("studentEvalsToDo.html", msg = funny, userID = userID, courseInfo = courseInfo, relatedView = relatedView, firstName = name["firstName"], lastName = name["lastName"], globalRole = role)
+    else:
+        relatedView = False
+        return render_template("studentEvalsToDo.html", msg = funny, userID = userID, relatedView = relatedView, firstName = name["firstName"], lastName = name["lastName"], globalRole = role)'''
+    return render_template("summarize.html",fieldData = fieldData, responses = responses, globalRole = role)
+
+
+
+
 
 if __name__ == "__main__": 
     app.run(debug=True, use_reloader=False, port=PORT)
