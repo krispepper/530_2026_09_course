@@ -1,4 +1,4 @@
-from database import enrollUser
+from database import enrollUser, generateEnrollmentID
 
 
 class Test_enrollUser:
@@ -15,3 +15,8 @@ class Test_enrollUser:
         """Test that a student who is already enrolled is identified."""
         result = enrollUser("STY001", 530, 50, "F26")
         assert result == False
+
+    def test_generateEnrollmentID(self):
+        """Test that a new enrollment ID is generated."""
+        result = generateEnrollmentID()
+        assert result == 29
