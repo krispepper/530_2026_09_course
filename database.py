@@ -1596,3 +1596,22 @@ def enrollUser(studentID, courseID, secID, term):
         return False
 
     return True
+
+def generateEnrollmentID():
+    """
+    Generates a new enrollment ID.
+    """
+
+    enrollDB = getDB()
+    enrollcursor = enrollDB.cursor()
+
+    #gets the next highest enrollment number 
+    query = "SELECT MAX(enrollID) FROM enrollment;"
+    enrollcursor.execute(query)
+
+    enrollID = enrollcursor.fetchone()[0]
+
+    enrollcursor.close()
+    enrollDB.close()
+
+    return enrollID + 1
