@@ -23,6 +23,7 @@ from database import (
     getEvaluationFormByID,
     getEvaluationFormInfo,
     getEvaluationInstructorAndChair,
+    getEvalResponses, 
     getInstructorByCourse,
     getRoleID,
     getRoster,
@@ -32,7 +33,11 @@ from database import (
     getUsersInfo,
     isClosedEval,
     submitEvaluation,
+    saveEvalResponse,
+    saveEvalStatus,
+    getEvalStatus
 )
+
 from evaluation import getUniqueEvalList
 from export import exportCSVCourse, exportXlsxCourse
 
@@ -146,6 +151,9 @@ def evaluationPage(userID, courseID, secID, term):
         return render_template("fillEvaluationPage.html", userID = userID, role = role, relatedView = relatedView, globalRole = role)
     enrollID = enrollmentData["enrollID"]
 
+    # Retrieve previously saved responses 
+    savedResponses = getEvalResponses(enrollID, evalID)
+
     fieldAmount = len(evaluationFormData) # The amount of fields an evaluation has
 
     return render_template(
@@ -158,8 +166,10 @@ def evaluationPage(userID, courseID, secID, term):
         enrollID = enrollID, 
         fieldAmount = fieldAmount, 
         isClosed = isClosed,
+        savedResponses = savedResponses,
         relatedView = relatedView, 
-        globalRole = role)
+        globalRole = role
+        )
 
 # Evaluation submission page, regardless of whether insertion was successful or not
 @app.route("/student/<userID>/evaluation-submission-handler", strict_slashes = False, methods=['POST'])
@@ -168,21 +178,45 @@ def evaluationSubmissionHandler(userID):
 
     # Gather the form data from the form submission
     formData = request.form.to_dict()
+    action=formData["action"] # tell flask what the student chose to do
 
     # Splice the form data into easier-to-manage chunks. Will be used when adding form data to database.
     enrollID = formData["enrollID"]
     evalID = formData["evalID"]
-    dateAndTime = datetime.now().strftime('%Y-%m-%d %H:%M:%S')
+    # dateAndTime = datetime.now().strftime('%Y-%m-%d %H:%M:%S') Commenting this out because I don't think it's needed. Come back to this. 
     fieldAmount = int(formData["fieldAmount"]) # The amount of fields an evaluation has
+
+    # prevents edits on a submitted form 
+    if getEvalStatus(enrollID, evalID) == "Completed":
+        return render_template(
+            "studentEvalSubmission.html",
+            formData=formData,
+            userID=userID,
+            submissionStatus="This evaluation has already been submitted.",
+            globalRole=role
+        )
 
     submissionStatus = "" # Will display to user whether form data was successfully submitted and added to the database
     for i in range(1, fieldAmount+1): # We look at each field in an evaluation
         fieldID = i
         currentField = f"field{fieldID}" # Will become "field1" for example; used to index the formData dict obtained from the form submission
         response = formData[currentField]
-        submissionStatus = submitEvaluation(userID, response, dateAndTime, dateAndTime, enrollID, fieldID, evalID)
-        if submissionStatus != "Your course evaluation form was submitted successfully! :D": # If something went wrong, we stop immediately and return an error message
+        submissionStatus = saveEvalResponse(userID, enrollID, evalID, fieldID, response)
+        if submissionStatus != "Response saved successfully.": # If something went wrong, we stop immediately and return an error message
             return render_template("studentEvalSubmission.html", formData = formData, userID = userID, submissionStatus = submissionStatus, globalRole = role)
+
+    # if student hits the save button, they are in-progress
+    if action == "save":
+        saveEvalStatus(enrollID, evalID, "In Progress")
+        submissionStatus = "Your evaluation progress has been saved!"
+
+    # if student hits the submit button, they are completed 
+    elif action == "submit":
+        saveEvalStatus(enrollID, evalID, "Completed")
+        submissionStatus = "Your evaluation has been submitted!"
+
+    if action not in ["save", "submit"]:
+        return "Invalid action.", 400
 
     # If nothing went wrong, we return a success message
     return render_template("studentEvalSubmission.html", formData = formData, userID = userID, submissionStatus = submissionStatus, globalRole = role)
