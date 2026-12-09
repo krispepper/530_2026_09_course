@@ -1650,3 +1650,27 @@ def getAllSections():
     sectionDB.close()
 
     return sections
+
+def getAllStudents():
+    """
+    Retrieves all students from the user table.
+    """
+
+    # Establish database connection
+    studentDB = getDB()
+    studentcursor = studentDB.cursor(dictionary=True)
+
+    query = """
+        SELECT firstName, lastName, userID
+        FROM user
+        WHERE role = 'stu'
+        ORDER BY lastName, firstName;
+    """
+
+    studentcursor.execute(query)
+    students = studentcursor.fetchall()
+
+    studentcursor.close()
+    studentDB.close()
+
+    return students
