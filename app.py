@@ -36,7 +36,7 @@ from database import (
     isClosedEval,
     submitEvaluation,
     saveEvalResponse,
-    saveEvalStatus
+    saveEvalStatus,
     getInstructorEvaluationFormFields,
     getEvaluationFormResponses,
 )
