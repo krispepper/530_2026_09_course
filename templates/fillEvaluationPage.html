@@ -43,8 +43,10 @@
                     {%endfor%}
                     <input type="hidden" name="fieldAmount" value="{{fieldAmount}}">
                     <br><br>
-                    <button type="submit" name="action" value="save">Save Progress</button>
-                    <button type = "submit" name="action" value="submit">Submit</button>
+                    {% if status != "Completed" %}
+                        <button type="submit" name="action" value="save">Save Progress</button>
+                        <button type = "submit" name="action" value="submit">Submit</button>
+                    {% endif %}
                     <br><br>
                 </form>
             </div>
