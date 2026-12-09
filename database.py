@@ -1722,3 +1722,52 @@ def getStudentEnrollments():
     enrollDB.close()
 
     return enrollments
+
+def removeStudentEnrollment(enrollID):
+    """
+    Marks a student's course enrollment as inactive.
+    Records the date and time of removal.
+    """
+
+    enrollDB = getDB()
+    enrollcursor = enrollDB.cursor()
+
+    query = """
+        UPDATE enrollment
+        SET status = 'Inactive', removed_at = CURRENT_TIMESTAMP
+        WHERE enrollID = %s;
+    """
+
+    enrollcursor.execute(query, (enrollID,))
+    enrollDB.commit()
+
+    enrollcursor.close()
+    enrollDB.close()
+
+    return True
+
+def getEnrollmentsByStudent(studentID):
+    """
+    Retrieves all active course enrollments for a specific student.
+    """
+
+    enrollDB = getDB()
+    enrollcursor = enrollDB.cursor(dictionary=True)
+
+    query = """
+        SELECT e.enrollID, e.courseID, e.secID, e.term, c.name
+        FROM enrollment AS e
+        JOIN courses AS c
+        ON e.courseID = c.courseID
+        WHERE e.studentID = %s
+        AND e.status = 'Enrolled'
+        ORDER BY c.name;
+    """
+
+    enrollcursor.execute(query, (studentID,))
+    enrollments = enrollcursor.fetchall()
+    enrollcursor.close()
+    enrollDB.close()
+
+    return enrollments
+
