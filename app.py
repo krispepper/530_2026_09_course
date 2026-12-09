@@ -295,9 +295,11 @@ def viewEvaluationsList(userID):
             globalRole = role
             ) # go back and check ROLE = ROLE 
     
-    # Only student and instructor evaluations need to be made unique
-    if role != ROLE.deptChair.value:
+    # Only instructor evaluations need to be made unique
+    if role == ROLE.instructor.value:
         evals = getUniqueEvalList(evals)
+
+    print("EVALS AFTER UNIQUE:", evals)
     # get unique evaluations
     # evals = getUniqueEvalList(evals)
 
