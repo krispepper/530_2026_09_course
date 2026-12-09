@@ -1583,3 +1583,16 @@ def getEvaluationFormResponses(instructorID) -> str:
         return DBresult_array # array of JSON
     else:
         return "No field responses were found."
+
+def enrollUser(studentID, courseID, secID, term):
+    """
+    Checks whether a student is already enrolled in a course section.
+    """
+
+    # Check if student is already enrolled
+    enrollment = getEnrollmentId(studentID, courseID, secID, term)
+
+    if enrollment != "Enrollment ID not found for student.":
+        return False
+
+    return True
