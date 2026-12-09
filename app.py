@@ -33,7 +33,9 @@ from database import (
     isClosedEval,
     submitEvaluation,
     saveEvalResponse,
+    saveEvalStatus
 )
+
 from evaluation import getUniqueEvalList
 from export import exportCSVCourse, exportXlsxCourse
 
@@ -191,6 +193,16 @@ def evaluationSubmissionHandler(userID):
                 submissionStatus = submissionStatus, 
                 globalRole = role
                 )
+
+    # if student hits the save button, they are in-progress
+    if action == "save":
+        saveEvalStatus(enrollID, evalID, "In Progress")
+        submissionStatus = "Your evaluation progress has been saved!"
+
+    # if student hits the submit button, they are completed 
+    elif action == "submit":
+        saveEvalStatus(enrollID, evalID, "Completed")
+        submissionStatus = "Your evaluation has been submitted!"
 
     # If nothing went wrong, we return a success message
     return render_template("studentEvalSubmission.html", formData = formData, userID = userID, submissionStatus = submissionStatus, globalRole = role)
