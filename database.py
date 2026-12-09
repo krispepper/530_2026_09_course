@@ -1104,7 +1104,6 @@ def add_standardQuestions(eval_ID, requiredQuestions):
         cursor.execute(updateRequiredQuery, (eval_ID, *requiredQuestions))
         db.commit()
 
-    # print after commiting insertion
     cursor.close()
     db.close()
 

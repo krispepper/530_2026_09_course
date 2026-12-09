@@ -309,7 +309,6 @@ def viewEvaluationsList(userID):
     if role == ROLE.instructor.value:
         evals = getUniqueEvalList(evals)
 
-    print("EVALS AFTER UNIQUE:", evals)
     # get unique evaluations
     # evals = getUniqueEvalList(evals)
 
