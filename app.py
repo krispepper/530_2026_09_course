@@ -23,6 +23,7 @@ from database import (
     getEvaluationFormByID,
     getEvaluationFormInfo,
     getEvaluationInstructorAndChair,
+    getEvalResponses, 
     getInstructorByCourse,
     getRoleID,
     getRoster,
@@ -149,6 +150,9 @@ def evaluationPage(userID, courseID, secID, term):
         return render_template("fillEvaluationPage.html", userID = userID, role = role, relatedView = relatedView, globalRole = role)
     enrollID = enrollmentData["enrollID"]
 
+    # Retrieve previously saved responses 
+    savedResponses = getEvalResponses(enrollID, evalID)
+
     fieldAmount = len(evaluationFormData) # The amount of fields an evaluation has
 
     return render_template(
@@ -161,6 +165,7 @@ def evaluationPage(userID, courseID, secID, term):
         enrollID = enrollID, 
         fieldAmount = fieldAmount, 
         isClosed = isClosed,
+        savedResponses = savedResponses,
         relatedView = relatedView, 
         globalRole = role)
 
