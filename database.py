@@ -1471,3 +1471,46 @@ def saveEvalResponse(studentID, enrollID, evalID, fieldID, response):
     finally: 
         evalcursor.close()
         evalDB.close()
+
+# Saves the new status of the evaluation (Not Started, In Progress, Completed)
+def saveEvalStatus(enrollID: int, evalID: str, status: str):
+    """
+    Inserts or updates the status of a student's evaluation.
+    attrs:
+        enrollID (int): Student enrollment ID
+        evalID (str): Evaluation ID
+        status (str): Not Started, In Progress, or Completed
+    """
+
+    evalDB = getDB()
+    evalcursor = evalDB.cursor()
+
+    query = ( "INSERT INTO evaluationStatus (enrollID, evalID, status) VALUES (%s, %s, %s) "
+        "ON DUPLICATE KEY UPDATE status = VALUES(status)")
+
+    evalcursor.execute(query, (enrollID, evalID, status) )
+    evalDB.commit()
+
+    evalcursor.close()
+    evalDB.close()
+
+# Retrieves the evaluation status (for web app)
+def getEvalStatus(enrollID: int, evalID: str) -> str:
+    """
+    Returns the current status of a student's evaluation.
+    """
+    evalDB = getDB()
+    evalcursor = evalDB.cursor(dictionary=True)
+
+    query = ( "SELECT status " "FROM evaluationStatus WHERE enrollID = %s AND evalID = %s")
+
+    evalcursor.execute(query, (enrollID, evalID) )
+    status = evalcursor.fetchone()
+
+    evalcursor.close()
+    evalDB.close()
+
+    if status:
+        return status["status"]
+
+    return "Not Started"
