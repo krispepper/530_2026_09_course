@@ -76,3 +76,8 @@ thead, th {
   border:1px solid lightgrey;
   padding:5px;
 }
+
+.scrolling{
+  max-height: 150px;
+  overflow-y: scroll;
+}
