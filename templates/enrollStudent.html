@@ -25,17 +25,63 @@
 
     <label for="section">Select Course Section:</label>
     <select name="section" id="section" required>
-        {% for section in sections %}
-            <option value="{{ section.courseID }},{{ section.secID }},{{ section.term }}">
-                Course {{ section.courseID }} — Section {{ section.secID }} — {{ section.term }}
-            </option>
-        {% endfor %}
+        <option value="">Select a course</option>
     </select>
 
     <br><br>
 
-    <button type="submit">Enroll Student</button>
+    <button type="submit" class="btn btn-primary">Enroll Student</button>
 
 </form>
+
+<script>
+    const enrollments = {{ enrollments | tojson }};
+    const sections = {{ sections | tojson }};
+
+    const studentSelect = document.getElementById("studentID");
+    const sectionSelect = document.getElementById("section");
+
+    function updateSections() {
+
+        const studentID = studentSelect.value;
+
+        // Clear existing course options
+        sectionSelect.innerHTML = '<option value="">Select a course</option>';
+
+        sections.forEach(section => {
+            const isEnrolled = enrollments.some(enrollment =>
+                enrollment.userID === studentID &&
+                Number(enrollment.courseID) === Number(section.courseID) &&
+                Number(enrollment.secID) === Number(section.secID) &&
+                enrollment.term === section.term
+            );
+
+            const option = document.createElement("option");
+            option.value = `${section.courseID},${section.secID},${section.term}`;
+
+            if (isEnrolled) 
+            {
+                option.disabled = true;
+                option.className = "text-muted";
+                option.textContent = "✓ ";
+            }
+
+            option.textContent +=
+                `Course ${section.courseID} - Section ${section.secID} (${section.term})`;
+                
+            if (isEnrolled) 
+            {
+                option.textContent += " (Already enrolled)";
+            }
+
+            sectionSelect.appendChild(option);
+        });
+    }
+
+    studentSelect.addEventListener("change", updateSections);
+
+    updateSections();
+
+</script>
 
 {% endblock %}
