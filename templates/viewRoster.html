@@ -6,12 +6,17 @@
 
 <h1> Roster for {{ course }}</h1>
 <h4>{{ courseDept }}-{{ courseID }}-{{ secID }}-{{ term }}</h4>
-<div class="d-flex justify-content-center">
+<div class="text-left">
 {% if msg %}
   <p class="alert alert-info" role="alert">{{ msg | safe }}</p>
 {% else %}
-  {% if roster %}
-  <table class="table table-striped table-bordered table-hover table-sm">
+  {% set activeStudents = roster | selectattr('enrollmentStatus', 'equalto', 'Enrolled') | list %}
+  {% set droppedStudents = roster | selectattr('enrollmentStatus', 'equalto', 'Inactive') | list %}
+
+  {% if activeStudents %}
+    <h4 class="mt-4">Active Students</h4>
+    <table class="table table-striped table-bordered table-hover table-sm"
+           style="table-layout: fixed; width: 100%;">
     <thead>
       <tr>
           <th scope="col">ID</th>
@@ -24,7 +29,7 @@
       </tr>
     </thead>  
     <tbody>
-    {% for student in roster %}
+    {% for student in activeStudents %}
     <tr>
       <td>{{ student.studentID }}</td>
       <td>{{ student.firstName }} {{ student.lastName }}</td>
@@ -34,7 +39,7 @@
           {% if student.status == "Completed" %}
               <a href="{{ url_for ('viewEvaluation', studentID=student.userID, evalID=evalID, userID=userID) }}">View feedback</a>
           {% else %}
-            NOT VIEWABLE YET
+              NOT VIEWABLE YET
           {% endif %}
         </td>
         <td>{{ student.status }}</td>
@@ -43,6 +48,33 @@
     {% endfor %}
     </tbody>
   </table>
+    {% if droppedStudents %}
+      <h4 class="mt-4">Dropped Students</h4>
+
+      <table class="table table-striped table-bordered table-hover table-sm"
+               style="table-layout: fixed; width: 100%;">
+        <thead>
+          <tr>
+            <th scope="col">ID</th>
+            <th scope="col">Name</th>
+            <th scope="col">Email</th>
+            <th scope="col"></th>
+            <th scope="col"> </th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for student in droppedStudents %}
+          <tr>
+            <td>{{ student.studentID }}</td>
+            <td>{{ student.firstName }} {{ student.lastName }}</td>
+            <td>{{ student.email }}</td>
+            <td></td>
+            <td></td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    {% endif %}
   {% endif %}
 {% endif %}
 </div>
