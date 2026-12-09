@@ -232,13 +232,14 @@ def getRoster(secID: int, courseID: int, term: str) -> list[dict]:
     # query to get list of student information for a specific class
     query = (
         "WITH enrollStudents AS ("
-            "SELECT u.userID, u.firstName, u.lastName, u.email, e.enrollID "
+            "SELECT u.userID, u.firstName, u.lastName, u.email, e.enrollID, e.status AS enrollmentStatus, e.removed_at "
             "FROM user AS u "
             "JOIN enrollment AS e "
             "ON e.studentID = u.userID "
             "WHERE e.secID = %s "
             "AND e.courseID = %s AND e.term = %s" \
-        ") SELECT s.userID, s.studentID, es.firstName, es.lastName, es.email, IFNULL(ev.status, 'Not Started') AS status "
+        ") SELECT s.userID, s.studentID, es.firstName, es.lastName, es.email,  es.enrollmentStatus, es.removed_at,"
+        " IFNULL(ev.status, 'Not Started') AS status "
         "FROM enrollStudents AS es "
         "JOIN student AS s "
         "ON es.userID = s.userID "
