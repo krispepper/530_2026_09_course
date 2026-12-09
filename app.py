@@ -24,6 +24,7 @@ from database import (
     getEvaluationFormInfo,
     getEvaluationInstructorAndChair,
     getEvalResponses, 
+    getEvalStatus, 
     getInstructorByCourse,
     getRoleID,
     getRoster,
@@ -181,6 +182,19 @@ def evaluationSubmissionHandler(userID):
     # Splice the form data into easier-to-manage chunks. Will be used when adding form data to database.
     enrollID = formData["enrollID"]
     evalID = formData["evalID"]
+
+    # ensure can only submit once
+    currentStatus = getEvalStatus(enrollID,evalID)
+    if currentStatus == "Completed":
+        submissionStatus = "This evaluation has already been submitted."
+        return render_template(
+            "studentEvalSubmission.html",
+            formData=formData,
+            userID=userID,
+            submissionStatus=submissionStatus,
+            globalRole=role
+        )
+
     dateAndTime = datetime.now().strftime('%Y-%m-%d %H:%M:%S')
     fieldAmount = int(formData["fieldAmount"]) # The amount of fields an evaluation has
 
