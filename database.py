@@ -1630,3 +1630,23 @@ def generateEnrollmentID():
     enrollDB.close()
 
     return enrollID + 1
+
+def getAllSections():
+    """
+    Retrieves all available course sections.
+    """
+
+    sectionDB = getDB()
+    sectioncursor = sectionDB.cursor(dictionary=True)
+
+    # get all sections for a specific course 
+    query = """ SELECT secID, courseID, term FROM sections 
+    ORDER BY courseID, term, secID;"""
+
+    sectioncursor.execute(query)
+    sections = sectioncursor.fetchall()
+
+    sectioncursor.close()
+    sectionDB.close()
+
+    return sections
