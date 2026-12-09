@@ -152,6 +152,16 @@ __Summarize Course Feedback__
     - [] Ensure you are brought to the homepage for the user with userID "ADM001".
 - You will see that the admin does not see the "RESPONSE SUMMARY" link in the navbar.
 
+(Enforcing related views/preventing URL manipulation)
+- Navigate to the login page.
+- Login as the user with userID "PEP001". This user is an instructor.
+    - [] Ensure you are brought to the homepage for the user with userID "PEP001".
+- Click on the "RESPONSE SUMMARY" link in the navbar.
+- You will be brought to a page with information regarding all of the form fields that have been filled for the completed evaluations of courses the instructor teaches.
+- In the URL, replaced "PEP001" with "STU404".
+    - [] Confirm that the URL now reads "/STU404/summarize".
+- Go to that webpage. It should produce a response saying that the user is unauthorized from viewing the webpage.
+
 (No courses/evals open/responses given)
 - Navigate to the login page.
 - Login as the user with userID "CHA001". This user is an instructor.
