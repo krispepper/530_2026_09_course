@@ -33,6 +33,9 @@ __Update Students Eval View__
     - Click on the "View Evaluation" for CSC-530-050-f26.
         - [] Ensure that the webpage you are redirected to has responses for the evaluation.
     - Navigate back to /view-evals-list/STU404.
+    - Click on the "View Evaluation" for CSC-678-1-F26.
+        - [] Ensure that the webpage you are redirected to has responses for the evaluation.
+    - Navigate back to /view-evals-list/STU404.
     - Click on the "View Evaluation" for None-156-1-F26.
         - [] Ensure that the webpage you are redirected to has a message saying that there was no evaluation response found.
     - Navigate back to /view-evals-list/STU404.
