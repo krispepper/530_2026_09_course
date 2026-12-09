@@ -1660,11 +1660,12 @@ def getAllStudents():
     studentDB = getDB()
     studentcursor = studentDB.cursor(dictionary=True)
 
+    # use inner join to ensure only users in the student table. 
     query = """
-        SELECT firstName, lastName, userID
-        FROM user
-        WHERE role = 'stu'
-        ORDER BY lastName, firstName;
+        SELECT u.firstName, u.lastName, u.userID
+        FROM user u
+        INNER JOIN student s ON u.userID = s.userID 
+        ORDER BY u.lastName, u.firstName;
     """
 
     studentcursor.execute(query)
