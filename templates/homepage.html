@@ -43,6 +43,12 @@
            class="btn btn-primary">
             Enroll Student
         </a>
+
+        <a href="{{ url_for('removeStudent', userID=userID) }}"
+        class="btn btn-danger">
+        Remove Student
+        </a>
+
     </div>
 {% endif %}
 
