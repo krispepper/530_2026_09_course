@@ -116,7 +116,7 @@ def home(userID):
 @app.route("/student/<userID>")
 def student(userID):
     funny = "Time to evaluate your Professor 0.o" # I am laughter
-    courseInfo = getCourseListStudent(userID) # gathers courses a student is in
+    courseInfo = getEvalListStudent(userID) # gathers courses a student is in
     role = getUserRole(userID)
     relatedView = True
     name = getUserNameFromId(userID)

@@ -14,13 +14,19 @@
     <div class="d-flex justify-content-center align-items-center">
         <div>
             {% for course in courseInfo %}
-                <div class = "card mb-2" style = "max-width: 300px; margin: 10px;">
+                <div class = "card mb-2" 
+                        {% if course['status'] == 'Completed' %}
+                            style = "max-width: 300px; margin: 10px; background-color: #e9ecef; opacity: 0.65;"
+                        {% else %}
+                            style="max-width: 300px; margin: 10px;"
+                        {% endif %}>
                     <a href="{{url_for('evaluationPage', userID=userID, courseID = course['courseID'], secID = course['secID'], term = course['term'])}}">
                         <div class="card-body">
                             <h1>{{course["name"]}}</h1>
                             <p>Course: {{course["courseID"]}}</p>
                             <p>Section: {{course["secID"]}}</p>
                             <p>Term: {{course["term"]}}</p>
+                            <p>Status: {{course["displayStatus"]}}</p>
                         </div>
                     </a>
                 </div>
