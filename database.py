@@ -1675,3 +1675,25 @@ def getAllStudents():
     studentDB.close()
 
     return students
+
+def getStudentEnrollments():
+    """
+    Retrieves all course sections that each student is enrolled in.
+    """
+    enrollDB = getDB()
+    enrollcursor = enrollDB.cursor(dictionary=True)
+
+    query = """
+        SELECT s.userID, e.courseID, e.secID, e.term
+        FROM student AS s
+        JOIN enrollment AS e
+        ON s.userID = e.studentID;
+    """
+
+    enrollcursor.execute(query)
+    enrollments = enrollcursor.fetchall()
+
+    enrollcursor.close()
+    enrollDB.close()
+
+    return enrollments
