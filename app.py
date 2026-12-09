@@ -42,6 +42,7 @@ from database import (
     getAllStudents, 
     getAllSections, 
     enrollUser, 
+    getStudentEnrollments,
 )
 
 from evaluation import getUniqueEvalList
@@ -807,12 +808,14 @@ def enrollStudent(userID):
     # Get all students and available course sections
     students = getAllStudents()
     sections = getAllSections()
+    enrollments = getStudentEnrollments() # easy call for courses a user from student table is enrolled in 
 
     # Display the enrollment form
     return render_template(
         "enrollStudent.html",
         students=students,
         sections=sections,
+        enrollments=enrollments,
         userID=userID,
         globalRole=role, 
         msg=msg
