@@ -230,3 +230,44 @@ __Summarize Course Feedback__
     - [] Ensure you are brought to the homepage for the user with userID "CHA001".
 - Click on the "RESPONSE SUMMARY" link in the navbar.
 - The page will say that the evaluation form field information was unable to be pulled.
+
+
+__Enroll Student__
+
+(enroll student - School Administrator)
+- Navigate to the login page.
+- Login as the user with userID "ADM001". This user is a school administrator.
+    - Ensure you are brought to the homepage for the user with userID "ADM001".
+- Click on the "Enroll Student" button.
+    - Ensure you are brought to the student enrollment page.
+    - Ensure the page displays a dropdown to select a student.
+    - Ensure the page displays a dropdown to select a course section.
+
+(successfully enroll a student - School Administrator)
+- Follow all steps from the UAT above.
+- Select a student from the student dropdown.
+- Select a course section from the course section dropdown that the student is not enrolled in. 
+- Click the "Enroll Student" button.
+    - Ensure a success message appears stating that the student was successfully enrolled.
+- Navigate to the course roster for the selected section.
+    - Ensure the newly enrolled student appears on the course roster.
+
+(prevent duplicate enrollment - School Administrator)
+- Return to the enrollment page.
+- Select the same student and course section.
+- Click the "Enroll Student" button.
+    - Ensure a message appears stating that the student is already enrolled.
+- Navigate to the course roster again.
+    - Ensure the student only appears once on the roster.
+
+(restrict enrollment access - Student)
+- Login as a student.
+- Attempt to navigate to the enrollment page using the URL.
+    - Ensure access is denied.
+    - Ensure a permission error message is displayed.
+
+(restrict enrollment access - Instructor)
+- Login as an instructor.
+- Attempt to navigate to the enrollment page using the URL.
+    - Ensure access is denied.
+    - Ensure a permission error message is displayed.
