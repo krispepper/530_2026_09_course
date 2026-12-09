@@ -43,6 +43,8 @@ from database import (
     getAllSections, 
     enrollUser, 
     getStudentEnrollments,
+    removeStudentEnrollment,
+    getAllActiveEnrollments,
 )
 
 from evaluation import getUniqueEvalList
@@ -818,6 +820,48 @@ def enrollStudent(userID):
         enrollments=enrollments,
         userID=userID,
         globalRole=role, 
+        msg=msg
+    )
+
+@app.route("/<userID>/remove-student", methods=["GET", "POST"], strict_slashes=False)
+def removeStudent(userID):
+    """Route for removing students from a course section."""
+
+    # Get user role
+    role = getUserRole(userID)
+
+    # Only school administrators can remove students
+    if role != ROLE.schoolAdmin.value:
+        return render_template(
+            "error.html",
+            msg="You do not have permission to remove students.",
+            userID=userID,
+            globalRole=role
+        )
+
+    # Initialize the message
+    msg = None
+
+    # Handle form submission
+    if request.method == "POST":
+        enrollID = request.form.get("enrollID")
+
+        result = removeStudentEnrollment(int(enrollID))
+
+        if result:
+            msg = "Student successfully removed from the course."
+
+    # Get all students and active enrollments
+    students = getAllStudents()
+    studentEnrollments = getAllActiveEnrollments()
+
+    # Display the removal form
+    return render_template(
+        "removeStudent.html",
+        students=students,
+        studentEnrollments=studentEnrollments,
+        userID=userID,
+        globalRole=role,
         msg=msg
     )
 
