@@ -11,7 +11,7 @@
         <div class="card-body">
             <form action="{{ url_for('loginHandler') }}" method="POST">
                 <label for = "login">Choose Account</label><br>
-                <select name = "userID" id = "userID">
+                <select name = "userID" id = "userID" size = "4">
                     {% for user in userData %}
                     <option class = "dropdownOption" value = "{{user['userID']}}">
                         {{user["userID"]}}: {{user["firstName"]}} {{user["lastName"]}}
