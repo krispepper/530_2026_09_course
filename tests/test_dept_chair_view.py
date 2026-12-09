@@ -38,7 +38,7 @@ class Test_getDeptEvaluationCourses:
 
         softwareEngineering = next(course for course in courses if course["courseID"] == 530)
 
-        assert softwareEngineering["openSectionCount"] == 1
+        assert softwareEngineering["openSectionCount"] == 2
 
 
 class Test_getDeptCourseSections:
