@@ -126,3 +126,35 @@ __Closed Evals__
     - [ ] confirm the student name is not revealed 
     - [ ] confirm student ID is not in the URL (should just show the ID for current user)
     - [ ] confirm page shows the name of the course above the evaluation 
+    
+__Summarize Course Feedback__
+(Instructor View)
+- Navigate to the login page.
+- Login as the user with userID "PEP001". This user is an instructor.
+    - [] Ensure you are brought to the homepage for the user with userID "PEP001".
+- Click on the "RESPONSE SUMMARY" link in the navbar.
+- You will be brought to a page with information regarding all of the form fields that have been filled for the completed evaluations of courses the instructor teaches.
+    - [] Ensure that clicking on "View Responses" for any field question will reveal the responses in bold next to the evaluation ID that the student's response is from.
+- Click on the "SWITCH USER" link in the navbar.
+- Login as the user with userID "WRI001". This user is a department chair.
+    - [] Ensure you are brought to the homepage for the user with userID "WRI001".
+- Click on the "RESPONSE SUMMARY" link in the navbar.
+- You will be brought to a page with information regarding all of the form fields that have been filled for the completed evaluations of courses the instructor teaches.
+    - [] Ensure that clicking on "View Responses" for any field question will reveal the responses in bold next to the evaluation ID that the student's response is from.
+
+(Keeping related views)
+- Navigate to the login page.
+- Login as the user with userID "STU404". This is a student account.
+    - [] Ensure you are brought to the homepage for the user with userID "STU404".
+- You will see that the student does not see the "RESPONSE SUMMARY" link in the navbar.
+- Click "SWITCH USER" in the navbar.
+- Login as the user with userID "ADM001". This is an admin account.
+    - [] Ensure you are brought to the homepage for the user with userID "ADM001".
+- You will see that the admin does not see the "RESPONSE SUMMARY" link in the navbar.
+
+(No courses/evals open/responses given)
+- Navigate to the login page.
+- Login as the user with userID "CHA001". This user is an instructor.
+    - [] Ensure you are brought to the homepage for the user with userID "CHA001".
+- Click on the "RESPONSE SUMMARY" link in the navbar.
+- The page will say that the evaluation form field information was unable to be pulled.

@@ -1434,3 +1434,53 @@ def getEvaluationInstructorAndChair(studentID, evalID) -> str:
         return DBresult_dict # array of JSON
     else:
         return "Data not found."
+
+# Gets the evaluation form field titles, along with the type & options of the fields.
+# Takes the instructorID associated with the evaluation form that the form fields are from.
+# returns the form field title, the form field type (int, float, str, etc.), and the options
+def getInstructorEvaluationFormFields(instructorID) -> str:
+    # establish DB connection & define cursor
+    userDB = getDB()
+    usercursor = userDB.cursor(dictionary=True)
+
+    # query that gathers the return info based on the parameters.
+    query = (
+        "select distinct formField.title, formField.fieldType, formField.options FROM formField INNER JOIN evaluation ON (formField.evalID = evaluation.evalID) INNER JOIN sections ON (evaluation.courseID = sections.courseID AND evaluation.secID = sections.secID AND evaluation.term = sections.term) INNER JOIN evaluationStatus ON (evaluation.evalID = evaluationStatus.evalID) WHERE sections.instructorID = %s AND evaluationStatus.status = 'Completed';"
+    )
+    usercursor.execute(query, (instructorID,))
+    DBresult_array = usercursor.fetchall() # get all the data
+
+    # close everything
+    usercursor.close() 
+    userDB.close()
+
+    # Ensure we actually retrieved data.
+    if len(DBresult_array) != 0:
+        return DBresult_array # array of JSON
+    else:
+        return "No evaluation form field data was found."
+
+# Gets the evaluation form field responses for all evaluations associated with an instructor, aka all the responses across all courses for an instructor.
+# Takes the instructorID associated with the courses that are associated with the evlauation form fields' evaluation form.
+# returns the form field title, the evaluation ID, the form field ID, and the response itself.
+def getEvaluationFormResponses(instructorID) -> str:
+    # establish DB connection & define cursor
+    userDB = getDB()
+    usercursor = userDB.cursor(dictionary=True)
+
+    # query that gathers the return info based on the parameters.
+    query = (
+        "select formField.title, evalResponse.evalID, evalResponse.fieldID, evalResponse.response FROM formField INNER JOIN evalResponse ON (formField.evalID = evalResponse.evalID AND formField.fieldID = evalResponse.fieldID) INNER JOIN evaluationStatus ON (evalResponse.evalID = evaluationStatus.evalID) WHERE evalResponse.evalID IN (SELECT evaluation.evalID FROM evaluation INNER JOIN sections ON (evaluation.courseID = sections.courseID AND evaluation.secID = sections.secID AND evaluation.term = sections.term) WHERE sections.instructorID = %s) AND evaluationStatus.status = 'Completed';"
+    )
+    usercursor.execute(query, (instructorID,))
+    DBresult_array = usercursor.fetchall() # get all the data
+
+    # close everything
+    usercursor.close() 
+    userDB.close()
+
+    # Ensure we actually retrieved data.
+    if len(DBresult_array) != 0:
+        return DBresult_array # array of JSON
+    else:
+        return "No field responses were found."
