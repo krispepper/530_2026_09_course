@@ -39,6 +39,8 @@ from database import (
     saveEvalStatus,
     getInstructorEvaluationFormFields,
     getEvaluationFormResponses,
+    getAllStudents, 
+    getAllSections, 
 )
 
 from evaluation import getUniqueEvalList
@@ -784,6 +786,19 @@ def enrollStudent(userID):
             userID=userID,
             globalRole=role
         )
+    
+    # Get all students and available course sections
+    students = getAllStudents()
+    sections = getAllSections()
+
+    # Display the enrollment form
+    return render_template(
+        "enrollStudent.html",
+        students=students,
+        sections=sections,
+        userID=userID,
+        globalRole=role
+    )
 
 # Initializes our app
 if __name__ == "__main__": 
