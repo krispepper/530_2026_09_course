@@ -22,12 +22,14 @@ Once app is running, conduct the below User Acceptance Tests:
 
 **Sprint 4 Tests**
 
+__Better Login Selection__
+- Navigate to the Login page.
+- You will see that the dropdown has been changed; options now have borders, and there is no longer a long dropdown.
+
 __Show Role ID and Name Instead of User ID__
 - login as anyone
 - homepage should show [Role Name] ID
 - for students, go to "View Evaluations List", it should say "[Name] Evaluations"
-
-
 
 __Closed Evals__
 (create closed eval)
@@ -196,3 +198,35 @@ __Save and Resume Evaluations__
 - Login as STU404:Hugo Letestma (or switch user to a student with multiple course evaluations in different statuses)
 - click "students, see ur evals here!!"
     - [ ] confirm evaluations display the appropriate status: "Not Started," "In Progress," "Completed," or "Past Due"
+    
+__Summarize Course Feedback__
+(Instructor View)
+- Navigate to the login page.
+- Login as the user with userID "PEP001". This user is an instructor.
+    - [] Ensure you are brought to the homepage for the user with userID "PEP001".
+- Click on the "RESPONSE SUMMARY" link in the navbar.
+- You will be brought to a page with information regarding all of the form fields that have been filled for the completed evaluations of courses the instructor teaches.
+    - [] Ensure that clicking on "View Responses" for any field question will reveal the responses in bold next to the evaluation ID that the student's response is from.
+- Click on the "SWITCH USER" link in the navbar.
+- Login as the user with userID "WRI001". This user is a department chair.
+    - [] Ensure you are brought to the homepage for the user with userID "WRI001".
+- Click on the "RESPONSE SUMMARY" link in the navbar.
+- You will be brought to a page with information regarding all of the form fields that have been filled for the completed evaluations of courses the instructor teaches.
+    - [] Ensure that clicking on "View Responses" for any field question will reveal the responses in bold next to the evaluation ID that the student's response is from.
+
+(Keeping related views)
+- Navigate to the login page.
+- Login as the user with userID "STU404". This is a student account.
+    - [] Ensure you are brought to the homepage for the user with userID "STU404".
+- You will see that the student does not see the "RESPONSE SUMMARY" link in the navbar.
+- Click "SWITCH USER" in the navbar.
+- Login as the user with userID "ADM001". This is an admin account.
+    - [] Ensure you are brought to the homepage for the user with userID "ADM001".
+- You will see that the admin does not see the "RESPONSE SUMMARY" link in the navbar.
+
+(No courses/evals open/responses given)
+- Navigate to the login page.
+- Login as the user with userID "CHA001". This user is an instructor.
+    - [] Ensure you are brought to the homepage for the user with userID "CHA001".
+- Click on the "RESPONSE SUMMARY" link in the navbar.
+- The page will say that the evaluation form field information was unable to be pulled.
