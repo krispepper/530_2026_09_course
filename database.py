@@ -1771,3 +1771,27 @@ def getEnrollmentsByStudent(studentID):
 
     return enrollments
 
+def getAllActiveEnrollments():
+    """
+    Retrieves all active student enrollments.
+    """
+
+    enrollDB = getDB()
+    enrollcursor = enrollDB.cursor(dictionary=True)
+
+    query = """
+        SELECT e.enrollID, e.studentID, e.courseID, e.secID, e.term, c.name
+        FROM enrollment AS e
+        JOIN courses AS c
+        ON e.courseID = c.courseID
+        WHERE e.status = 'Enrolled'
+        ORDER BY e.studentID, c.name;
+    """
+
+    enrollcursor.execute(query)
+    enrollments = enrollcursor.fetchall()
+
+    enrollcursor.close()
+    enrollDB.close()
+
+    return enrollments
