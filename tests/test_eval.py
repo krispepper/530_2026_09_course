@@ -7,6 +7,7 @@ import datetime
 import pandas as pd
 
 from database import (
+    getClassEval,
     getEvalByClass,
     getEvalListDeptChair,
     getEvalListInstructor,
@@ -41,8 +42,10 @@ class Test_getEvalListStudent:
         'courseID', 
         'secID', 
         'term', 
+        'name',
         'enrollID', 
         'deadline', 
+        'anon',
         'status', 
         'displayStatus'
     ]
@@ -75,7 +78,7 @@ class Test_getEvalListInstructor:
     # IDs for userID (DB ID)
     testInstructorID = "PEP001" # user choice edited by faith 
     testNonexistentID = "DNE000"
-    testInstructorIDNone = "MOC001" # user choice edited by faith 
+    testInstructorIDNone = "VIT001" # user choice edited by faith 
     testEmptyID = ""
 
     expectedKeys = [
@@ -86,7 +89,9 @@ class Test_getEvalListInstructor:
         "last_modified",
         "enrollID",
         "fieldID",
-        "evalID"
+        "evalID",
+        "anon",
+        "name"
     ]
 
     def test_instructorEval(self):
@@ -169,7 +174,8 @@ class Test_getSpecEval:
         "title",
         "response",
         "created_at",
-        "last_modified"
+        "last_modified",
+        "courseID"
     ]
 
     def test_studentEval(self):
@@ -209,7 +215,8 @@ class Test_getUniqueEvalList:
             'last_modified': datetime.datetime(2026, 11, 12, 22, 46, 23), 
             'enrollID': 1,
             'fieldID': 1, 
-            'evalID': 'CSC-530-050-f26'
+            'evalID': 'CSC-530-050-f26',
+            'name': "Test course"
         }, 
         {
             'evalResponseID': 2, 
@@ -219,10 +226,11 @@ class Test_getUniqueEvalList:
             'last_modified': datetime.datetime(2026, 11, 30, 22, 47, 38), 
             'enrollID': 1, 
             'fieldID': 2, 
-            'evalID': 'CSC-530-050-f26'
+            'evalID': 'CSC-530-050-f26',
+            'name': "Test course"
         }
     ]
-    testUniqueEvals = [{'studentID': 'STU001', 'enrollID': 1, 'evalID': 'CSC-530-050-f26'}]
+    testUniqueEvals = [{'studentID': 'STU001', 'enrollID': 1, 'evalID': 'CSC-530-050-f26', 'name': 'Test course'}]
     testEmptyEval = [{}]
 
 
@@ -309,9 +317,9 @@ class Test_organizeEval:
         assert isinstance(organized_df, pd.DataFrame)
 
     
-class Test_getEvalByClass:
+class Test_getCLassEval:
     """
-    Tests for function getEvalByClass.
+    Tests for function getClassEval.
 
     written by Carrie.
     """
@@ -331,8 +339,44 @@ class Test_getEvalByClass:
     ]
 
     def test_evalsExist(self):
-        """Check function returns evaluations of a given course."""
-        # get keys from returned evalResponses
+        """Check function returns evaluation of a given class."""
+        # get keys from returned evaluation 
+        keys = [key for key in getClassEval(self.testCourseID, 
+            self.testSecID, 
+            self.testTerm)[0]]
+        # check keys are the same
+        assert keys == self.expectedKeys
+
+class Test_getEvalByClass:
+    """
+    Tests for function getEvalByClass.
+
+    written by Carrie.
+    """
+    # variables for test
+    testCourseID = 530
+    testSecID = 50
+    testTerm = 'F26'
+
+    expectedKeys = [
+        'evalResponseID', 
+        'studentID', 
+        'response', 
+        'created_at', 
+        'last_modified', 
+        'enrollID', 
+        'fieldID', 
+        'evalID', 
+        'title', 
+        'fieldSubject', 
+        'courseID', 
+        'secID', 
+        'term'
+    ]
+
+    def test_evalsExist(self):
+        """Check function returns evaluation responses of a given class."""
+        # get keys from returned evaluation 
         keys = [key for key in getEvalByClass(self.testCourseID, 
             self.testSecID, 
             self.testTerm)[0]]

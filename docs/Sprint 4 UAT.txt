@@ -25,3 +25,104 @@ Once app is running, conduct the below User Acceptance Tests:
 __Better Login Selection__
 - Navigate to the Login page.
 - You will see that the dropdown has been changed; options now have borders, and there is no longer a long dropdown.
+
+__Show Role ID and Name Instead of User ID__
+- login as anyone
+- homepage should show [Role Name] ID
+- for students, go to "View Evaluations List", it should say "[Name] Evaluations"
+
+__Closed Evals__
+(create closed eval)
+- Login as (or switch user to) CS Chair
+- click "create evaluation"
+- fill out form with desired input (select "Data Structures" for course)
+- select checkbox for making evaluation closed/anonymous
+- click "create evaluation"
+**can check mysql db to see it was properly created as anonymous, 
+    but if the other UAT in this section pass, then that also confirms
+    the evaluation was properly marked as closed**
+
+(roster for class with closed evaluation - Dept Chair)
+- Login as (or switch user to) CS Chair
+- click on "VIEW COURSE LIST"
+- locate the class (Data Structures - section = 1, term = F26)
+- click on "ROSTER" for that class
+    - [ ] confirm "VIEW EVALUATION" and "EVALUATION STATUS" columns are not shown
+** confirm open evaluations roster not changed **
+- click on "VIEW COURSE LIST"
+- locate the class (Software Engineering Methodology - section = 51 term = F26)
+- click on "ROSTER" for that class
+    - [ ] confirm "VIEW EVALUATION" and "EVALUATION STATUS" columns are shown
+
+(export for class with closed evaluation - Dept Chair)
+- Login as (or switch user to) Math Chair
+- click on "VIEW COURSE LIST"
+- locate the class (Statistics for Natural Sciences - section = 1, term = F26)
+- click on both export options for that class
+    - [ ] confirm studentID for both export types in the feedback sheet/file shows as "Anonymous" instead of student's ID
+** confirm open evaluations export not changed **
+- Login as (or switch user to) CS Chair
+- click on "VIEW COURSE LIST"
+- locate the class (Software Engineering Methodology - section = 51 term = F26)
+- click on both export options for that class
+    - [ ] confirm studentID for both export types in the feedback sheet/file shows student's ID
+
+(roster for class with closed evaluation - Instructor)
+- Login as (or switch user to) Isabella	Vitale
+- click on "VIEW COURSE LIST"
+- locate the class (Data Structures - section = 1, term = F26)
+- click on "ROSTER" for that class
+    - [ ] confirm "VIEW EVALUATION" and "EVALUATION STATUS" columns are not shown
+** confirm open evaluation roster not changed **
+- Login as (or switch user to) Kristin Pepper
+- click on "VIEW COURSE LIST"
+- locate the class (Software Engineering Methodology - section = 51 term = F26)
+- click on "ROSTER" for that class
+    - [ ] confirm "VIEW EVALUATION" and "EVALUATION STATUS" columns are shown
+
+(export for class with closed evaluation - Instructor)
+- Login as (or switch user to) Faith Mock
+- click on "VIEW COURSE LIST"
+- locate the class (Statistics for Natural Sciences - section = 1, term = F26)
+- click on both export options for that class
+    - [ ] confirm studentID for both export types in the feedback sheet/file shows as "Anonymous" instead of student's ID
+** confirm open evaluations export not changed **
+- Login as (or switch user to) Kristin Pepper
+- click on "VIEW COURSE LIST"
+- locate the class (Software Engineering Methodology - section = 51 term = F26)
+- click on both export options for that class
+    - [ ] confirm studentID for both export types in the feedback sheet/file shows student's ID
+
+(Dept evaluations view)
+- Login as (or switch user to) CS Chair
+- click on "VIEW EVALUATION LIST"
+- locate the class (Data Structures - section = 1, term = F26)
+- click on link to class 
+    - [ ] confirm the submitted students are not named 
+    - [ ] confirm a count of submitted student count is shown in place of names
+** confirm open evaluations are not changed **
+- click on "VIEW EVALUATION LIST"
+- locate the class (Software Engineering Methodology - section = 51 term = F26)
+- click on link to class 
+    - [ ] confirm the submitted students are named 
+
+(student seeing evaluation type)
+- Login as (or switch user to) Miley Cyrus
+- click on "students, see ur evals here!!"
+- locate the class (Data Structures - section = 1, term = F26)
+- click on card for class
+    - [ ] confirm the evaluation has a tag stating evaluation type as "Closed"
+    - [ ] confirm hovering over icon shows help text to explain closed vs open
+- click on "students, see ur evals here!!"
+- locate the class (Computer Science Orientation Seminar - section = 1, term = F26)
+- click on card for class
+    - [ ] confirm the evaluation has a tag stating evaluation type as "Open"
+    - [ ] confirm hovering over icon shows help text to explain closed vs open
+    
+(Instructor viewing evaluation of student-closed)
+- Login as (or switch user to) Faith Mock 
+- click on "VIEW EVALUATION LIST"
+- click on the evaluation marked as by "Anonymous"
+    - [ ] confirm the student name is not revealed 
+    - [ ] confirm student ID is not in the URL (should just show the ID for current user)
+    - [ ] confirm page shows the name of the course above the evaluation 

@@ -15,18 +15,22 @@
 
     <h4 class="mb-4">Submitted Evaluations:</h4>
 
-    {% if submissions %}
-        {% for student in submissions %}
-            <div class="mb-3">
-                <a href="{{ url_for('viewEvaluation',
-                    userID=userID,
-                    studentID=student.studentID,
-                    evalID=student.evalID) }}">
-                {{ student.firstName }} {{ student.lastName }}
-            </div>
-        {% endfor %}
+    {% if evalID not in closedEvals %}
+        {% if submissions %}
+            {% for student in submissions %}
+                <div class="mb-3">
+                    <a href="{{ url_for('viewEvaluation',
+                        userID=userID,
+                        studentID=student.studentID,
+                        evalID=student.evalID) }}">
+                    {{ student.firstName }} {{ student.lastName }}
+                </div>
+            {% endfor %}
+        {% else %}
+            <p>No students have submitted this evaluation yet.</p>
+        {% endif %}
     {% else %}
-        <p>No students have submitted this evaluation yet.</p>
+        <div class="mb-3">{{ submissions | default("No students have submitted this evaluation yet", true) | length }}</div>
     {% endif %}
 
 </div>

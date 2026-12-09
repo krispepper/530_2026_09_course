@@ -17,8 +17,10 @@
           <th scope="col">ID</th>
           <th scope="col">Name</th>
           <th scope="col">Email</th>
-          <th scope="col">View Evaluation</th>
-          <th scope="col">Evaluation Status</th>
+          {% if evalID not in closedEvals %}
+            <th scope="col">View Evaluation</th>
+            <th scope="col">Evaluation Status</th>
+          {% endif %}
       </tr>
     </thead>  
     <tbody>
@@ -27,14 +29,16 @@
       <td>{{ student.studentID }}</td>
       <td>{{ student.firstName }} {{ student.lastName }}</td>
       <td>{{ student.email }}</td>
-      <td>
-        {% if student.status == "Completed" %}
-          <a href="{{ url_for ('viewEvaluation', studentID=student.userID, evalID=evalID, userID=userID) }}">View feedback</a>
-        {% else %}
-          NOT VIEWABLE YET
-        {% endif %}
-      </td>
-      <td>{{ student.status }}</td>
+      {% if evalID not in closedEvals %}
+        <td>
+          {% if student.status == "Completed" %}
+              <a href="{{ url_for ('viewEvaluation', studentID=student.userID, evalID=evalID, userID=userID) }}">View feedback</a>
+          {% else %}
+            NOT VIEWABLE YET
+          {% endif %}
+        </td>
+        <td>{{ student.status }}</td>
+      {% endif %}
     </tr>
     {% endfor %}
     </tbody>
