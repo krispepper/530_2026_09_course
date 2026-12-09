@@ -41,6 +41,7 @@ from database import (
     getEvaluationFormResponses,
     getAllStudents, 
     getAllSections, 
+    enrollUser, 
 )
 
 from evaluation import getUniqueEvalList
@@ -786,6 +787,22 @@ def enrollStudent(userID):
             userID=userID,
             globalRole=role
         )
+
+    # initialize the message
+    msg = None
+
+    # Handle form submission
+    if request.method == "POST":
+        studentID = request.form.get("studentID")
+        section = request.form.get("section")
+
+        courseID, secID, term = section.split(",")
+        result = enrollUser(studentID, int(courseID), int(secID), term)
+
+        if result:
+            msg = "Student successfully enrolled!"
+        else:
+            msg = "Student is already enrolled in this course section."
     
     # Get all students and available course sections
     students = getAllStudents()
@@ -797,7 +814,8 @@ def enrollStudent(userID):
         students=students,
         sections=sections,
         userID=userID,
-        globalRole=role
+        globalRole=role, 
+        msg=msg
     )
 
 # Initializes our app
