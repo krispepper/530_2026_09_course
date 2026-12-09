@@ -1411,7 +1411,7 @@ def getEvaluationInstructorAndChair(studentID, evalID) -> str:
 
 # Create a User
 # This function enters new users into teh database 
-def createUser(userID, firstName, lastName, email, role):
+def createUser(userID, firstName, lastName, email, role, deptID):
     db = getDB()
     cursor = db.cursor()
 
@@ -1424,6 +1424,54 @@ def createUser(userID, firstName, lastName, email, role):
         values = (userID, firstName, lastName, email, role)
 
         cursor.execute(query, values)
+
+        # If the user is a student, create a student record
+        if role == 'stu':
+            cursor.execute("""
+                SELECT MAX(CAST(studentID AS UNSIGNED))
+                FROM student
+                WHERE studentID REGEXP '^[0-9]+$'
+            """)
+
+            result = cursor.fetchone()
+            studentID = str((result[0] or 100000) + 1)
+
+            cursor.execute("""
+                INSERT INTO student (userID, studentID)
+                VALUES (%s, %s)
+            """, (userID, studentID))
+
+        # Instructor or Department Chair: generate instructorID
+        elif role in ('ins', 'dc'):
+            cursor.execute("""
+                SELECT MAX(CAST(instructorID AS UNSIGNED))
+                FROM instructor
+                WHERE instructorID REGEXP '^[0-9]+$'
+            """)
+
+            result = cursor.fetchone()
+            instructorID = str((result[0] or 100000) + 1)
+
+            cursor.execute("""
+                INSERT INTO instructor (userID, deptID, instructorID)
+                VALUES (%s, %s, %s)
+            """, (userID, deptID, instructorID))
+
+        # School Administrator: generate adminID
+        elif role == 'sca':
+            cursor.execute("""
+                SELECT MAX(CAST(adminID AS UNSIGNED))
+                FROM schoolAdmin
+                WHERE adminID REGEXP '^[0-9]+$'
+            """)
+            result = cursor.fetchone()
+            adminID = str((result[0] or 100000) + 1)
+
+            cursor.execute("""
+                INSERT INTO schoolAdmin (userID, adminID)
+                VALUES (%s, %s)
+            """, (userID, adminID))
+
         db.commit()
 
     except Exception:
@@ -1466,3 +1514,20 @@ def generateUserID(lastName):
     db.close()
 
     return newUserID
+
+def getDepartments():
+    db = getDB()
+    cursor = db.cursor(dictionary=True)
+
+    cursor.execute("""
+        SELECT ID, code, title
+        FROM dept
+        ORDER BY title
+    """)
+
+    departments = cursor.fetchall()
+
+    cursor.close()
+    db.close()
+
+    return departments
