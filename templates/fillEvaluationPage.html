@@ -31,14 +31,23 @@
                                                 <input name = "field{{entry['fieldID']}}" type = "text" 
                                                         placeholder = "Field Subject: {{entry['fieldSubject']}}" 
                                                         value="{{ savedResponses | selectattr('fieldID', 'equalto', 
-                                                        entry['fieldID']) | map(attribute='response') | first | 
-                                                        default('', true) }}" 
+                                                            entry['fieldID']) | map(attribute='response') | first | 
+                                                            default('', true) }}"
                                                         {% if entry['required'] %} required {% endif %}
                                                         {% if status == "Completed" or status == "Past Due"%} 
                                                             readonly 
                                                             style="background-color: #e9ecef; color: #6c757d; cursor: not-allowed;"
                                                         {% endif %} >
-                        <input type="hidden" name="field{{entry['fieldID']}}Type" value="{{entry['fieldType']}}">
+                    {% for response in savedResponses %}
+                        {% if response['fieldID'] == entry['fieldID'] %}
+                        <br>
+                        <small class="text-muted">
+                            Last modified: {{ response['last_modified'].strftime("%b %d, %Y at %I:%M %p") }}
+                        </small>
+                    {% endif %}
+                    {% endfor %}
+
+                    <input type="hidden" name="field{{entry['fieldID']}}Type" value="{{entry['fieldType']}}">
                     {%endfor%}
                     <input type="hidden" name="fieldAmount" value="{{fieldAmount}}">
                     <br><br>
