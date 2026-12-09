@@ -1014,15 +1014,15 @@ def getEnrollmentId(studentID, courseID, secID, term) -> str:
     # query; a simple selection based on the parameters
     query = 'SELECT enrollID, status FROM enrollment WHERE studentID = %s AND courseID = %s AND secID = %s AND term = %s;'
     usercursor.execute(query, (studentID, courseID, secID, term,))
-    DBresult_dict = usercursor.fetchone() # fetchOne since there will only be 1 result we need; returned as dict, makes life easier
+    DBresult_dict = usercursor.fetchall() # fetchOne since there will only be 1 result we need; returned as dict, makes life easier
 
     # close DB and cursor
     usercursor.close() 
     userDB.close()
 
     # ensure the enrollment ID was actually found
-    if DBresult_dict is not None:
-        return DBresult_dict
+    if DBresult_dict:
+        return DBresult_dict[0]
     else:
         # return error message
         return "Enrollment ID not found for student."
@@ -1728,12 +1728,36 @@ def getStudentEnrollments():
 def removeStudentEnrollment(enrollID):
     """
     Marks a student's course enrollment as inactive.
+    Records unfinished evaluations and their responses. 
     Records the date and time of removal.
     """
 
     enrollDB = getDB()
     enrollcursor = enrollDB.cursor()
 
+    # Delete responses for unfinished evaluations
+    query = """
+        DELETE er
+        FROM evalResponse AS er
+        JOIN evaluationStatus AS es
+        ON er.enrollID = es.enrollID
+        AND er.evalID = es.evalID
+        WHERE es.enrollID = %s
+        AND es.status IN ('Not Started', 'In Progress');
+    """
+
+    enrollcursor.execute(query, (enrollID,))
+
+    # Delete unfinished evaluation status records
+    query = """
+        DELETE FROM evaluationStatus
+        WHERE enrollID = %s
+        AND status IN ('Not Started', 'In Progress');
+    """
+
+    enrollcursor.execute(query, (enrollID,))
+
+    # Mark enrollment as inactive
     query = """
         UPDATE enrollment
         SET status = 'Inactive', removed_at = CURRENT_TIMESTAMP
