@@ -659,7 +659,7 @@ def summarize(userID):
     for field in fieldData:
         field["responses"] = []
         if field["fieldType"] == "int":
-            field["min"] = 0
+            field["min"] = 999
             field["max"] = 0
             field["avg"] = 0
             field["mode"] = 0
@@ -682,7 +682,7 @@ def summarize(userID):
                         tempJSON["response"] = int(tempJSON["response"])
                         if tempJSON["response"] < field["min"]:
                             field["min"] = tempJSON["response"]
-                        elif tempJSON["response"] > field["max"]:
+                        if tempJSON["response"] > field["max"]:
                             field["max"] = tempJSON["response"]
                     except:
                         tempJSON["response"] = response["response"]

@@ -9,12 +9,15 @@
         <h1>Feedback Summary</h1>
         <h4>Below is a summary/breakdown of the responses across all of your courses, for each question.</h4>
         <br>
-
         {% for entry in fieldData %}
             <div class = "summaryBox">
                 <div class = "stack summaryItem">
                     <h3>{{entry["title"]}}</h3>
-                    <p>Response Options: {{entry["options"]}}</p>
+                    {% if entry["fieldType"] == "int" %}
+                        <p>Response Options: {{entry["options"]}}</p>
+                    {% else %}
+                        <p>Free Response</p>
+                    {% endif %}
                 </div>
                 <div class = "stack summaryItem">
                     <h4>Responses Received: {{entry["responses"] | length}}</h4>
@@ -36,7 +39,7 @@
             </div>
         {% endfor %}
         <br><br>
-        <p>You have reached the end; no more responses to form fields were completed.</p>
+        <p>You have reached the end; no more responses to form fields were found.</p>
     {% else %}
         <p>Unable to pull evaluation form field information.</p>
     {% endif %}
