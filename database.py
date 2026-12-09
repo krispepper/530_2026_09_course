@@ -1472,6 +1472,26 @@ def saveEvalResponse(studentID, enrollID, evalID, fieldID, response):
         evalcursor.close()
         evalDB.close()
 
+# Fetch the saved student responses 
+def getEvalResponses(enrollID: int, evalID: str) -> list[dict]:
+    """
+    Returns previously saved responses for a student evaluation.
+    """
+
+    evalDB = getDB() 
+    evalcursor = evalDB.cursor(dictionary=True) 
+
+    query = ( "SELECT fieldID, response FROM evalResponse "
+        "WHERE enrollID = %s AND evalID = %s ORDER BY fieldID")
+
+    evalcursor.execute(query, (enrollID, evalID))
+    evalResponses = evalcursor.fetchall()
+
+    evalcursor.close()
+    evalDB.close()
+
+    return evalResponses
+
 # Saves the new status of the evaluation (Not Started, In Progress, Completed)
 def saveEvalStatus(enrollID: int, evalID: str, status: str):
     """
