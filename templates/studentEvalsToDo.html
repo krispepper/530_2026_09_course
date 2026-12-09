@@ -15,7 +15,7 @@
         <div>
             {% for course in courseInfo %}
                 <div class = "card mb-2" 
-                        {% if course['status'] == 'Completed' %}
+                        {% if course['status'] == 'Completed' or course['displayStatus'] == 'Past Due' %}
                             style = "max-width: 300px; margin: 10px; background-color: #e9ecef; opacity: 0.65;"
                         {% else %}
                             style="max-width: 300px; margin: 10px;"

@@ -157,6 +157,13 @@ def evaluationPage(userID, courseID, secID, term):
     # Retrieve previous evaluation status
     status = getEvalStatus(enrollID, evalID)
 
+    # Check if evaluation is past due
+    studentEvaluations = getEvalListStudent(userID)
+    for evaluation in studentEvaluations:
+        if evaluation["evalID"] == evalID:
+            status = evaluation["displayStatus"]
+            break
+
     fieldAmount = len(evaluationFormData) # The amount of fields an evaluation has
 
     return render_template(
