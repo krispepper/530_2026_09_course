@@ -1434,3 +1434,40 @@ def getEvaluationInstructorAndChair(studentID, evalID) -> str:
         return DBresult_dict # array of JSON
     else:
         return "Data not found."
+
+# Allow students to save questions they filled out 
+def saveEvalResponse(studentID, enrollID, evalID, fieldID, response):
+    """
+    Inserts a new student response or updates an existing response.
+    """
+
+    evalDB = getDB()
+    evalcursor = evalDB.cursor()
+
+    try: 
+        query = ( "SELECT evalResponseID FROM evalResponse " 
+        "WHERE enrollID = %s AND evalID = %s AND fieldID = %s")
+
+        evalcursor.execute(query, (enrollID, evalID, fieldID))
+        existingResponse = evalcursor.fetchone()
+
+        if existingResponse:
+            query = ("UPDATE evalResponse SET response = %s, last_modified = CURRENT_TIMESTAMP "
+                "WHERE evalResponseID = %s")
+            evalcursor.execute(query, (response, existingResponse[0]))
+
+        else:
+            query = ( "INSERT INTO evalResponse (studentID, enrollID, evalID, fieldID, response, created_at) "
+                "VALUES (%s, %s, %s, %s, %s, CURRENT_TIMESTAMP)")
+            evalcursor.execute( query, (studentID, enrollID, evalID, fieldID, response) )
+
+        evalDB.commit()
+        return "Response saved successfully."
+    
+    except Exception as e: 
+        evalDB.rollback()
+        return f"Error saving response: {e}"
+
+    finally: 
+        evalcursor.close()
+        evalDB.close()
