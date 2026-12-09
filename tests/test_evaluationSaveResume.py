@@ -1,7 +1,7 @@
 
 from database import saveEvalResponse, saveEvalStatus, getEvalStatus, getEvalResponses
 
-# Tests for the Same and Resume Branch 
+# Tests for the Save and Resume Branch 
 class Test_EvaluationSaveResume:
     """
         Tests for saving and resuming student evaluations. - Faith 
