@@ -32,6 +32,7 @@ from database import (
     getUsersInfo,
     isClosedEval,
     submitEvaluation,
+    saveEvalResponse,
 )
 from evaluation import getUniqueEvalList
 from export import exportCSVCourse, exportXlsxCourse
@@ -168,6 +169,7 @@ def evaluationSubmissionHandler(userID):
 
     # Gather the form data from the form submission
     formData = request.form.to_dict()
+    action=formData["action"] # tell flask what the student chose to do
 
     # Splice the form data into easier-to-manage chunks. Will be used when adding form data to database.
     enrollID = formData["enrollID"]
@@ -180,9 +182,15 @@ def evaluationSubmissionHandler(userID):
         fieldID = i
         currentField = f"field{fieldID}" # Will become "field1" for example; used to index the formData dict obtained from the form submission
         response = formData[currentField]
-        submissionStatus = submitEvaluation(userID, response, dateAndTime, dateAndTime, enrollID, fieldID, evalID)
-        if submissionStatus != "Your course evaluation form was submitted successfully! :D": # If something went wrong, we stop immediately and return an error message
-            return render_template("studentEvalSubmission.html", formData = formData, userID = userID, submissionStatus = submissionStatus, globalRole = role)
+        submissionStatus = saveEvalResponse(userID, enrollID, evalID, fieldID, response)
+        if submissionStatus != "Response saved successfully.": # If something went wrong, we stop immediately and return an error message
+            return render_template(
+                "studentEvalSubmission.html", 
+                formData = formData, 
+                userID = userID, 
+                submissionStatus = submissionStatus, 
+                globalRole = role
+                )
 
     # If nothing went wrong, we return a success message
     return render_template("studentEvalSubmission.html", formData = formData, userID = userID, submissionStatus = submissionStatus, globalRole = role)
