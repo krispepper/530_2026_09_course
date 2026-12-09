@@ -126,7 +126,7 @@ __Closed Evals__
     - [ ] confirm page shows the name of the course above the evaluation 
 
 
-__Save and Resume Evaluations__
+__Save and Resume Evaluations__ --Faith
 
 (save evaluation progress - Student)
 - Login as STU404:Hugo Letestma (or switch user to a student an evaluation that is "Not Started")
@@ -196,3 +196,33 @@ __Save and Resume Evaluations__
 - Login as STU404:Hugo Letestma (or switch user to a student with multiple course evaluations in different statuses)
 - click "students, see ur evals here!!"
     - [ ] confirm evaluations display the appropriate status: "Not Started," "In Progress," "Completed," or "Past Due"
+
+
+__Modification Date__  --Faith 
+
+(modify an existing evaluation response - Student)
+- Login as STY001: Harry Styles (or switch user to a student with an evaluation that is "In Progress")
+- click "students, see ur evals here!!"
+- locate a course evaluation that has previously saved responses
+- click on the course evaluation card
+- modify one or more previously saved responses
+- click "Save Progress"
+    - [ ] confirm the updated responses are saved successfully
+    - [ ] confirm the last modified timestamp updates to reflect the date and time of the edit by re-navigating to the Evaluations Page
+
+(verify individual response timestamps after editing - Student)
+- Login as STY001: Harry Styles (or switch user to a student with an evaluation that is "In Progress")
+- click "students, see ur evals here!!"
+- locate a course evaluation that has previously saved responses
+- click on the course evaluation card
+- record the timestamps displayed for several questions
+- modify only one response
+- click "Save Progress"
+- reopen the course evaluation
+    - [ ] confirm the modified response displays an updated timestamp
+    - [ ] confirm responses that were not modified retain their previous timestamps
+
+(view evaluation status - Student)
+- Login as STU404:Hugo Letestma (or switch user to a student with course evaluations in different statuses)
+- click "students, see ur evals here!!"
+    - [ ] confirm each evaluation displays its current status correctly
