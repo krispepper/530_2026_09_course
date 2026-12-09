@@ -1011,7 +1011,7 @@ def getEnrollmentId(studentID, courseID, secID, term) -> str:
     usercursor = userDB.cursor(dictionary=True)
 
     # query; a simple selection based on the parameters
-    query = 'SELECT enrollID FROM enrollment WHERE studentID = %s AND courseID = %s AND secID = %s AND term = %s;'
+    query = 'SELECT enrollID, status FROM enrollment WHERE studentID = %s AND courseID = %s AND secID = %s AND term = %s;'
     usercursor.execute(query, (studentID, courseID, secID, term,))
     DBresult_dict = usercursor.fetchone() # fetchOne since there will only be 1 result we need; returned as dict, makes life easier
 
@@ -1592,8 +1592,32 @@ def enrollUser(studentID, courseID, secID, term):
     # Check if student is already enrolled
     enrollment = getEnrollmentId(studentID, courseID, secID, term)
     if enrollment != "Enrollment ID not found for student.":
-        return False
 
+        # case 1: student already enrolled 
+        # Student is already actively enrolled
+        if enrollment['status'] == 'Enrolled':
+            return False
+
+        # case 2: student re-enrolled (preserves ID)
+        # Student was previously removed; reactivate enrollment
+        enrollDB = getDB()
+        enrollcursor = enrollDB.cursor()
+
+        query = """
+            UPDATE enrollment
+            SET status = 'Enrolled', removed_at = NULL
+            WHERE enrollID = %s;
+        """
+
+        enrollcursor.execute(query, (enrollment['enrollID'],))
+        enrollDB.commit()
+
+        enrollcursor.close()
+        enrollDB.close()
+
+        return True
+
+    # case 3: new enrollmet 
     # Generate a new enrollment ID
     enrollID = generateEnrollmentID()
 
@@ -1687,8 +1711,9 @@ def getStudentEnrollments():
         SELECT s.userID, e.courseID, e.secID, e.term
         FROM student AS s
         JOIN enrollment AS e
-        ON s.userID = e.studentID;
-    """
+        ON s.userID = e.studentID
+        WHERE e.status = 'Enrolled'; 
+    """ # note: only want enrolled students
 
     enrollcursor.execute(query)
     enrollments = enrollcursor.fetchall()
