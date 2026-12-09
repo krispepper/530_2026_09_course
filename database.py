@@ -1586,14 +1586,29 @@ def getEvaluationFormResponses(instructorID) -> str:
 
 def enrollUser(studentID, courseID, secID, term):
     """
-    Checks whether a student is already enrolled in a course section.
+    Enrolls a student in a course section if they are not already enrolled.
     """
 
     # Check if student is already enrolled
     enrollment = getEnrollmentId(studentID, courseID, secID, term)
-
     if enrollment != "Enrollment ID not found for student.":
         return False
+
+    # Generate a new enrollment ID
+    enrollID = generateEnrollmentID()
+
+    # Insert the new enrollment into the database
+    enrollDB = getDB()
+    enrollcursor = enrollDB.cursor()
+
+    query = """INSERT INTO enrollment (enrollID, studentID, secID, courseID, term)
+        VALUES (%s, %s, %s, %s, %s); """
+
+    enrollcursor.execute(query, (enrollID, studentID, secID, courseID, term))
+    enrollDB.commit()
+
+    enrollcursor.close()
+    enrollDB.close()
 
     return True
 
