@@ -13,7 +13,8 @@ class Test_getRoster:
     testNonexistentSec = 69
     testNonexistentCourse = 420
     testNonexistentTerm = "S23"
-    expectedKeys = ["userID", "studentID", "firstName", "lastName", "email", "status"]
+    expectedKeys = ["userID", "studentID", "firstName", "lastName", 
+                    "email", "enrollmentStatus", "removed_at", "status"]
 
     def test_getRoster(self): # written by Carrie
         """Checks function returns correct data based on retrieved dict keys."""

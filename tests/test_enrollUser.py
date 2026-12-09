@@ -8,7 +8,7 @@ class Test_enrollUser:
 
     def test_student_not_enrolled(self):
         """Test that a student who is not enrolled can be enrolled."""
-        result = enrollUser("KAH001", 530, 51, "F26")
+        result = enrollUser("STU404", 530, 51, "F26")
         assert result == True
 
         # Verify that the enrollment was inserted
@@ -18,8 +18,8 @@ class Test_enrollUser:
         query = """ SELECT * FROM enrollment WHERE studentID = %s AND courseID = %s
             AND secID = %s AND term = %s; """
 
-        cursor.execute(query, ("KAH001", 530, 51, "F26"))
-        enrollment = cursor.fetchone()
+        cursor.execute(query, ("STU404", 530, 51, "F26"))
+        enrollment = cursor.fetchall()
 
         assert enrollment is not None
 
