@@ -1664,8 +1664,9 @@ def getAllSections():
     sectioncursor = sectionDB.cursor(dictionary=True)
 
     # get all sections for a specific course 
-    query = """ SELECT secID, courseID, term FROM sections 
-    ORDER BY courseID, term, secID;"""
+    query = """ SELECT s.secID, s.courseID, s.term , c.name 
+    FROM sections AS s JOIN courses AS c ON s.courseID = c.courseID
+    ORDER BY s.courseID, s.term, s.secID;"""
 
     sectioncursor.execute(query)
     sections = sectioncursor.fetchall()
