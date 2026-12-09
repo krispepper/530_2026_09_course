@@ -1435,6 +1435,105 @@ def getEvaluationInstructorAndChair(studentID, evalID) -> str:
     else:
         return "Data not found."
 
+# Allow students to save questions they filled out 
+def saveEvalResponse(studentID, enrollID, evalID, fieldID, response):
+    """
+    Inserts a new student response or updates an existing response.
+    """
+
+    evalDB = getDB()
+    evalcursor = evalDB.cursor()
+
+    try: 
+        query = ( "SELECT evalResponseID FROM evalResponse " 
+        "WHERE enrollID = %s AND evalID = %s AND fieldID = %s")
+
+        evalcursor.execute(query, (enrollID, evalID, fieldID))
+        existingResponse = evalcursor.fetchone()
+
+        if existingResponse:
+            query = ("UPDATE evalResponse SET response = %s, last_modified = CURRENT_TIMESTAMP "
+                "WHERE evalResponseID = %s")
+            evalcursor.execute(query, (response, existingResponse[0]))
+
+        else:
+            query = ( "INSERT INTO evalResponse (studentID, enrollID, evalID, fieldID, response, created_at) "
+                "VALUES (%s, %s, %s, %s, %s, CURRENT_TIMESTAMP)")
+            evalcursor.execute( query, (studentID, enrollID, evalID, fieldID, response) )
+
+        evalDB.commit()
+        return "Response saved successfully."
+    
+    except Exception as e: 
+        evalDB.rollback()
+        return f"Error saving response: {e}"
+
+    finally: 
+        evalcursor.close()
+        evalDB.close()
+
+# Fetch the saved student responses 
+def getEvalResponses(enrollID: int, evalID: str) -> list[dict]:
+    """
+    Returns previously saved responses for a student evaluation.
+    """
+
+    evalDB = getDB() 
+    evalcursor = evalDB.cursor(dictionary=True) 
+
+    query = ( "SELECT fieldID, response FROM evalResponse "
+        "WHERE enrollID = %s AND evalID = %s ORDER BY fieldID")
+
+    evalcursor.execute(query, (enrollID, evalID))
+    evalResponses = evalcursor.fetchall()
+
+    evalcursor.close()
+    evalDB.close()
+
+    return evalResponses
+
+# Saves the new status of the evaluation (Not Started, In Progress, Completed)
+def saveEvalStatus(enrollID: int, evalID: str, status: str):
+    """
+    Inserts or updates the status of a student's evaluation.
+    attrs:
+        enrollID (int): Student enrollment ID
+        evalID (str): Evaluation ID
+        status (str): Not Started, In Progress, or Completed
+    """
+
+    evalDB = getDB()
+    evalcursor = evalDB.cursor()
+
+    query = ( "INSERT INTO evaluationStatus (enrollID, evalID, status) VALUES (%s, %s, %s) "
+        "ON DUPLICATE KEY UPDATE status = VALUES(status)")
+
+    evalcursor.execute(query, (enrollID, evalID, status) )
+    evalDB.commit()
+
+    evalcursor.close()
+    evalDB.close()
+
+# Retrieves the evaluation status (for web app)
+def getEvalStatus(enrollID: int, evalID: str) -> str:
+    """
+    Returns the current status of a student's evaluation.
+    """
+    evalDB = getDB()
+    evalcursor = evalDB.cursor(dictionary=True)
+
+    query = ( "SELECT status " "FROM evaluationStatus WHERE enrollID = %s AND evalID = %s")
+
+    evalcursor.execute(query, (enrollID, evalID) )
+    status = evalcursor.fetchone()
+
+    evalcursor.close()
+    evalDB.close()
+
+    if status:
+        return status["status"]
+
+    return "Not Started"
 # Gets the evaluation form field titles, along with the type & options of the fields.
 # Takes the instructorID associated with the evaluation form that the form fields are from.
 # returns the form field title, the form field type (int, float, str, etc.), and the options

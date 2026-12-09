@@ -126,6 +126,78 @@ __Closed Evals__
     - [ ] confirm the student name is not revealed 
     - [ ] confirm student ID is not in the URL (should just show the ID for current user)
     - [ ] confirm page shows the name of the course above the evaluation 
+
+
+__Save and Resume Evaluations__
+
+(save evaluation progress - Student)
+- Login as STU404:Hugo Letestma (or switch user to a student an evaluation that is "Not Started")
+- click "students, see ur evals here!!"
+- locate a course evaluation that has not been started
+- click on the course evaluation card
+- fill out the evaluation fields with responses
+- click "Save Progress"
+    - [ ] confirm a message appears stating that the evaluation progress was saved
+- click on "students, see ur evals here!!"
+- locate the same course evaluation
+    - [ ] confirm the evaluation status is shown as "In Progress"
+
+(resume a saved evaluation - Student)
+- Login as STU404:Hugo Letestma (or switch user to a student with an evaluation that is "In Progress")
+- click "students, see ur evals here!!"
+- locate the course evaluation that was previously saved
+- click on the course evaluation card
+    - [ ] confirm previously saved responses appear in their corresponding fields
+    - [ ] confirm the evaluation status remains "In Progress"
+
+(update saved responses - Student)
+- Login as STU404:Hugo Letestma (or switch user to a student with an evaluation that is "In Progress")
+- click "students, see ur evals here!!"
+- locate the course evaluation
+- click on the course evaluation card
+- modify one or more previously saved responses
+- click "Save Progress"
+- navigate away from the evaluation and reopen it
+    - [ ] confirm the updated responses appear in their corresponding fields
+
+(submit an evaluation - Student)
+- Login as STU404:Hugo Letestma (or switch user to a student with an evaluation that is "In Progress")
+- click "students, see ur evals here!!"
+- locate the course evaluation
+- click on the course evaluation card
+- complete the evaluation fields
+- click "Submit"
+    - [ ] confirm a message appears stating that the evaluation was submitted
+- click on "students, see ur evals here!!"
+    - [ ] confirm the evaluation status is shown as "Completed"
+
+(view a completed evaluation - Student)
+- Login as STU404:Hugo Letestma (or switch user to a student with a completed evaluation)
+- click "students, see ur evals here!!"
+- locate the completed course evaluation
+    - [ ] confirm the evaluation status is shown as "Completed"
+    - [ ] confirm the evaluation card appears faded gray
+- click on the completed course evaluation card
+    - [ ] confirm previously submitted responses are displayed
+    - [ ] confirm response fields are read-only
+    - [ ] confirm "Save Progress" and "Submit" buttons are not shown
+** confirm the student cannot save changes or submit the evaluation again **
+
+(view a past-due evaluation - Student)
+- Login as STU404:Hugo Letestma (or switch user to a student with an evaluation whose deadline has passed and that has not been submitted)
+- click "students, see ur evals here!!"
+- locate the past-due course evaluation
+    - [ ] confirm the evaluation status is shown as "Past Due"
+    - [ ] confirm the evaluation card appears faded gray
+- click on the past-due course evaluation card
+    - [ ] confirm previously saved responses, if any, are displayed
+    - [ ] confirm response fields are read-only
+    - [ ] confirm "Save Progress" and "Submit" buttons are not shown
+
+(view evaluation statuses - Student)
+- Login as STU404:Hugo Letestma (or switch user to a student with multiple course evaluations in different statuses)
+- click "students, see ur evals here!!"
+    - [ ] confirm evaluations display the appropriate status: "Not Started," "In Progress," "Completed," or "Past Due"
     
 __Summarize Course Feedback__
 (Instructor View)
