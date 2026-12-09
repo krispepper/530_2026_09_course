@@ -1,4 +1,4 @@
-from database import enrollUser, generateEnrollmentID, getDB
+from database import enrollUser, generateEnrollmentID, getDB, getStudentEnrollments
 from app import app 
 
 class Test_enrollUser:
@@ -73,3 +73,20 @@ class Test_enrollStudentRoute:
 
             assert response.status_code == 200
             assert b"You do not have permission to enroll students." in response.data
+
+class Test_getStudentEnrollments:
+    """Tests for getStudentEnrollments."""
+
+    def test_getStudentEnrollments_returns_enrollments(self):
+        """Test that student enrollments are returned."""
+
+        result = getStudentEnrollments()
+
+        assert isinstance(result, list)
+        assert len(result) > 0
+
+        for enrollment in result:
+            assert "userID" in enrollment
+            assert "courseID" in enrollment
+            assert "secID" in enrollment
+            assert "term" in enrollment
