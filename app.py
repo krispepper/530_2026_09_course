@@ -769,6 +769,21 @@ def summarize(userID):
 
     return render_template("summarize.html", userID = userID, fieldData = fieldData, dataExists = dataExists, relatedView = relatedView, globalRole = role)
 
+@app.route("/<userID>/enroll-student", methods=["GET", "POST"], strict_slashes=False)
+def enrollStudent(userID):
+    """Route for enrolling students in a course section."""
+
+    # Get user role
+    role = getUserRole(userID)
+
+    # Only school administrators can enroll students
+    if role != ROLE.schoolAdmin.value:
+        return render_template(
+            "error.html",
+            msg="You do not have permission to enroll students.",
+            userID=userID,
+            globalRole=role
+        )
 
 # Initializes our app
 if __name__ == "__main__": 
