@@ -339,7 +339,6 @@ def viewEvaluation(studentID, evalID, userID):
         eval = getEvaluationFormByID(evalID)
     else: 
         eval = getSpecEval(evalID, studentID)
-
     
     # Check if eval info was retrieved
     if isinstance(eval, str):
@@ -357,6 +356,10 @@ def viewEvaluation(studentID, evalID, userID):
             globalRole = role
             )
 
+    # get course values
+    courseID = eval[0]["courseID"]
+    courseName = getCourseName(courseID)
+
     # Note: Department chair does not have student response timestamps
     if role == ROLE.deptChair.value:
         return render_template(
@@ -365,8 +368,8 @@ def viewEvaluation(studentID, evalID, userID):
             responses=[], #ensure no responses are displayed
             pasteDue=False,
             isDeptChair=True,
-            courseID=eval[0]["courseID"],
-            courseName=getCourseName(eval[0]["courseID"]), 
+            courseID=courseID,
+            courseName=courseName, 
             evalID=evalID,
             userID=userID,
             isClosed=isClosed,
@@ -394,6 +397,8 @@ def viewEvaluation(studentID, evalID, userID):
         evalID=evalID,
         studentID=studentID,
         userID=userID, 
+        courseID=courseID,
+        courseName=courseName, 
         role=role,
         ROLE=ROLE,
         isClosed=isClosed,
