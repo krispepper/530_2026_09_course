@@ -154,6 +154,9 @@ def evaluationPage(userID, courseID, secID, term):
     # Retrieve previously saved responses 
     savedResponses = getEvalResponses(enrollID, evalID)
 
+    # Retrieve previous evaluation status
+    status = getEvalStatus(enrollID, evalID)
+
     fieldAmount = len(evaluationFormData) # The amount of fields an evaluation has
 
     return render_template(
@@ -168,7 +171,9 @@ def evaluationPage(userID, courseID, secID, term):
         isClosed = isClosed,
         savedResponses = savedResponses,
         relatedView = relatedView, 
-        globalRole = role)
+        globalRole = role, 
+        status=status,
+        )
 
 # Evaluation submission page, regardless of whether insertion was successful or not
 @app.route("/student/<userID>/evaluation-submission-handler", strict_slashes = False, methods=['POST'])

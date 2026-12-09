@@ -5,6 +5,8 @@
 {% block content %}
 
 <h1>Evaluations Page</h1>
+<p>DEBUG STATUS: {{ status }}</p>
+
 {% if relatedView %}
     <br>
     <div class="d-flex justify-content-center align-items-center">
@@ -31,7 +33,12 @@
                                                         placeholder = "Field Subject: {{entry['fieldSubject']}}" 
                                                         value="{{ savedResponses | selectattr('fieldID', 'equalto', 
                                                         entry['fieldID']) | map(attribute='response') | first | 
-                                                        default('', true) }}" {% if entry['required'] %} required {% endif %}>
+                                                        default('', true) }}" 
+                                                        {% if entry['required'] %} required {% endif %}
+                                                        {% if status == "Completed" %} 
+                                                            readonly 
+                                                            style="background-color: #e9ecef; color: #6c757d; cursor: not-allowed;"
+                                                        {% endif %} >
                         <input type="hidden" name="field{{entry['fieldID']}}Type" value="{{entry['fieldType']}}">
                     {%endfor%}
                     <input type="hidden" name="fieldAmount" value="{{fieldAmount}}">
