@@ -43,6 +43,18 @@
         </select>
     </div>
 
+    <div class="mb-3" id="departmentField" style="display: none;">
+    <label for="deptID" class="form-label">Department</label>
+    <select class="form-select" id="deptID" name="deptID">
+        <option value="">Select a department</option>
+        {% for department in departments %}
+            <option value="{{ department.ID }}">
+                {{ department.title }} ({{ department.code }})
+            </option>
+        {% endfor %}
+    </select>
+    </div>
+
     <div class="mt-3">
         <button type="submit" class="btn btn-primary">Create User</button>
     </div>
@@ -50,5 +62,24 @@
 </form>
 
 </div>
+
+<script>
+    // only show this dropdown if department is necessary
+    const roleDropdown = document.getElementById("role");
+    const departmentField = document.getElementById("departmentField");
+    const departmentDropdown = document.getElementById("deptID");
+
+    roleDropdown.addEventListener("change", function() {
+        if (this.value === "ins" || this.value === "dc") {
+            departmentField.style.display = "block";
+            departmentDropdown.required = true;
+        } else {
+            departmentField.style.display = "none";
+            departmentDropdown.required = false;
+            departmentDropdown.value = "";
+        }
+    });
+
+</script>
 
 {% endblock %}
