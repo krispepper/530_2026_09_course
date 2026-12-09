@@ -1,9 +1,9 @@
 from database import enrollUser, generateEnrollmentID, getDB
-
+from app import app 
 
 class Test_enrollUser:
     """
-        Tests for enrollUser. -Faith 
+    Tests for enrollUser. -Faith 
     """
 
     def test_student_not_enrolled(self):
@@ -42,3 +42,34 @@ class Test_enrollUser:
         
         assert isinstance(result, int)
         assert result > 0
+
+class Test_enrollStudentRoute:
+    """
+    Tests for the enrollStudent Flask route. - Faith 
+    """
+
+    def test_admin_can_access_enrollment_page(self):
+        """Test that a school administrator can access the page."""
+
+        with app.test_client() as client:
+            response = client.get("/ADM001/enroll-student")
+
+            assert response.status_code == 200
+
+    def test_student_cannot_access_enrollment_page(self):
+        """Test that a student cannot access the enrollment page."""
+
+        with app.test_client() as client:
+            response = client.get("/STY001/enroll-student")
+
+            assert response.status_code == 200
+            assert b"You do not have permission to enroll students." in response.data
+
+    def test_instructor_cannot_access_enrollment_page(self):
+        """Test that an instructor cannot access the enrollment page."""
+
+        with app.test_client() as client:
+            response = client.get("/INS001/enroll-student")
+
+            assert response.status_code == 200
+            assert b"You do not have permission to enroll students." in response.data
