@@ -128,7 +128,7 @@ __Closed Evals__
     - [ ] confirm page shows the name of the course above the evaluation 
 
 
-__Save and Resume Evaluations__
+__Save and Resume Evaluations__ --Faith
 
 (save evaluation progress - Student)
 - Login as STU404:Hugo Letestma (or switch user to a student an evaluation that is "Not Started")
@@ -232,7 +232,7 @@ __Summarize Course Feedback__
 - The page will say that the evaluation form field information was unable to be pulled.
 
 
-__Enroll Student__
+__Enroll Student__ --Faith 
 
 (enroll student - School Administrator)
 - Navigate to the login page.
@@ -271,3 +271,58 @@ __Enroll Student__
 - Attempt to navigate to the enrollment page using the URL.
     - Ensure access is denied.
     - Ensure a permission error message is displayed.
+
+__Remove Student__ --Faith
+*Note: Navigating to the roster requires switching user to the course instructor*
+
+(remove student - School Administrator)
+- Navigate to the login page.
+- Login as the user with userID "ADM001". This user is a school administrator.
+    - [ ] Ensure you are brought to the homepage for the user with userID "ADM001".
+- Click on the "Remove Student" button.
+    - [ ] Ensure you are brought to the student removal page.
+    - [ ] Ensure the page displays a dropdown to select a student.
+    - [ ] Ensure the page displays a dropdown to select a course section.
+
+(successfully remove a student from a course - School Administrator)
+- Follow all steps from the UAT above.
+- Select a student from the student dropdown.
+- Select a course section from the course section dropdown that the student is currently enrolled in.
+- Click the "Remove Student" button.
+    - [ ] Ensure a success message appears stating that the student was successfully removed from the course.
+- Navigate to the course roster for the selected section.
+    - [ ] Ensure the student still appears on the course roster.
+    - [ ] Ensure the dropped student appears at the bottom of the roster.
+
+(prevent removal when a student has no active enrollments - School Administrator)
+- Login as the user with userID "ADM001". This user is a school administrator.
+- Navigate to the student removal page.
+- Select "Mars, Bruno (MAR002)" or a student who is not currently enrolled in any courses.
+    - [ ] Ensure the student cannot be removed from a course.
+
+(remove course from Complete Evaluations page - Student)
+- Login as a student who was previously removed from a course.
+- Navigate to the "students, see ur evals here!!" page.
+    - [ ] Ensure the course from which the student was removed no longer appears.
+
+(re-enroll a previously removed student - School Administrator)
+- Login as the user with userID "ADM001". This user is a school administrator.
+- Click on the "Enroll Student" button.
+- Select a student who was previously removed from a course.
+- Select the same course section from which the student was previously removed.
+- Click the "Enroll Student" button.
+    - [ ] Ensure a success message appears stating that the student was successfully enrolled.
+- Navigate to the course roster for the selected section.
+    - [ ] Ensure the student moves to the current roster list.
+
+(restrict student removal access - Student)
+- Login as a student.
+- Attempt to navigate to the student removal page using the URL.
+    - [ ] Ensure access is denied.
+    - [ ] Ensure a permission error message is displayed.
+
+(restrict student removal access - Instructor)
+- Login as an instructor.
+- Attempt to navigate to the student removal page using the URL.
+    - [ ] Ensure access is denied.
+    - [ ] Ensure a permission error message is displayed.
