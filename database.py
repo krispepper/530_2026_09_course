@@ -1242,7 +1242,7 @@ def getEvalListStudent(studentID: str) -> list[dict]:
         "JOIN courses AS c " 
             "ON eval.courseID = c.courseID "
         "LEFT JOIN evaluationStatus AS ev_st ON enrol.enrollID = ev_st.enrollID AND eval.evalID = ev_st.evalID "
-        "WHERE enrol.studentID = %s ORDER BY eval.evalID"
+        "WHERE enrol.studentID = %s AND enrol.status = 'Enrolled' ORDER BY eval.evalID"
     )
 
     evalcursor.execute(query, (studentID,))
