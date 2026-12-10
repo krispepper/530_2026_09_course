@@ -373,10 +373,11 @@ def getEvalListInstructor(instructorID: str) -> list[dict]:
     # query for getting evalIDs
     queryEvalIDs = (
         "SELECT evalID "
-        "FROM sections AS s JOIN evaluation AS e ON "
-        "s.courseID = e.courseID "
-        "AND s.secID = e.secID " 
-        "AND s.term = e.term "
+        "FROM sections AS s "
+        "JOIN evaluation AS e "
+            "ON s.courseID = e.courseID "
+            "AND s.secID = e.secID " 
+            "AND s.term = e.term "
         "WHERE instructorID = %s"
         )
     # run query using instructorID
@@ -393,17 +394,23 @@ def getEvalListInstructor(instructorID: str) -> list[dict]:
 
     # query for getting evaluation responses
     queryResponses = (
-        "SELECT evalResponseID, "
-                "studentID, "
-                "response, "
-                "created_at, "
-                "last_modified, "
-                "enrollID, "
-                "fieldID, "
-                "evalID "
-        "FROM evalResponse "
-        f"WHERE evalID IN ({placeholders}) "
-        "ORDER BY evalID"
+        "SELECT er.evalResponseID, "
+            "er.studentID, "
+            "er.response, "
+            "er.created_at, "
+            "er.last_modified, "
+            "er.enrollID, "
+            "er.fieldID, "
+            "er.evalID, "
+            "e.anon, " 
+            "c.name "
+        "FROM evalResponse AS er " 
+        "JOIN evaluation AS e "
+            "ON er.evalID = e.evalID "
+        "JOIN courses AS c " 
+            "ON e.courseID = c.courseID "
+        f"WHERE er.evalID IN ({placeholders}) "
+        "ORDER BY er.evalID"
     )
     # run query using evalIDs
     evalcursor.execute(queryResponses, tuple(evalIDs_list))
@@ -645,13 +652,21 @@ def getSpecEval(evalID: str, studentID: str) -> list[dict]:
 
     # query for db
     query = (
-        "SELECT f.fieldID, f.title, e.response, e.created_at, e.last_modified "
-        "FROM evalResponse AS e "
+        "SELECT "
+            "f.fieldID, "
+            "f.title, "
+            "er.response, "
+            "er.created_at, "
+            "er.last_modified, "
+            "e.courseID "
+        "FROM evalResponse AS er "
         "JOIN formField AS f "
-        "ON e.evalID = f.evalID "
-        "AND e.fieldID = f.fieldID "
-        "WHERE e.studentID = %s " 
-        "AND e.evalID = %s "
+        "ON er.evalID = f.evalID "
+        "AND er.fieldID = f.fieldID "
+        "JOIN evaluation AS e "
+        "ON er.evalID = e.evalID "
+        "WHERE er.studentID = %s " 
+        "AND er.evalID = %s "
         "ORDER BY fieldID"
     )
     # run query using section IDs
@@ -1205,15 +1220,26 @@ def getEvalListStudent(studentID: str) -> list[dict]:
     evalcursor = evalDB.cursor(dictionary=True)
 
     query = (
-        "SELECT enrol.studentID, eval.evalID, enrol.courseID, enrol.secID, enrol.term, enrol.enrollID, eval.deadline, "
-        "COALESCE(ev_st.status, 'Not Started') AS status, CASE "
-        "WHEN eval.deadline IS NOT NULL AND eval.deadline < NOW() "
-        "AND COALESCE(ev_st.status, 'Not Started') != 'Completed' "
-        "THEN 'Past Due' "
-        "ELSE COALESCE(ev_st.status, 'Not Started') "
-        "END AS displayStatus "
+        "SELECT "
+            "enrol.studentID, "
+            "eval.evalID, "
+            "enrol.courseID, "
+            "enrol.secID, "
+            "enrol.term, "
+            "c.name, "
+            "enrol.enrollID, "
+            "eval.deadline, " 
+            "eval.anon, "
+            "COALESCE(ev_st.status, 'Not Started') AS status, CASE "
+            "WHEN eval.deadline IS NOT NULL AND eval.deadline < NOW() "
+            "AND COALESCE(ev_st.status, 'Not Started') != 'Completed' "
+            "THEN 'Past Due' "
+            "ELSE COALESCE(ev_st.status, 'Not Started') "
+            "END AS displayStatus "
         "FROM enrollment AS enrol JOIN evaluation AS eval "
-        "ON enrol.courseID = eval.courseID AND enrol.secID = eval.secID AND enrol.term = eval.term "
+            "ON enrol.courseID = eval.courseID AND enrol.secID = eval.secID AND enrol.term = eval.term "
+        "JOIN courses AS c " 
+            "ON eval.courseID = c.courseID "
         "LEFT JOIN evaluationStatus AS ev_st ON enrol.enrollID = ev_st.enrollID AND eval.evalID = ev_st.evalID "
         "WHERE enrol.studentID = %s ORDER BY eval.evalID"
     )
@@ -1410,7 +1436,7 @@ def getEvaluationInstructorAndChair(studentID, evalID) -> str:
         return "Data not found."
 
 # Create a User
-# This function enters new users into teh database 
+# This function enters new users into the database 
 def createUser(userID, firstName, lastName, email, role, deptID):
     db = getDB()
     cursor = db.cursor()
@@ -1531,3 +1557,153 @@ def getDepartments():
     db.close()
 
     return departments
+
+# Allow students to save questions they filled out 
+def saveEvalResponse(studentID, enrollID, evalID, fieldID, response):
+    """
+    Inserts a new student response or updates an existing response.
+    """
+
+    evalDB = getDB()
+    evalcursor = evalDB.cursor()
+
+    try: 
+        query = ( "SELECT evalResponseID FROM evalResponse " 
+        "WHERE enrollID = %s AND evalID = %s AND fieldID = %s")
+
+        evalcursor.execute(query, (enrollID, evalID, fieldID))
+        existingResponse = evalcursor.fetchone()
+
+        if existingResponse:
+            query = ("UPDATE evalResponse SET response = %s, last_modified = CURRENT_TIMESTAMP "
+                "WHERE evalResponseID = %s")
+            evalcursor.execute(query, (response, existingResponse[0]))
+
+        else:
+            query = ( "INSERT INTO evalResponse (studentID, enrollID, evalID, fieldID, response, created_at) "
+                "VALUES (%s, %s, %s, %s, %s, CURRENT_TIMESTAMP)")
+            evalcursor.execute( query, (studentID, enrollID, evalID, fieldID, response) )
+
+        evalDB.commit()
+        return "Response saved successfully."
+    
+    except Exception as e: 
+        evalDB.rollback()
+        return f"Error saving response: {e}"
+
+    finally: 
+        evalcursor.close()
+        evalDB.close()
+
+# Fetch the saved student responses 
+def getEvalResponses(enrollID: int, evalID: str) -> list[dict]:
+    """
+    Returns previously saved responses for a student evaluation.
+    """
+
+    evalDB = getDB() 
+    evalcursor = evalDB.cursor(dictionary=True) 
+
+    query = ( "SELECT fieldID, response FROM evalResponse "
+        "WHERE enrollID = %s AND evalID = %s ORDER BY fieldID")
+
+    evalcursor.execute(query, (enrollID, evalID))
+    evalResponses = evalcursor.fetchall()
+
+    evalcursor.close()
+    evalDB.close()
+
+    return evalResponses
+
+# Saves the new status of the evaluation (Not Started, In Progress, Completed)
+def saveEvalStatus(enrollID: int, evalID: str, status: str):
+    """
+    Inserts or updates the status of a student's evaluation.
+    attrs:
+        enrollID (int): Student enrollment ID
+        evalID (str): Evaluation ID
+        status (str): Not Started, In Progress, or Completed
+    """
+
+    evalDB = getDB()
+    evalcursor = evalDB.cursor()
+
+    query = ( "INSERT INTO evaluationStatus (enrollID, evalID, status) VALUES (%s, %s, %s) "
+        "ON DUPLICATE KEY UPDATE status = VALUES(status)")
+
+    evalcursor.execute(query, (enrollID, evalID, status) )
+    evalDB.commit()
+
+    evalcursor.close()
+    evalDB.close()
+
+# Retrieves the evaluation status (for web app)
+def getEvalStatus(enrollID: int, evalID: str) -> str:
+    """
+    Returns the current status of a student's evaluation.
+    """
+    evalDB = getDB()
+    evalcursor = evalDB.cursor(dictionary=True)
+
+    query = ( "SELECT status " "FROM evaluationStatus WHERE enrollID = %s AND evalID = %s")
+
+    evalcursor.execute(query, (enrollID, evalID) )
+    status = evalcursor.fetchone()
+
+    evalcursor.close()
+    evalDB.close()
+
+    if status:
+        return status["status"]
+
+    return "Not Started"
+
+# Gets the evaluation form field titles, along with the type & options of the fields.
+# Takes the instructorID associated with the evaluation form that the form fields are from.
+# returns the form field title, the form field type (int, float, str, etc.), and the options
+def getInstructorEvaluationFormFields(instructorID) -> str:
+    # establish DB connection & define cursor
+    userDB = getDB()
+    usercursor = userDB.cursor(dictionary=True)
+
+    # query that gathers the return info based on the parameters.
+    query = (
+        "select distinct formField.title, formField.fieldType, formField.options FROM formField INNER JOIN evaluation ON (formField.evalID = evaluation.evalID) INNER JOIN sections ON (evaluation.courseID = sections.courseID AND evaluation.secID = sections.secID AND evaluation.term = sections.term) INNER JOIN evaluationStatus ON (evaluation.evalID = evaluationStatus.evalID) WHERE sections.instructorID = %s AND evaluationStatus.status = 'Completed';"
+    )
+    usercursor.execute(query, (instructorID,))
+    DBresult_array = usercursor.fetchall() # get all the data
+
+    # close everything
+    usercursor.close() 
+    userDB.close()
+
+    # Ensure we actually retrieved data.
+    if len(DBresult_array) != 0:
+        return DBresult_array # array of JSON
+    else:
+        return "No evaluation form field data was found."
+
+# Gets the evaluation form field responses for all evaluations associated with an instructor, aka all the responses across all courses for an instructor.
+# Takes the instructorID associated with the courses that are associated with the evlauation form fields' evaluation form.
+# returns the form field title, the evaluation ID, the form field ID, and the response itself.
+def getEvaluationFormResponses(instructorID) -> str:
+    # establish DB connection & define cursor
+    userDB = getDB()
+    usercursor = userDB.cursor(dictionary=True)
+
+    # query that gathers the return info based on the parameters.
+    query = (
+        "select formField.title, evalResponse.evalID, evalResponse.fieldID, evalResponse.response FROM formField INNER JOIN evalResponse ON (formField.evalID = evalResponse.evalID AND formField.fieldID = evalResponse.fieldID) INNER JOIN evaluationStatus ON (evalResponse.evalID = evaluationStatus.evalID) WHERE evalResponse.evalID IN (SELECT evaluation.evalID FROM evaluation INNER JOIN sections ON (evaluation.courseID = sections.courseID AND evaluation.secID = sections.secID AND evaluation.term = sections.term) WHERE sections.instructorID = %s) AND evaluationStatus.status = 'Completed';"
+    )
+    usercursor.execute(query, (instructorID,))
+    DBresult_array = usercursor.fetchall() # get all the data
+
+    # close everything
+    usercursor.close() 
+    userDB.close()
+
+    # Ensure we actually retrieved data.
+    if len(DBresult_array) != 0:
+        return DBresult_array # array of JSON
+    else:
+        return "No field responses were found."

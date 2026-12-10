@@ -42,8 +42,10 @@ class Test_getEvalListStudent:
         'courseID', 
         'secID', 
         'term', 
+        'name',
         'enrollID', 
         'deadline', 
+        'anon',
         'status', 
         'displayStatus'
     ]
@@ -87,7 +89,9 @@ class Test_getEvalListInstructor:
         "last_modified",
         "enrollID",
         "fieldID",
-        "evalID"
+        "evalID",
+        "anon",
+        "name"
     ]
 
     def test_instructorEval(self):
@@ -170,7 +174,8 @@ class Test_getSpecEval:
         "title",
         "response",
         "created_at",
-        "last_modified"
+        "last_modified",
+        "courseID"
     ]
 
     def test_studentEval(self):
@@ -210,7 +215,8 @@ class Test_getUniqueEvalList:
             'last_modified': datetime.datetime(2026, 11, 12, 22, 46, 23), 
             'enrollID': 1,
             'fieldID': 1, 
-            'evalID': 'CSC-530-050-f26'
+            'evalID': 'CSC-530-050-f26',
+            'name': "Test course"
         }, 
         {
             'evalResponseID': 2, 
@@ -220,10 +226,11 @@ class Test_getUniqueEvalList:
             'last_modified': datetime.datetime(2026, 11, 30, 22, 47, 38), 
             'enrollID': 1, 
             'fieldID': 2, 
-            'evalID': 'CSC-530-050-f26'
+            'evalID': 'CSC-530-050-f26',
+            'name': "Test course"
         }
     ]
-    testUniqueEvals = [{'studentID': 'STU001', 'enrollID': 1, 'evalID': 'CSC-530-050-f26'}]
+    testUniqueEvals = [{'studentID': 'STU001', 'enrollID': 1, 'evalID': 'CSC-530-050-f26', 'name': 'Test course'}]
     testEmptyEval = [{}]
 
 

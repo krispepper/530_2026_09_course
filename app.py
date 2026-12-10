@@ -1,5 +1,6 @@
 import os, re
 from datetime import datetime
+from statistics import mode
 
 from dotenv import load_dotenv
 from mysql.connector import IntegrityError
@@ -24,6 +25,8 @@ from database import (
     getEvaluationFormByID,
     getEvaluationFormInfo,
     getEvaluationInstructorAndChair,
+    getEvalResponses, 
+    getEvalStatus, 
     getInstructorByCourse,
     getRoleID,
     getRoster,
@@ -36,7 +39,12 @@ from database import (
     createUser,
     generateUserID, 
     getDepartments,
+    saveEvalResponse,
+    saveEvalStatus,
+    getInstructorEvaluationFormFields,
+    getEvaluationFormResponses,
 )
+
 from evaluation import getUniqueEvalList
 from export import exportCSVCourse, exportXlsxCourse
 
@@ -115,7 +123,7 @@ def home(userID):
 @app.route("/student/<userID>")
 def student(userID):
     funny = "Time to evaluate your Professor 0.o" # I am laughter
-    courseInfo = getCourseListStudent(userID) # gathers courses a student is in
+    courseInfo = getEvalListStudent(userID) # gathers courses a student is in
     role = getUserRole(userID)
     relatedView = True
     name = getUserNameFromId(userID)
@@ -150,6 +158,19 @@ def evaluationPage(userID, courseID, secID, term):
         return render_template("fillEvaluationPage.html", userID = userID, role = role, relatedView = relatedView, globalRole = role)
     enrollID = enrollmentData["enrollID"]
 
+    # Retrieve previously saved responses 
+    savedResponses = getEvalResponses(enrollID, evalID)
+
+    # Retrieve previous evaluation status
+    status = getEvalStatus(enrollID, evalID)
+
+    # Check if evaluation is past due
+    studentEvaluations = getEvalListStudent(userID)
+    for evaluation in studentEvaluations:
+        if evaluation["evalID"] == evalID:
+            status = evaluation["displayStatus"]
+            break
+
     fieldAmount = len(evaluationFormData) # The amount of fields an evaluation has
 
     return render_template(
@@ -162,8 +183,11 @@ def evaluationPage(userID, courseID, secID, term):
         enrollID = enrollID, 
         fieldAmount = fieldAmount, 
         isClosed = isClosed,
+        savedResponses = savedResponses,
         relatedView = relatedView, 
-        globalRole = role)
+        globalRole = role, 
+        status=status,
+        )
 
 # Evaluation submission page, regardless of whether insertion was successful or not
 @app.route("/student/<userID>/evaluation-submission-handler", strict_slashes = False, methods=['POST'])
@@ -172,10 +196,24 @@ def evaluationSubmissionHandler(userID):
 
     # Gather the form data from the form submission
     formData = request.form.to_dict()
+    action=formData["action"] # tell flask what the student chose to do
 
     # Splice the form data into easier-to-manage chunks. Will be used when adding form data to database.
     enrollID = formData["enrollID"]
     evalID = formData["evalID"]
+
+    # ensure can only submit once
+    currentStatus = getEvalStatus(enrollID,evalID)
+    if currentStatus == "Completed":
+        submissionStatus = "This evaluation has already been submitted."
+        return render_template(
+            "studentEvalSubmission.html",
+            formData=formData,
+            userID=userID,
+            submissionStatus=submissionStatus,
+            globalRole=role
+        )
+
     dateAndTime = datetime.now().strftime('%Y-%m-%d %H:%M:%S')
     fieldAmount = int(formData["fieldAmount"]) # The amount of fields an evaluation has
 
@@ -184,9 +222,25 @@ def evaluationSubmissionHandler(userID):
         fieldID = i
         currentField = f"field{fieldID}" # Will become "field1" for example; used to index the formData dict obtained from the form submission
         response = formData[currentField]
-        submissionStatus = submitEvaluation(userID, response, dateAndTime, dateAndTime, enrollID, fieldID, evalID)
-        if submissionStatus != "Your course evaluation form was submitted successfully! :D": # If something went wrong, we stop immediately and return an error message
-            return render_template("studentEvalSubmission.html", formData = formData, userID = userID, submissionStatus = submissionStatus, globalRole = role)
+        submissionStatus = saveEvalResponse(userID, enrollID, evalID, fieldID, response)
+        if submissionStatus != "Response saved successfully.": # If something went wrong, we stop immediately and return an error message
+            return render_template(
+                "studentEvalSubmission.html", 
+                formData = formData, 
+                userID = userID, 
+                submissionStatus = submissionStatus, 
+                globalRole = role
+                )
+
+    # if student hits the save button, they are in-progress
+    if action == "save":
+        saveEvalStatus(enrollID, evalID, "In Progress")
+        submissionStatus = "Your evaluation progress has been saved!"
+
+    # if student hits the submit button, they are completed 
+    elif action == "submit":
+        saveEvalStatus(enrollID, evalID, "Completed")
+        submissionStatus = "Your evaluation has been submitted!"
 
     # If nothing went wrong, we return a success message
     return render_template("studentEvalSubmission.html", formData = formData, userID = userID, submissionStatus = submissionStatus, globalRole = role)
@@ -340,7 +394,6 @@ def viewEvaluation(studentID, evalID, userID):
         eval = getEvaluationFormByID(evalID)
     else: 
         eval = getSpecEval(evalID, studentID)
-
     
     # Check if eval info was retrieved
     if isinstance(eval, str):
@@ -358,6 +411,10 @@ def viewEvaluation(studentID, evalID, userID):
             globalRole = role
             )
 
+    # get course values
+    courseID = eval[0]["courseID"]
+    courseName = getCourseName(courseID)
+
     # Note: Department chair does not have student response timestamps
     if role == ROLE.deptChair.value:
         return render_template(
@@ -366,8 +423,8 @@ def viewEvaluation(studentID, evalID, userID):
             responses=[], #ensure no responses are displayed
             pasteDue=False,
             isDeptChair=True,
-            courseID=eval[0]["courseID"],
-            courseName=getCourseName(eval[0]["courseID"]), 
+            courseID=courseID,
+            courseName=courseName, 
             evalID=evalID,
             userID=userID,
             isClosed=isClosed,
@@ -395,6 +452,8 @@ def viewEvaluation(studentID, evalID, userID):
         evalID=evalID,
         studentID=studentID,
         userID=userID, 
+        courseID=courseID,
+        courseName=courseName, 
         role=role,
         ROLE=ROLE,
         isClosed=isClosed,
@@ -740,6 +799,82 @@ def createUserForm(userID):
         departments=departments
     )
 
+# Instructor view for course evaluation summaries
+@app.route("/<userID>/summarize")
+def summarize(userID):
+    role = getUserRole(userID)
+    relatedView = True
+    dataExists = True
+
+    # Only proceed with logic if user accessing the webpage is an instructor/deptChair
+    if role != ROLE.instructor.value and role != ROLE.deptChair.value:
+        relatedView = False
+        return render_template("summarize.html", userID = userID, relatedView = relatedView, globalRole = role)
+
+    # We get all the field titles & prepare the min, max, avg, & mode columns for numerical data.
+    fieldData = getInstructorEvaluationFormFields(userID) # gets the fieldData
+    if isinstance(fieldData, str):
+        dataExists = False
+        return render_template("summarize.html", userID = userID, dataExists = dataExists, relatedView = relatedView, globalRole = role)
+    for field in fieldData:
+        field["responses"] = []
+        if field["fieldType"] == "int":
+            field["min"] = 999
+            field["max"] = 0
+            field["avg"] = 0
+            field["mode"] = 0
+
+    # Student responses
+    responseData = getEvaluationFormResponses(userID)
+    if isinstance(responseData, str):
+        return render_template("summarize.html", userID = userID, dataExists = dataExists, relatedView = relatedView, globalRole = role)
+
+    # compile the data from responseData into fieldData, joining them based on matching titles
+    # We need to see what response aligns with what field title
+    for response in responseData:
+        for field in fieldData:
+            if response["title"] == field["title"]:
+                tempJSON = {}
+                tempJSON["evalID"] = response["evalID"]
+                tempJSON["response"] = response["response"]
+                if field["fieldType"] == "int": # If it's an int field, we can prepare the statistics
+                    try: # Handles if int field has non-numerical data
+                        tempJSON["response"] = int(tempJSON["response"])
+                        if tempJSON["response"] < field["min"]:
+                            field["min"] = tempJSON["response"]
+                        if tempJSON["response"] > field["max"]:
+                            field["max"] = tempJSON["response"]
+                    except:
+                        tempJSON["response"] = response["response"]
+                field["responses"].append(tempJSON)
+
+    # If it's an int field, we can prepare the statistics
+    for field in fieldData:
+        if field["fieldType"] == "int":
+            total = 0
+            values = []
+            errorBuffer = 0 # If one of our entries for a title has non-numerical data, we don't include it in calculations for statistics.
+            for entry in field["responses"]:
+                if isinstance(entry["response"], int):
+                    total += entry["response"]
+                    values.append(entry["response"])
+                else:
+                    errorBuffer += 1
+            responseAmount = len(field["responses"])-errorBuffer
+            if responseAmount > 0: # To prevent divide by zero error.
+                field["avg"] = total/responseAmount
+                field["mode"] = mode(values)
+            else:
+                field["avg"] = "Unable to calculate; data issue."
+                field["mode"] = "Unable to calculate; data issue."
+                field["min"] = "Unable to calculate; data issue."
+                field["max"] = "Unable to calculate; data issue."
+                field["mode"] = "Unable to calculate; data issue."
+
+    return render_template("summarize.html", userID = userID, fieldData = fieldData, dataExists = dataExists, relatedView = relatedView, globalRole = role)
+
+
+# Initializes our app
 if __name__ == "__main__": 
     app.run(debug=True, use_reloader=False, port=PORT)
 

@@ -1,0 +1,50 @@
+{% extends 'base.html' %}
+
+{% block title %} Feedback Summary {% endblock %}
+
+{% block content %}
+
+{% if relatedView %}
+    {% if dataExists %}
+        <h1>Feedback Summary</h1>
+        <h4>Below is a summary/breakdown of the responses across all of your courses, for each question.</h4>
+        <br>
+        {% for entry in fieldData %}
+            <div class = "summaryBox">
+                <div class = "stack summaryItem">
+                    <h3>{{entry["title"]}}</h3>
+                    {% if entry["fieldType"] == "int" %}
+                        <p>Response Options: {{entry["options"]}}</p>
+                    {% else %}
+                        <p>Free Response</p>
+                    {% endif %}
+                </div>
+                <div class = "stack summaryItem">
+                    <h4>Responses Received: {{entry["responses"] | length}}</h4>
+                    {% if entry["fieldType"] == "int" %}
+                        <p>Average Rating: {{entry["avg"]}}</p>
+                        <p>Mode Rating: {{entry["mode"]}}</p>
+                        <p>Minimum Rating: {{entry["min"]}}</p>
+                        <p>Maximum Rating: {{entry["max"]}}</p>
+                    {% endif %}
+                </div>
+                <details class = "summaryItem">
+                    <summary><h4>View Responses</h4></summary>
+                    {% for response in entry["responses"] %}
+                        <div class = "responseEntry">
+                            <p>Student from {{response["evalID"]}}: <strong>{{response["response"]}}</strong></p>
+                        </div>
+                    {% endfor %}
+                </details>
+            </div>
+        {% endfor %}
+        <br><br>
+        <p>You have reached the end; no more responses to form fields were found.</p>
+    {% else %}
+        <p>Unable to pull evaluation form field information.</p>
+    {% endif %}
+{% else %}
+    <p>Sorry, but you are unauthorized from viewing this page.</p>
+{% endif %}
+
+{% endblock %}
