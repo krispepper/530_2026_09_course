@@ -254,11 +254,8 @@ __Enroll Student__ --Faith
 
 (prevent duplicate enrollment - School Administrator)
 - Return to the enrollment page.
-- Select the same student and course section.
-- Click the "Enroll Student" button.
-    - Ensure a message appears stating that the student is already enrolled.
-- Navigate to the course roster again.
-    - Ensure the student only appears once on the roster.
+- Select the same student
+    - Ensure the course from the prior test is faded out.
 
 (restrict enrollment access - Student)
 - Login as a student.
