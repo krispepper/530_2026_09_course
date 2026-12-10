@@ -119,6 +119,61 @@ __Closed Evals__
     - [ ] confirm the evaluation has a tag stating evaluation type as "Open"
     - [ ] confirm hovering over icon shows help text to explain closed vs open
     
+
+
+__Create a User Account__ --Faith 
+
+(create user form - School Administrator)
+- Login as (or switch user to) ADM001
+- Navigate to the homepage
+    - [ ] Confirm a "Create User" button is displayed
+- Click on "Create User"
+    - [ ] Confirm the Create User form opens successfully
+    - [ ] Confirm fields for First Name, Last Name, and Role are displayed
+    - [ ] Confirm the administrator does not have to manually enter a User ID or Email
+
+(create user - School Administrator)
+- Login as (or switch user to) ADM001
+- Click on "Create User"
+- Fill out the form with desired input (first name, last name, and role)
+- Click on "Create User"
+    - [ ] Confirm a success message is displayed
+    - [ ] Confirm the user is successfully created in the database
+    - [ ] Confirm the generated User ID consists of the first three letters of the last name followed by three digits
+    - [ ] Confirm the generated email follows the format firstname.lastname@example.com
+    - [ ] Confirm the selected role is correctly assigned to the new user
+
+(automatic user ID generation - School Administrator)
+- Login as (or switch user to) ADM001
+- Click on "Create User"
+- Create a user with a last name that already exists in the database
+    - [ ] Confirm the new user receives a different User ID from the existing user
+    - [ ] Confirm the number increments to the next available number for that last name
+    - [ ] Confirm the new user is successfully created
+
+(automatic email generation - School Administrator)
+- Login as (or switch user to) ADM001
+- Click on "Create User"
+- Enter a first name and last name
+- Click on "Create User"
+    - [ ] Confirm the email is automatically generated using the firstname.lastname@example.com format
+    - [ ] Confirm the email is stored correctly in the database
+
+(duplicate email handling - School Administrator)
+- Login as (or switch user to) ADM001
+- Click on "Create User"
+- Attempt to create a user with a first and last name that generate an email address already assigned to an existing user
+    - [ ] Confirm the user is not created
+    - [ ] Confirm an appropriate error message is displayed
+    - [ ] Confirm the application does not crash
+
+(access control - non-administrator)
+- Login as (or switch user to) a Student, Instructor, or Department Chair
+- Navigate to the homepage
+    - [ ] Confirm the "Create User" button is not displayed
+- Manually enter the Create User URL using that user's ID
+    - [ ] Confirm access is denied
+    - [ ] Confirm the Create User form is not accessible
 (Instructor viewing evaluation of student-closed)
 - Login as (or switch user to) Faith Mock 
 - click on "VIEW EVALUATION LIST"
@@ -126,6 +181,7 @@ __Closed Evals__
     - [ ] confirm the student name is not revealed 
     - [ ] confirm student ID is not in the URL (should just show the ID for current user)
     - [ ] confirm page shows the name of the course above the evaluation 
+
 
 
 __Save and Resume Evaluations__
@@ -198,6 +254,8 @@ __Save and Resume Evaluations__
 - Login as STU404:Hugo Letestma (or switch user to a student with multiple course evaluations in different statuses)
 - click "students, see ur evals here!!"
     - [ ] confirm evaluations display the appropriate status: "Not Started," "In Progress," "Completed," or "Past Due"
+    
+    
     
 __Summarize Course Feedback__
 (Instructor View)

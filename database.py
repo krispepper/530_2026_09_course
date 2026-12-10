@@ -1435,6 +1435,129 @@ def getEvaluationInstructorAndChair(studentID, evalID) -> str:
     else:
         return "Data not found."
 
+# Create a User
+# This function enters new users into the database 
+def createUser(userID, firstName, lastName, email, role, deptID):
+    db = getDB()
+    cursor = db.cursor()
+
+    try:
+        query = """
+            INSERT INTO `user` (userID, firstName, lastName, email, role)
+            VALUES (%s, %s, %s, %s, %s)
+        """
+
+        values = (userID, firstName, lastName, email, role)
+
+        cursor.execute(query, values)
+
+        # If the user is a student, create a student record
+        if role == 'stu':
+            cursor.execute("""
+                SELECT MAX(CAST(studentID AS UNSIGNED))
+                FROM student
+                WHERE studentID REGEXP '^[0-9]+$'
+            """)
+
+            result = cursor.fetchone()
+            studentID = str((result[0] or 100000) + 1)
+
+            cursor.execute("""
+                INSERT INTO student (userID, studentID)
+                VALUES (%s, %s)
+            """, (userID, studentID))
+
+        # Instructor or Department Chair: generate instructorID
+        elif role in ('ins', 'dc'):
+            cursor.execute("""
+                SELECT MAX(CAST(instructorID AS UNSIGNED))
+                FROM instructor
+                WHERE instructorID REGEXP '^[0-9]+$'
+            """)
+
+            result = cursor.fetchone()
+            instructorID = str((result[0] or 100000) + 1)
+
+            cursor.execute("""
+                INSERT INTO instructor (userID, deptID, instructorID)
+                VALUES (%s, %s, %s)
+            """, (userID, deptID, instructorID))
+
+        # School Administrator: generate adminID
+        elif role == 'sca':
+            cursor.execute("""
+                SELECT MAX(CAST(adminID AS UNSIGNED))
+                FROM schoolAdmin
+                WHERE adminID REGEXP '^[0-9]+$'
+            """)
+            result = cursor.fetchone()
+            adminID = str((result[0] or 100000) + 1)
+
+            cursor.execute("""
+                INSERT INTO schoolAdmin (userID, adminID)
+                VALUES (%s, %s)
+            """, (userID, adminID))
+
+        db.commit()
+
+    except Exception:
+        db.rollback()
+        raise
+
+    finally:
+        cursor.close()
+        db.close()
+
+def generateUserID(lastName):
+    db = getDB()
+    cursor = db.cursor()
+
+    # Get the first three letters of the last name
+    prefix = lastName[:3].upper()
+
+    # Find existing user IDs with this prefix 
+    # (to ensure same last name doesnt repeat ID)
+    query = """
+        SELECT userID
+        FROM `user`
+        WHERE userID LIKE %s
+    """
+
+    cursor.execute(query, (prefix + "%",))
+    results = cursor.fetchall()
+
+    # Find the next available number
+    highestNumber = 0
+
+    for result in results:
+        number = int(result[0][3:])
+        if number > highestNumber:
+            highestNumber = number
+
+    newUserID = prefix + str(highestNumber + 1).zfill(3)
+
+    cursor.close()
+    db.close()
+
+    return newUserID
+
+def getDepartments():
+    db = getDB()
+    cursor = db.cursor(dictionary=True)
+
+    cursor.execute("""
+        SELECT ID, code, title
+        FROM dept
+        ORDER BY title
+    """)
+
+    departments = cursor.fetchall()
+
+    cursor.close()
+    db.close()
+
+    return departments
+
 # Allow students to save questions they filled out 
 def saveEvalResponse(studentID, enrollID, evalID, fieldID, response):
     """
@@ -1534,6 +1657,7 @@ def getEvalStatus(enrollID: int, evalID: str) -> str:
         return status["status"]
 
     return "Not Started"
+
 # Gets the evaluation form field titles, along with the type & options of the fields.
 # Takes the instructorID associated with the evaluation form that the form fields are from.
 # returns the form field title, the form field type (int, float, str, etc.), and the options
