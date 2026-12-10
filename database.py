@@ -1230,12 +1230,18 @@ def getEvalListStudent(studentID: str) -> list[dict]:
             "eval.deadline, " 
             "eval.anon, "
             "response_mod.last_modified, "
-            "COALESCE(ev_st.status, 'Not Started') AS status, "
+            "CASE "
+                "WHEN ev_st.status = 'Completed' THEN 'Completed' " 
+                "WHEN response_mod.last_modified IS NOT NULL THEN 'In Progress' " 
+                "ELSE COALESCE(ev_st.status, 'Not Started') " 
+                "END AS status, "
             "CASE "
                 "WHEN eval.deadline IS NOT NULL AND eval.deadline < NOW() "
                 "AND COALESCE(ev_st.status, 'Not Started') != 'Completed' "
                 "THEN 'Past Due' "
-                "ELSE COALESCE(ev_st.status, 'Not Started') "
+                "WHEN ev_st.status = 'Completed' THEN 'Completed' "
+                "WHEN response_mod.last_modified IS NOT NULL THEN 'In Progress' "
+                "ELSE 'Not Started' "
             "END AS displayStatus "
         "FROM enrollment AS enrol "
         "JOIN evaluation AS eval "
@@ -1471,8 +1477,8 @@ def saveEvalResponse(studentID, enrollID, evalID, fieldID, response):
             evalcursor.execute(query, (response, existingResponse[0]))
 
         else:
-            query = ( "INSERT INTO evalResponse (studentID, enrollID, evalID, fieldID, response, created_at) "
-                "VALUES (%s, %s, %s, %s, %s, CURRENT_TIMESTAMP)")
+            query = ( "INSERT INTO evalResponse (studentID, enrollID, evalID, fieldID, response, created_at, last_modified) "
+                "VALUES (%s, %s, %s, %s, %s, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)")
             evalcursor.execute( query, (studentID, enrollID, evalID, fieldID, response) )
 
         evalDB.commit()

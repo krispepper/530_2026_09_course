@@ -156,6 +156,11 @@ def evaluationPage(userID, courseID, secID, term):
 
     # Retrieve previous evaluation status
     status = getEvalStatus(enrollID, evalID)
+    # If saved responses exist, mark evaluation as in progress
+    if savedResponses and status == "Not Started":
+        status = "In Progress"
+    print("DEBUG STATUS:", status)
+    print("DEBUG SAVED RESPONSES:", savedResponses)
 
     # Check if evaluation is past due
     studentEvaluations = getEvalListStudent(userID)

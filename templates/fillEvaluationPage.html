@@ -42,7 +42,12 @@
                         {% if response['fieldID'] == entry['fieldID'] %}
                         <br>
                         <small class="text-muted">
-                            Last modified: {{ response['last_modified'].strftime("%b %d, %Y at %I:%M %p") }}
+                            Last modified: 
+                            {% if response['last_modified'] %}
+                                {{ response['last_modified'].strftime("%b %d, %Y at %I:%M %p") }}
+                            {% else %}
+                                Not modified yet
+                            {% endif %}
                         </small>
                     {% endif %}
                     {% endfor %}
