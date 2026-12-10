@@ -43,7 +43,7 @@
                         <br>
                         <small class="text-muted">
                             Last modified: 
-                            {% if response['last_modified'] %}
+                            {% if response['last_modified'] and response['response'] %}
                                 {{ response['last_modified'].strftime("%b %d, %Y at %I:%M %p") }}
                             {% else %}
                                 Not modified yet
