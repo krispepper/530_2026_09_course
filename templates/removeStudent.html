@@ -1,0 +1,69 @@
+{% extends 'base.html' %}
+
+{% block title %}Remove Student{% endblock %}
+
+{% block content %}
+
+<h1>Remove Student from a Course</h1>
+
+{% if msg %}
+    <p>{{ msg }}</p>
+{% endif %}
+
+<form method="POST">
+
+    <label for="studentID">Select Student:</label>
+    <select name="studentID" id="studentID" required>
+        {% for student in students %}
+            <option value="{{ student.userID }}">
+                {{ student.lastName }}, {{ student.firstName }} ({{ student.userID }})
+            </option>
+        {% endfor %}
+    </select>
+
+    <br><br>
+
+    <label for="enrollID">Select Course to Remove:</label>
+    <select name="enrollID" id="enrollID" required>
+        <option value="">Select a course</option>
+    </select>
+
+    <br><br>
+
+    <button type="submit" class="btn btn-danger">Remove Student</button>
+
+</form>
+
+<script>
+    const studentEnrollments = {{ studentEnrollments | tojson }};
+
+    const studentSelect = document.getElementById("studentID");
+    const enrollmentSelect = document.getElementById("enrollID");
+
+    function updateEnrollments() {
+
+        const studentID = studentSelect.value;
+
+        // Clear existing course options
+        enrollmentSelect.innerHTML = '<option value="">Select a course</option>';
+
+        studentEnrollments
+            .filter(enrollment => enrollment.studentID === studentID)
+            .forEach(enrollment => {
+
+                const option = document.createElement("option");
+
+                option.value = enrollment.enrollID;
+                option.textContent =
+                    `${enrollment.courseID}: ${enrollment.name} - Section ${enrollment.secID}`;
+
+                enrollmentSelect.appendChild(option);
+            });
+    }
+
+    studentSelect.addEventListener("change", updateEnrollments);
+
+    updateEnrollments();
+</script>
+
+{% endblock %}

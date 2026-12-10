@@ -36,13 +36,27 @@
     </div>
 {% endif %}
 
-<!-- Create User Button -->
+<!-- Admin Buttons -->
 {% if userRole == ROLE.schoolAdmin.value %}
+    <!-- Create User Button -->
     <div class="d-flex justify-content-center mt-3">
         <a href="{{ url_for('createUserForm', userID=userID) }}"
-           class="btn btn-primary">
+           class="btn btn-success">
             Create User
         </a>
+    </div>
+    <!-- Enroll Student Button -->
+    <div class="d-flex justify-content-center mt-3">
+        <a href="{{ url_for('enrollStudent', userID=userID) }}"
+           class="btn btn-primary">
+            Enroll Student
+        </a>
+
+        <a href="{{ url_for('removeStudent', userID=userID) }}"
+        class="btn btn-danger">
+        Remove Student
+        </a>
+
     </div>
 {% endif %}
 

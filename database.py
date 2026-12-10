@@ -232,13 +232,14 @@ def getRoster(secID: int, courseID: int, term: str) -> list[dict]:
     # query to get list of student information for a specific class
     query = (
         "WITH enrollStudents AS ("
-            "SELECT u.userID, u.firstName, u.lastName, u.email, e.enrollID "
+            "SELECT u.userID, u.firstName, u.lastName, u.email, e.enrollID, e.status AS enrollmentStatus, e.removed_at "
             "FROM user AS u "
             "JOIN enrollment AS e "
             "ON e.studentID = u.userID "
             "WHERE e.secID = %s "
             "AND e.courseID = %s AND e.term = %s" \
-        ") SELECT s.userID, s.studentID, es.firstName, es.lastName, es.email, IFNULL(ev.status, 'Not Started') AS status "
+        ") SELECT s.userID, s.studentID, es.firstName, es.lastName, es.email,  es.enrollmentStatus, es.removed_at,"
+        " IFNULL(ev.status, 'Not Started') AS status "
         "FROM enrollStudents AS es "
         "JOIN student AS s "
         "ON es.userID = s.userID "
@@ -1011,17 +1012,17 @@ def getEnrollmentId(studentID, courseID, secID, term) -> str:
     usercursor = userDB.cursor(dictionary=True)
 
     # query; a simple selection based on the parameters
-    query = 'SELECT enrollID FROM enrollment WHERE studentID = %s AND courseID = %s AND secID = %s AND term = %s;'
+    query = 'SELECT enrollID, status FROM enrollment WHERE studentID = %s AND courseID = %s AND secID = %s AND term = %s;'
     usercursor.execute(query, (studentID, courseID, secID, term,))
-    DBresult_dict = usercursor.fetchone() # fetchOne since there will only be 1 result we need; returned as dict, makes life easier
+    DBresult_dict = usercursor.fetchall() # fetchOne since there will only be 1 result we need; returned as dict, makes life easier
 
     # close DB and cursor
     usercursor.close() 
     userDB.close()
 
     # ensure the enrollment ID was actually found
-    if DBresult_dict is not None:
-        return DBresult_dict
+    if DBresult_dict:
+        return DBresult_dict[0]
     else:
         # return error message
         return "Enrollment ID not found for student."
@@ -1241,7 +1242,7 @@ def getEvalListStudent(studentID: str) -> list[dict]:
         "JOIN courses AS c " 
             "ON eval.courseID = c.courseID "
         "LEFT JOIN evaluationStatus AS ev_st ON enrol.enrollID = ev_st.enrollID AND eval.evalID = ev_st.evalID "
-        "WHERE enrol.studentID = %s ORDER BY eval.evalID"
+        "WHERE enrol.studentID = %s AND enrol.status = 'Enrolled' ORDER BY eval.evalID"
     )
 
     evalcursor.execute(query, (studentID,))
@@ -1737,3 +1738,240 @@ def getEvaluationFormResponses(instructorID) -> str:
         return DBresult_array # array of JSON
     else:
         return "No field responses were found."
+
+def enrollUser(studentID, courseID, secID, term):
+    """
+    Enrolls a student in a course section if they are not already enrolled.
+    """
+
+    # Check if student is already enrolled
+    enrollment = getEnrollmentId(studentID, courseID, secID, term)
+    if enrollment != "Enrollment ID not found for student.":
+
+        # case 1: student already enrolled 
+        # Student is already actively enrolled
+        if enrollment['status'] == 'Enrolled':
+            return False
+
+        # case 2: student re-enrolled (preserves ID)
+        # Student was previously removed; reactivate enrollment
+        enrollDB = getDB()
+        enrollcursor = enrollDB.cursor()
+
+        query = """
+            UPDATE enrollment
+            SET status = 'Enrolled', removed_at = NULL
+            WHERE enrollID = %s;
+        """
+
+        enrollcursor.execute(query, (enrollment['enrollID'],))
+        enrollDB.commit()
+
+        enrollcursor.close()
+        enrollDB.close()
+
+        return True
+
+    # case 3: new enrollmet 
+    # Generate a new enrollment ID
+    enrollID = generateEnrollmentID()
+
+    # Insert the new enrollment into the database
+    enrollDB = getDB()
+    enrollcursor = enrollDB.cursor()
+
+    query = """INSERT INTO enrollment (enrollID, studentID, secID, courseID, term)
+        VALUES (%s, %s, %s, %s, %s); """
+
+    enrollcursor.execute(query, (enrollID, studentID, secID, courseID, term))
+    enrollDB.commit()
+
+    enrollcursor.close()
+    enrollDB.close()
+
+    return True
+
+def generateEnrollmentID():
+    """
+    Generates a new enrollment ID.
+    """
+
+    enrollDB = getDB()
+    enrollcursor = enrollDB.cursor()
+
+    #gets the next highest enrollment number 
+    query = "SELECT MAX(enrollID) FROM enrollment;"
+    enrollcursor.execute(query)
+
+    enrollID = enrollcursor.fetchone()[0]
+
+    enrollcursor.close()
+    enrollDB.close()
+
+    return enrollID + 1
+
+def getAllSections():
+    """
+    Retrieves all available course sections.
+    """
+
+    sectionDB = getDB()
+    sectioncursor = sectionDB.cursor(dictionary=True)
+
+    # get all sections for a specific course 
+    query = """ SELECT s.secID, s.courseID, s.term , c.name 
+    FROM sections AS s JOIN courses AS c ON s.courseID = c.courseID
+    ORDER BY s.courseID, s.term, s.secID;"""
+
+    sectioncursor.execute(query)
+    sections = sectioncursor.fetchall()
+
+    sectioncursor.close()
+    sectionDB.close()
+
+    return sections
+
+def getAllStudents():
+    """
+    Retrieves all students from the user table.
+    """
+
+    # Establish database connection
+    studentDB = getDB()
+    studentcursor = studentDB.cursor(dictionary=True)
+
+    # use inner join to ensure only users in the student table. 
+    query = """
+        SELECT u.firstName, u.lastName, u.userID
+        FROM user u
+        INNER JOIN student s ON u.userID = s.userID 
+        ORDER BY u.lastName, u.firstName;
+    """
+
+    studentcursor.execute(query)
+    students = studentcursor.fetchall()
+
+    studentcursor.close()
+    studentDB.close()
+
+    return students
+
+def getStudentEnrollments():
+    """
+    Retrieves all course sections that each student is enrolled in.
+    """
+    enrollDB = getDB()
+    enrollcursor = enrollDB.cursor(dictionary=True)
+
+    query = """
+        SELECT s.userID, e.courseID, e.secID, e.term
+        FROM student AS s
+        JOIN enrollment AS e
+        ON s.userID = e.studentID
+        WHERE e.status = 'Enrolled'; 
+    """ # note: only want enrolled students
+
+    enrollcursor.execute(query)
+    enrollments = enrollcursor.fetchall()
+
+    enrollcursor.close()
+    enrollDB.close()
+
+    return enrollments
+
+def removeStudentEnrollment(enrollID):
+    """
+    Marks a student's course enrollment as inactive.
+    Records unfinished evaluations and their responses. 
+    Records the date and time of removal.
+    """
+
+    enrollDB = getDB()
+    enrollcursor = enrollDB.cursor()
+
+    # Delete responses for unfinished evaluations
+    query = """
+        DELETE er
+        FROM evalResponse AS er
+        JOIN evaluationStatus AS es
+        ON er.enrollID = es.enrollID
+        AND er.evalID = es.evalID
+        WHERE es.enrollID = %s
+        AND es.status IN ('Not Started', 'In Progress');
+    """
+
+    enrollcursor.execute(query, (enrollID,))
+
+    # Delete unfinished evaluation status records
+    query = """
+        DELETE FROM evaluationStatus
+        WHERE enrollID = %s
+        AND status IN ('Not Started', 'In Progress');
+    """
+
+    enrollcursor.execute(query, (enrollID,))
+
+    # Mark enrollment as inactive
+    query = """
+        UPDATE enrollment
+        SET status = 'Inactive', removed_at = CURRENT_TIMESTAMP
+        WHERE enrollID = %s;
+    """
+
+    enrollcursor.execute(query, (enrollID,))
+    enrollDB.commit()
+
+    enrollcursor.close()
+    enrollDB.close()
+
+    return True
+
+def getEnrollmentsByStudent(studentID):
+    """
+    Retrieves all active course enrollments for a specific student.
+    """
+
+    enrollDB = getDB()
+    enrollcursor = enrollDB.cursor(dictionary=True)
+
+    query = """
+        SELECT e.enrollID, e.courseID, e.secID, e.term, c.name
+        FROM enrollment AS e
+        JOIN courses AS c
+        ON e.courseID = c.courseID
+        WHERE e.studentID = %s
+        AND e.status = 'Enrolled'
+        ORDER BY c.name;
+    """
+
+    enrollcursor.execute(query, (studentID,))
+    enrollments = enrollcursor.fetchall()
+    enrollcursor.close()
+    enrollDB.close()
+
+    return enrollments
+
+def getAllActiveEnrollments():
+    """
+    Retrieves all active student enrollments.
+    """
+
+    enrollDB = getDB()
+    enrollcursor = enrollDB.cursor(dictionary=True)
+
+    query = """
+        SELECT e.enrollID, e.studentID, e.courseID, e.secID, e.term, c.name
+        FROM enrollment AS e
+        JOIN courses AS c
+        ON e.courseID = c.courseID
+        WHERE e.status = 'Enrolled'
+        ORDER BY e.studentID, c.name;
+    """
+
+    enrollcursor.execute(query)
+    enrollments = enrollcursor.fetchall()
+
+    enrollcursor.close()
+    enrollDB.close()
+
+    return enrollments

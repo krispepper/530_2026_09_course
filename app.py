@@ -44,6 +44,12 @@ from database import (
     saveEvalStatus,
     getInstructorEvaluationFormFields,
     getEvaluationFormResponses,
+    getAllStudents, 
+    getAllSections, 
+    enrollUser, 
+    getStudentEnrollments,
+    removeStudentEnrollment,
+    getAllActiveEnrollments,
 )
 
 from evaluation import getUniqueEvalList
@@ -878,6 +884,95 @@ def summarize(userID):
 
     return render_template("summarize.html", userID = userID, fieldData = fieldData, dataExists = dataExists, relatedView = relatedView, globalRole = role)
 
+@app.route("/<userID>/enroll-student", methods=["GET", "POST"], strict_slashes=False)
+def enrollStudent(userID):
+    """Route for enrolling students in a course section."""
+
+    # Get user role
+    role = getUserRole(userID)
+
+    # Only school administrators can enroll students
+    if role != ROLE.schoolAdmin.value:
+        return render_template(
+            "error.html",
+            msg="You do not have permission to enroll students.",
+            userID=userID,
+            globalRole=role
+        )
+
+    # initialize the message
+    msg = None
+
+    # Handle form submission
+    if request.method == "POST":
+        studentID = request.form.get("studentID")
+        section = request.form.get("section")
+
+        courseID, secID, term = section.split(",")
+        result = enrollUser(studentID, int(courseID), int(secID), term)
+
+        if result:
+            msg = "Student successfully enrolled!"
+        else:
+            msg = "Student is already enrolled in this course section."
+    
+    # Get all students and available course sections
+    students = getAllStudents()
+    sections = getAllSections()
+    enrollments = getStudentEnrollments() # easy call for courses a user from student table is enrolled in 
+
+    # Display the enrollment form
+    return render_template(
+        "enrollStudent.html",
+        students=students,
+        sections=sections,
+        enrollments=enrollments,
+        userID=userID,
+        globalRole=role, 
+        msg=msg
+    )
+
+@app.route("/<userID>/remove-student", methods=["GET", "POST"], strict_slashes=False)
+def removeStudent(userID):
+    """Route for removing students from a course section."""
+
+    # Get user role
+    role = getUserRole(userID)
+
+    # Only school administrators can remove students
+    if role != ROLE.schoolAdmin.value:
+        return render_template(
+            "error.html",
+            msg="You do not have permission to remove students.",
+            userID=userID,
+            globalRole=role
+        )
+
+    # Initialize the message
+    msg = None
+
+    # Handle form submission
+    if request.method == "POST":
+        enrollID = request.form.get("enrollID")
+
+        result = removeStudentEnrollment(int(enrollID))
+
+        if result:
+            msg = "Student successfully removed from the course."
+
+    # Get all students and active enrollments
+    students = getAllStudents()
+    studentEnrollments = getAllActiveEnrollments()
+
+    # Display the removal form
+    return render_template(
+        "removeStudent.html",
+        students=students,
+        studentEnrollments=studentEnrollments,
+        userID=userID,
+        globalRole=role,
+        msg=msg
+    )
 
 # Initializes our app
 if __name__ == "__main__": 

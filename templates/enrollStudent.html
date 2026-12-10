@@ -1,0 +1,87 @@
+{% extends 'base.html' %}
+
+{% block title %}Enroll Student{% endblock %}
+
+{% block content %}
+
+<h1>Enroll Student in a Course</h1>
+
+{% if msg %}
+    <p>{{ msg }}</p>
+{% endif %}
+
+<form method="POST">
+
+    <label for="studentID">Select Student:</label>
+    <select name="studentID" id="studentID" required>
+        {% for student in students %}
+            <option value="{{ student.userID }}">
+                {{ student.lastName }}, {{ student.firstName }} ({{ student.userID }})
+            </option>
+        {% endfor %}
+    </select>
+
+    <br><br>
+
+    <label for="section">Select Course Section:</label>
+    <select name="section" id="section" required>
+        <option value="">Select a course</option>
+    </select>
+
+    <br><br>
+
+    <button type="submit" class="btn btn-primary">Enroll Student</button>
+
+</form>
+
+<script>
+    const enrollments = {{ enrollments | tojson }};
+    const sections = {{ sections | tojson }};
+
+    const studentSelect = document.getElementById("studentID");
+    const sectionSelect = document.getElementById("section");
+
+    function updateSections() {
+
+        const studentID = studentSelect.value;
+
+        // Clear existing course options
+        sectionSelect.innerHTML = '<option value="">Select a course</option>';
+
+        sections.forEach(section => {
+            const isEnrolled = enrollments.some(enrollment =>
+                enrollment.userID === studentID &&
+                Number(enrollment.courseID) === Number(section.courseID) &&
+                Number(enrollment.secID) === Number(section.secID) &&
+                enrollment.term === section.term
+            );
+
+            const option = document.createElement("option");
+            option.value = `${section.courseID},${section.secID},${section.term}`;
+
+            if (isEnrolled) 
+            {
+                option.disabled = true;
+                option.className = "text-muted";
+                option.textContent = "✓ ";
+            }
+
+            option.textContent +=
+                `${section.courseID}: ${section.name} - Section ${section.secID}`;
+                
+            if (isEnrolled) 
+            {
+                option.textContent += " (Already enrolled)";
+            }
+
+            sectionSelect.appendChild(option);
+        });
+    }
+
+    studentSelect.addEventListener("change", updateSections);
+
+    updateSections();
+
+</script>
+
+{% endblock %}
