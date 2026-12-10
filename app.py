@@ -1,13 +1,16 @@
-import os
+import os, re
 from datetime import datetime
+from statistics import mode
 
 from dotenv import load_dotenv
-from flask import Flask, redirect, render_template, request, send_file, url_for
+from mysql.connector import IntegrityError
+from flask import Flask, redirect, render_template, request, send_file, session, url_for, request, jsonify 
 
 from constants import ROLE, standardQuestions
 from database import (
     canViewRoster,
     createEvaluation,
+    getClosedEvals,
     getCourseDept,
     getCourseListDeptChair,
     getCourseListInstructor,
@@ -22,23 +25,37 @@ from database import (
     getEvaluationFormByID,
     getEvaluationFormInfo,
     getEvaluationInstructorAndChair,
+    getEvalResponses, 
+    getEvalStatus, 
     getInstructorByCourse,
+    getRoleID,
     getRoster,
     getSpecEval,
     getUserNameFromId,
     getUserRole,
     getUsersInfo,
+    isClosedEval,
     submitEvaluation,
     getUnevaluatedStudentCourses,
+    createUser,
+    generateUserID, 
+    getDepartments,
+    saveEvalResponse,
+    saveEvalStatus,
+    getInstructorEvaluationFormFields,
+    getEvaluationFormResponses,
 )
+
 from evaluation import getUniqueEvalList
 from export import exportCSVCourse, exportXlsxCourse
 
-app = Flask(__name__) 
-
 load_dotenv()
 
+app = Flask(__name__) 
+
 PORT = os.getenv("PORT")
+app.config["SECRET_KEY"] = os.getenv("SECRET_KEY")
+
 
 @app.route("/",strict_slashes = False)
 def index():
@@ -69,7 +86,10 @@ def home(userID):
     validUserIDS = [userData[i]["userID"] for i in range(len(userData))]
 
     # Gets the role of the user.
-    userRole = getUserRole(userID)
+    userRole = getUserRole(userID) 
+
+    # get user role ID
+    roleID = getRoleID(userID)
     
     # checks if userID specified is valid
     if userID in validUserIDS:
@@ -91,9 +111,11 @@ def home(userID):
           lastName = lastName, 
           isDeptChair = isDeptChair, 
           userRole = userRole,
+          roleID = roleID,
+          ROLE = ROLE,
           globalRole = userRole
         )
-        return render_template('homepage.html', userID = userID, firstName = firstName, lastName = lastName, userRole = userRole)
+    
     else:
         # return error message; will appear if user attempts to type in url with an invalid userID
         return render_template("error.html", msg = "Error reaching homepage. User ID specified does not exist.", globalRole = userRole)
@@ -104,6 +126,7 @@ def student(userID):
     funny = "Time to evaluate your Professor 0.o" # I am laughter
     studentCourses = getUnevaluatedStudentCourses(userID) # gathers courses a student is in
     print(studentCourses)
+    courseInfo = getEvalListStudent(userID) # gathers courses a student is in
     role = getUserRole(userID)
     relatedView = True
     name = getUserNameFromId(userID)
@@ -131,7 +154,7 @@ def evaluationPage(userID, courseID, secID, term):
     instructorName = getUserNameFromId(instructorID)
     courseName = getCourseName(courseID)
     role = getUserRole(userID)
-
+    isClosed = isClosedEval(evalID)
     # If a user is trying to fill out an evaluation form that is not supposed to be accessible to them, then they are prevented from filling out the form.
     relatedView = True
     enrollmentData = getEnrollmentId(userID, courseID, secID, term)
@@ -140,9 +163,36 @@ def evaluationPage(userID, courseID, secID, term):
         return render_template("fillEvaluationPage.html", userID = userID, role = role, relatedView = relatedView, globalRole = role)
     enrollID = enrollmentData["enrollID"]
 
+    # Retrieve previously saved responses 
+    savedResponses = getEvalResponses(enrollID, evalID)
+
+    # Retrieve previous evaluation status
+    status = getEvalStatus(enrollID, evalID)
+
+    # Check if evaluation is past due
+    studentEvaluations = getEvalListStudent(userID)
+    for evaluation in studentEvaluations:
+        if evaluation["evalID"] == evalID:
+            status = evaluation["displayStatus"]
+            break
+
     fieldAmount = len(evaluationFormData) # The amount of fields an evaluation has
 
-    return render_template("fillEvaluationPage.html", evaluationFormData = evaluationFormData, evalID = evalID, userID = userID, instructorName = instructorName, courseName = courseName, enrollID = enrollID, fieldAmount = fieldAmount, relatedView = relatedView, globalRole = role)
+    return render_template(
+        "fillEvaluationPage.html", 
+        evaluationFormData = evaluationFormData, 
+        evalID = evalID, 
+        userID = userID, 
+        instructorName = instructorName, 
+        courseName = courseName, 
+        enrollID = enrollID, 
+        fieldAmount = fieldAmount, 
+        isClosed = isClosed,
+        savedResponses = savedResponses,
+        relatedView = relatedView, 
+        globalRole = role, 
+        status=status,
+        )
 
 # Evaluation submission page, regardless of whether insertion was successful or not
 @app.route("/student/<userID>/evaluation-submission-handler", strict_slashes = False, methods=['POST'])
@@ -151,10 +201,24 @@ def evaluationSubmissionHandler(userID):
 
     # Gather the form data from the form submission
     formData = request.form.to_dict()
+    action=formData["action"] # tell flask what the student chose to do
 
     # Splice the form data into easier-to-manage chunks. Will be used when adding form data to database.
     enrollID = formData["enrollID"]
     evalID = formData["evalID"]
+
+    # ensure can only submit once
+    currentStatus = getEvalStatus(enrollID,evalID)
+    if currentStatus == "Completed":
+        submissionStatus = "This evaluation has already been submitted."
+        return render_template(
+            "studentEvalSubmission.html",
+            formData=formData,
+            userID=userID,
+            submissionStatus=submissionStatus,
+            globalRole=role
+        )
+
     dateAndTime = datetime.now().strftime('%Y-%m-%d %H:%M:%S')
     fieldAmount = int(formData["fieldAmount"]) # The amount of fields an evaluation has
 
@@ -163,9 +227,25 @@ def evaluationSubmissionHandler(userID):
         fieldID = i
         currentField = f"field{fieldID}" # Will become "field1" for example; used to index the formData dict obtained from the form submission
         response = formData[currentField]
-        submissionStatus = submitEvaluation(userID, response, dateAndTime, dateAndTime, enrollID, fieldID, evalID)
-        if submissionStatus != "Your course evaluation form was submitted successfully! :D": # If something went wrong, we stop immediately and return an error message
-            return render_template("studentEvalSubmission.html", formData = formData, userID = userID, submissionStatus = submissionStatus, globalRole = role)
+        submissionStatus = saveEvalResponse(userID, enrollID, evalID, fieldID, response)
+        if submissionStatus != "Response saved successfully.": # If something went wrong, we stop immediately and return an error message
+            return render_template(
+                "studentEvalSubmission.html", 
+                formData = formData, 
+                userID = userID, 
+                submissionStatus = submissionStatus, 
+                globalRole = role
+                )
+
+    # if student hits the save button, they are in-progress
+    if action == "save":
+        saveEvalStatus(enrollID, evalID, "In Progress")
+        submissionStatus = "Your evaluation progress has been saved!"
+
+    # if student hits the submit button, they are completed 
+    elif action == "submit":
+        saveEvalStatus(enrollID, evalID, "Completed")
+        submissionStatus = "Your evaluation has been submitted!"
 
     # If nothing went wrong, we return a success message
     return render_template("studentEvalSubmission.html", formData = formData, userID = userID, submissionStatus = submissionStatus, globalRole = role)
@@ -175,6 +255,12 @@ def viewEvaluationsList(userID):
     """Route for viewing evaluation list."""
     # check user type
     role = getUserRole(userID)
+
+    # get user name
+    name = getUserNameFromId(userID)
+    
+    # get list of closed evaluation IDs
+    closedEvals = getClosedEvals()
 
     if role == ROLE.instructor.value:
         # get eval responses
@@ -193,6 +279,7 @@ def viewEvaluationsList(userID):
             "viewDeptCourses.html",
             evals=evals,
             userID=userID,
+            closedEvals=closedEvals,
             globalRole = role
         )
     
@@ -216,6 +303,7 @@ def viewEvaluationsList(userID):
             msg=evals,
             role=role,
             ROLE=ROLE,
+            name = name,
             globalRole = role
             ) # go back and check ROLE = ROLE 
     
@@ -232,6 +320,8 @@ def viewEvaluationsList(userID):
         userID=userID, 
         role=role, 
         ROLE=ROLE,
+        name = name,
+        closedEvals=closedEvals,
         globalRole = role
         )
 
@@ -247,6 +337,7 @@ def viewDeptSection(userID, evalID):
     submissions = getDeptSectionSubmissions(userID, evalID)
     evaluation = getEvaluationFormByID(evalID) # pull the evaluation 
     courseID = evaluation[0]["courseID"] # get the course ID of that evlauation 
+    closedEvals = getClosedEvals()
 
     return render_template(
         "viewDeptSection.html",
@@ -255,30 +346,43 @@ def viewDeptSection(userID, evalID):
         submissions=submissions,
         userID=userID,
         evalID=evalID,
+        closedEvals=closedEvals,
         globalRole = role
     )
 
-@app.route("/view-evals/<userID>/<evalID>", defaults={"studentID": ""}, strict_slashes=False)
+@app.route("/view-evals/<userID>/<evalID>", defaults={"studentID": ""}, strict_slashes=False,  methods=["POST"])
 @app.route("/view-evals/<userID>/<studentID>/<evalID>", strict_slashes=False)
 def viewEvaluation(studentID, evalID, userID):
     """Route for viewing evaluation responses."""
     role = getUserRole(userID)
 
+    # save studentID from hidden form input to session
+    if request.method == 'POST':
+        session["studentID"] = request.form.get("studentID")
+
+    # check if evaluation is closed
+    if isClosed := isClosedEval(evalID):
+        studentID = session.get("studentID")
+
     # Check if the user logged in has access to the form being viewed; if not, then the information is not presented to the user. Can either be the student themself, the instructor, or dept. chair related to the evaluation form.
     relatedView = True
     if studentID != "" and userID != studentID:
-        creatorAndChair = getEvaluationInstructorAndChair(studentID, evalID)
-        if isinstance(creatorAndChair, str):
+        creatorAndChairAndIns = getEvaluationInstructorAndChair(studentID, evalID)
+        if isinstance(creatorAndChairAndIns, str):
             return render_template(
                 "viewEvaluation.html", 
                 evalID=evalID,
                 studentID=studentID,
                 userID=userID, 
-                msg=creatorAndChair,
+                msg=creatorAndChairAndIns,
                 relatedView = relatedView,
                 globalRole = role
             )
-        if userID != creatorAndChair["creator"] and userID != creatorAndChair["chair"]:
+        if (
+            userID != creatorAndChairAndIns["creator"] 
+            and userID != creatorAndChairAndIns["chair"] 
+            and userID != creatorAndChairAndIns["instructor"]
+        ):
             relatedView = False
             return render_template(
                 "viewEvaluation.html", 
@@ -295,7 +399,7 @@ def viewEvaluation(studentID, evalID, userID):
         eval = getEvaluationFormByID(evalID)
     else: 
         eval = getSpecEval(evalID, studentID)
-
+    
     # Check if eval info was retrieved
     if isinstance(eval, str):
         # render view for viewEvaluations with error message
@@ -307,9 +411,14 @@ def viewEvaluation(studentID, evalID, userID):
             userID=userID, 
             role=role, 
             ROLE=ROLE,
+            isClosed=isClosed,
             relatedView = relatedView,
             globalRole = role
             )
+
+    # get course values
+    courseID = eval[0]["courseID"]
+    courseName = getCourseName(courseID)
 
     # Note: Department chair does not have student response timestamps
     if role == ROLE.deptChair.value:
@@ -319,10 +428,11 @@ def viewEvaluation(studentID, evalID, userID):
             responses=[], #ensure no responses are displayed
             pasteDue=False,
             isDeptChair=True,
-            courseID=eval[0]["courseID"],
-            courseName=getCourseName(eval[0]["courseID"]), 
+            courseID=courseID,
+            courseName=courseName, 
             evalID=evalID,
             userID=userID,
+            isClosed=isClosed,
             globalRole = role
         )
 
@@ -347,8 +457,11 @@ def viewEvaluation(studentID, evalID, userID):
         evalID=evalID,
         studentID=studentID,
         userID=userID, 
+        courseID=courseID,
+        courseName=courseName, 
         role=role,
         ROLE=ROLE,
+        isClosed=isClosed,
         relatedView = relatedView,
         globalRole = role
         )
@@ -404,6 +517,9 @@ def viewRoster(userID, courseID, secID, term):
         )
     # 03d will make it so the secID is 3 digits: ex- 50 to 050
     evalID = f"{getCourseDept(courseID)}-{int(courseID):03d}-{int(secID):03d}-{term}"
+    
+    # get list of closed evaluation IDs
+    closedEvals = getClosedEvals()
 
     # render view of class roster
     return render_template(
@@ -415,6 +531,7 @@ def viewRoster(userID, courseID, secID, term):
         evalID = evalID,
         userID = userID,
         course = course,
+        closedEvals = closedEvals,
         courseDept = courseDept,
         globalRole = role
     )
@@ -517,12 +634,20 @@ def createEvaluationForm(userID):
         # generate evaluation ID
         evalID = f"{getCourseDept(courseID)}-{int(courseID):03d}-{int(secID):03d}-{term}"
 
+        # get custom evaluation name (if applicable)
         customName = request.form["customName"]
+
+        # get evaluation deadline
         deadline = request.form["deadline"]
+
+        # get if evaluation is closed (anonymous) or open 
+
+        anon = "Closed" if "anonymousForm" in request.form else "Open"
 
         if deadline == "":
             deadline = None
 
+        # try to create evaluation
         result = createEvaluation(
             evalID, 
             creator, 
@@ -531,11 +656,11 @@ def createEvaluationForm(userID):
             term, 
             customName, 
             deadline, 
-            requiredQuestions
+            requiredQuestions,
+            anon
         )
 
-        
-
+        # creation failed
         if result != evalID:
             return render_template(
             "createEvaluation.html",
@@ -552,6 +677,7 @@ def createEvaluationForm(userID):
         # renew with newly created eval (WOO!)
         courses = getCourseListDeptChair(userID)
 
+        # creation success
         return render_template(
             "createEvaluation.html", 
             userID=userID,
@@ -577,6 +703,183 @@ def createEvaluationForm(userID):
         globalRole = role,
         standardQuestions=standardQuestions)
 
+# Run the page to add the user
+@app.route("/users", methods=["POST"])
+def add_user(): 
+
+    data = request.get_json()
+    if not data: 
+        return jsonify({"error":"Invvalid request"}, 400)
+
+    userID= data.get("userID")
+    firstName = data.get("firstName")
+    lastName = data.get("lastName")
+    email = data.get("email")
+    role = data.get("role")
+
+    # Check that all fields are completed
+    if not all([userID, firstName, lastName, email, role]):
+        return jsonify({"error": "All fields must be completed"}), 400
+
+    # Validate user ID length
+    if len(userID) > 6:
+        return jsonify({"error": "User ID cannot exceed 6 characters"}), 400
+
+    # Validate name lengths
+    if len(firstName) > 45 or len(lastName) > 45:
+        return jsonify({"error": "Names cannot exceed 45 characters"}), 400
+
+    # Validate email length and format
+    if len(email) > 254 or not re.match(r"^[^@\s]+@[^@\s]+\.[^@\s]+$", email):
+        return jsonify({"error": "Invalid email"}), 400
+
+    # Validate role using the ROLE enum
+    valid_roles = [r.value for r in ROLE]
+
+    if role not in valid_roles:
+        return jsonify({"error": "Invalid role"}), 400
+
+    try:
+        createUser(userID, firstName, lastName, email, role)
+        return jsonify({"message": "User was successfully created"}), 201
+
+    # If duplicate user ID or email
+    except IntegrityError as e:
+        return jsonify({"error": 
+            "A user with this ID or email already exists"}), 409
+
+        raise
+
+# adding flask route for creating user form page 
+@app.route("/<userID>/create-user", methods=["GET", "POST"])
+def createUserForm(userID):
+
+    role = getUserRole(userID)
+    departments = getDepartments()
+
+    # Check if user is a school administrator
+    if role != ROLE.schoolAdmin.value:
+        return render_template("error.html", msg="Access denied.", globalRole=role)
+
+    if request.method == "POST":
+
+        # Get user information from the form
+        firstName = request.form["firstName"]
+        lastName = request.form["lastName"]
+        newRole = request.form["role"]
+        deptID = request.form.get("deptID") or None
+
+        # want the email to autogenerate so keeps the same email format
+        email = firstName.lower() + "." + lastName.lower() + "@example.com"
+
+        # Try to create the user
+        try:
+            # want this autogenerated to keep same ID format 
+            newUserID = generateUserID(lastName) 
+            createUser(newUserID, firstName, lastName, email, newRole, deptID)
+
+            return render_template(
+                "createUser.html",
+                userID=userID,
+                success="User was successfully created!",
+                globalRole=role, 
+                departments=departments
+            )
+
+        except IntegrityError as e:
+            print("DATABASE ERROR:", e)
+            return render_template(
+                "createUser.html",
+                userID=userID,
+                msg="A user with this ID or email already exists.",
+                globalRole=role, 
+                departments=departments
+            )
+
+    # Handle GET requests
+    return render_template(
+        "createUser.html",
+        userID=userID,
+        globalRole=role, 
+        departments=departments
+    )
+
+# Instructor view for course evaluation summaries
+@app.route("/<userID>/summarize")
+def summarize(userID):
+    role = getUserRole(userID)
+    relatedView = True
+    dataExists = True
+
+    # Only proceed with logic if user accessing the webpage is an instructor/deptChair
+    if role != ROLE.instructor.value and role != ROLE.deptChair.value:
+        relatedView = False
+        return render_template("summarize.html", userID = userID, relatedView = relatedView, globalRole = role)
+
+    # We get all the field titles & prepare the min, max, avg, & mode columns for numerical data.
+    fieldData = getInstructorEvaluationFormFields(userID) # gets the fieldData
+    if isinstance(fieldData, str):
+        dataExists = False
+        return render_template("summarize.html", userID = userID, dataExists = dataExists, relatedView = relatedView, globalRole = role)
+    for field in fieldData:
+        field["responses"] = []
+        if field["fieldType"] == "int":
+            field["min"] = 999
+            field["max"] = 0
+            field["avg"] = 0
+            field["mode"] = 0
+
+    # Student responses
+    responseData = getEvaluationFormResponses(userID)
+    if isinstance(responseData, str):
+        return render_template("summarize.html", userID = userID, dataExists = dataExists, relatedView = relatedView, globalRole = role)
+
+    # compile the data from responseData into fieldData, joining them based on matching titles
+    # We need to see what response aligns with what field title
+    for response in responseData:
+        for field in fieldData:
+            if response["title"] == field["title"]:
+                tempJSON = {}
+                tempJSON["evalID"] = response["evalID"]
+                tempJSON["response"] = response["response"]
+                if field["fieldType"] == "int": # If it's an int field, we can prepare the statistics
+                    try: # Handles if int field has non-numerical data
+                        tempJSON["response"] = int(tempJSON["response"])
+                        if tempJSON["response"] < field["min"]:
+                            field["min"] = tempJSON["response"]
+                        if tempJSON["response"] > field["max"]:
+                            field["max"] = tempJSON["response"]
+                    except:
+                        tempJSON["response"] = response["response"]
+                field["responses"].append(tempJSON)
+
+    # If it's an int field, we can prepare the statistics
+    for field in fieldData:
+        if field["fieldType"] == "int":
+            total = 0
+            values = []
+            errorBuffer = 0 # If one of our entries for a title has non-numerical data, we don't include it in calculations for statistics.
+            for entry in field["responses"]:
+                if isinstance(entry["response"], int):
+                    total += entry["response"]
+                    values.append(entry["response"])
+                else:
+                    errorBuffer += 1
+            responseAmount = len(field["responses"])-errorBuffer
+            if responseAmount > 0: # To prevent divide by zero error.
+                field["avg"] = total/responseAmount
+                field["mode"] = mode(values)
+            else:
+                field["avg"] = "Unable to calculate; data issue."
+                field["mode"] = "Unable to calculate; data issue."
+                field["min"] = "Unable to calculate; data issue."
+                field["max"] = "Unable to calculate; data issue."
+                field["mode"] = "Unable to calculate; data issue."
+
+    return render_template("summarize.html", userID = userID, fieldData = fieldData, dataExists = dataExists, relatedView = relatedView, globalRole = role)
+
+
+# Initializes our app
 if __name__ == "__main__": 
     app.run(debug=True, use_reloader=False, port=PORT)
 

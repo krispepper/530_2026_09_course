@@ -5,6 +5,7 @@
 {% block content %}
 
 <h1>Evaluations Page</h1>
+
 {% if relatedView %}
     <br>
     <div class="d-flex justify-content-center align-items-center">
@@ -13,6 +14,13 @@
                 <h2>{{courseName}}</h2>
                 <h3>Evaluation ID: <br>{{evalID}}<br></h3>
                 <h4>Instructor: {{instructorName["firstName"]}} {{instructorName["lastName"]}}</h4>
+                <h6>{% if isClosed %}Closed{% else %}Open{% endif %} Evaluation
+                    <span 
+                        title="Closed: Anonymous evaluations - instructors and dept chairs are not informed which feedback belongs to each student.&#10; Open: Non-Anonymous evaluations - instructors and dept chairs are informed which feedback belongs to each student." 
+                        style="cursor: help;">
+                        <i class="fa-regular fa-circle-question"></i>
+                    </span>
+                </h6>
                 <form action="{{ url_for('evaluationSubmissionHandler',userID = userID) }}" method="POST">
                     <input type="hidden" name="userID" value="{{userID}}">
                     <input type="hidden" name="enrollID" value="{{enrollID}}">
@@ -20,12 +28,24 @@
                     {% for entry in evaluationFormData %}
                         <hr>
                         <p>{{ entry["title"] }}{% if entry['required'] %}<span style="color: red;">*</span>{% endif %}</p>
-                        <input name = "field{{entry['fieldID']}}" type = "text" placeholder = "Field Subject: {{entry['fieldSubject']}}" {% if entry['required'] %} required {% endif %}>
+                                                <input name = "field{{entry['fieldID']}}" type = "text" 
+                                                        placeholder = "Field Subject: {{entry['fieldSubject']}}" 
+                                                        value="{{ savedResponses | selectattr('fieldID', 'equalto', 
+                                                        entry['fieldID']) | map(attribute='response') | first | 
+                                                        default('', true) }}" 
+                                                        {% if entry['required'] %} required {% endif %}
+                                                        {% if status == "Completed" or status == "Past Due"%} 
+                                                            readonly 
+                                                            style="background-color: #e9ecef; color: #6c757d; cursor: not-allowed;"
+                                                        {% endif %} >
                         <input type="hidden" name="field{{entry['fieldID']}}Type" value="{{entry['fieldType']}}">
                     {%endfor%}
                     <input type="hidden" name="fieldAmount" value="{{fieldAmount}}">
                     <br><br>
-                    <button type = "submit">Submit</button>
+                    {% if status != "Completed" and status != "Past Due" %}
+                        <button type="submit" name="action" value="save">Save Progress</button>
+                        <button type = "submit" name="action" value="submit">Submit</button>
+                    {% endif %}
                     <br><br>
                 </form>
             </div>
