@@ -1,8 +1,10 @@
-import os
+import os, re
 from datetime import datetime
+from statistics import mode
 
 from dotenv import load_dotenv
-from flask import Flask, redirect, render_template, request, send_file, session, url_for
+from mysql.connector import IntegrityError
+from flask import Flask, redirect, render_template, request, send_file, session, url_for, request, jsonify 
 
 from constants import ROLE, standardQuestions
 from database import (
@@ -34,8 +36,14 @@ from database import (
     getUsersInfo,
     isClosedEval,
     submitEvaluation,
+    getUnevaluatedStudentCourses,
+    createUser,
+    generateUserID, 
+    getDepartments,
     saveEvalResponse,
-    saveEvalStatus
+    saveEvalStatus,
+    getInstructorEvaluationFormFields,
+    getEvaluationFormResponses,
 )
 
 from evaluation import getUniqueEvalList
@@ -78,7 +86,7 @@ def home(userID):
     validUserIDS = [userData[i]["userID"] for i in range(len(userData))]
 
     # Gets the role of the user.
-    userRole = getUserRole(userID)
+    userRole = getUserRole(userID) 
 
     # get user role ID
     roleID = getRoleID(userID)
@@ -116,17 +124,21 @@ def home(userID):
 @app.route("/student/<userID>")
 def student(userID):
     funny = "Time to evaluate your Professor 0.o" # I am laughter
+    studentCourses = getUnevaluatedStudentCourses(userID) # gathers courses a student is in
+    print(studentCourses)
     courseInfo = getEvalListStudent(userID) # gathers courses a student is in
     role = getUserRole(userID)
     relatedView = True
     name = getUserNameFromId(userID)
     if role == "stu":
         # if no courses
-        if isinstance(courseInfo, str):
-            return render_template("studentEvalsToDo.html", noEvals = courseInfo, userID = userID, relatedView = relatedView, firstName = name["firstName"], lastName = name["lastName"], globalRole = role)
+        if isinstance(studentCourses, str):
+            print("no courses")
+            return render_template("studentEvalsToDo.html", noEvals = studentCourses, userID = userID, relatedView = relatedView, firstName = name["firstName"], lastName = name["lastName"], globalRole = role)
         # if courses
         else:
-            return render_template("studentEvalsToDo.html", msg = funny, userID = userID, courseInfo = courseInfo, relatedView = relatedView, firstName = name["firstName"], lastName = name["lastName"], globalRole = role)
+            print("has courses")
+            return render_template("studentEvalsToDo.html", msg = funny, userID = userID, courseInfo = studentCourses, relatedView = relatedView, firstName = name["firstName"], lastName = name["lastName"], globalRole = role)
     else:
         relatedView = False
         return render_template("studentEvalsToDo.html", msg = funny, userID = userID, relatedView = relatedView, firstName = name["firstName"], lastName = name["lastName"], globalRole = role)
@@ -707,6 +719,183 @@ def createEvaluationForm(userID):
         globalRole = role,
         standardQuestions=standardQuestions)
 
+# Run the page to add the user
+@app.route("/users", methods=["POST"])
+def add_user(): 
+
+    data = request.get_json()
+    if not data: 
+        return jsonify({"error":"Invvalid request"}, 400)
+
+    userID= data.get("userID")
+    firstName = data.get("firstName")
+    lastName = data.get("lastName")
+    email = data.get("email")
+    role = data.get("role")
+
+    # Check that all fields are completed
+    if not all([userID, firstName, lastName, email, role]):
+        return jsonify({"error": "All fields must be completed"}), 400
+
+    # Validate user ID length
+    if len(userID) > 6:
+        return jsonify({"error": "User ID cannot exceed 6 characters"}), 400
+
+    # Validate name lengths
+    if len(firstName) > 45 or len(lastName) > 45:
+        return jsonify({"error": "Names cannot exceed 45 characters"}), 400
+
+    # Validate email length and format
+    if len(email) > 254 or not re.match(r"^[^@\s]+@[^@\s]+\.[^@\s]+$", email):
+        return jsonify({"error": "Invalid email"}), 400
+
+    # Validate role using the ROLE enum
+    valid_roles = [r.value for r in ROLE]
+
+    if role not in valid_roles:
+        return jsonify({"error": "Invalid role"}), 400
+
+    try:
+        createUser(userID, firstName, lastName, email, role)
+        return jsonify({"message": "User was successfully created"}), 201
+
+    # If duplicate user ID or email
+    except IntegrityError as e:
+        return jsonify({"error": 
+            "A user with this ID or email already exists"}), 409
+
+        raise
+
+# adding flask route for creating user form page 
+@app.route("/<userID>/create-user", methods=["GET", "POST"])
+def createUserForm(userID):
+
+    role = getUserRole(userID)
+    departments = getDepartments()
+
+    # Check if user is a school administrator
+    if role != ROLE.schoolAdmin.value:
+        return render_template("error.html", msg="Access denied.", globalRole=role)
+
+    if request.method == "POST":
+
+        # Get user information from the form
+        firstName = request.form["firstName"]
+        lastName = request.form["lastName"]
+        newRole = request.form["role"]
+        deptID = request.form.get("deptID") or None
+
+        # want the email to autogenerate so keeps the same email format
+        email = firstName.lower() + "." + lastName.lower() + "@example.com"
+
+        # Try to create the user
+        try:
+            # want this autogenerated to keep same ID format 
+            newUserID = generateUserID(lastName) 
+            createUser(newUserID, firstName, lastName, email, newRole, deptID)
+
+            return render_template(
+                "createUser.html",
+                userID=userID,
+                success="User was successfully created!",
+                globalRole=role, 
+                departments=departments
+            )
+
+        except IntegrityError as e:
+            print("DATABASE ERROR:", e)
+            return render_template(
+                "createUser.html",
+                userID=userID,
+                msg="A user with this ID or email already exists.",
+                globalRole=role, 
+                departments=departments
+            )
+
+    # Handle GET requests
+    return render_template(
+        "createUser.html",
+        userID=userID,
+        globalRole=role, 
+        departments=departments
+    )
+
+# Instructor view for course evaluation summaries
+@app.route("/<userID>/summarize")
+def summarize(userID):
+    role = getUserRole(userID)
+    relatedView = True
+    dataExists = True
+
+    # Only proceed with logic if user accessing the webpage is an instructor/deptChair
+    if role != ROLE.instructor.value and role != ROLE.deptChair.value:
+        relatedView = False
+        return render_template("summarize.html", userID = userID, relatedView = relatedView, globalRole = role)
+
+    # We get all the field titles & prepare the min, max, avg, & mode columns for numerical data.
+    fieldData = getInstructorEvaluationFormFields(userID) # gets the fieldData
+    if isinstance(fieldData, str):
+        dataExists = False
+        return render_template("summarize.html", userID = userID, dataExists = dataExists, relatedView = relatedView, globalRole = role)
+    for field in fieldData:
+        field["responses"] = []
+        if field["fieldType"] == "int":
+            field["min"] = 999
+            field["max"] = 0
+            field["avg"] = 0
+            field["mode"] = 0
+
+    # Student responses
+    responseData = getEvaluationFormResponses(userID)
+    if isinstance(responseData, str):
+        return render_template("summarize.html", userID = userID, dataExists = dataExists, relatedView = relatedView, globalRole = role)
+
+    # compile the data from responseData into fieldData, joining them based on matching titles
+    # We need to see what response aligns with what field title
+    for response in responseData:
+        for field in fieldData:
+            if response["title"] == field["title"]:
+                tempJSON = {}
+                tempJSON["evalID"] = response["evalID"]
+                tempJSON["response"] = response["response"]
+                if field["fieldType"] == "int": # If it's an int field, we can prepare the statistics
+                    try: # Handles if int field has non-numerical data
+                        tempJSON["response"] = int(tempJSON["response"])
+                        if tempJSON["response"] < field["min"]:
+                            field["min"] = tempJSON["response"]
+                        if tempJSON["response"] > field["max"]:
+                            field["max"] = tempJSON["response"]
+                    except:
+                        tempJSON["response"] = response["response"]
+                field["responses"].append(tempJSON)
+
+    # If it's an int field, we can prepare the statistics
+    for field in fieldData:
+        if field["fieldType"] == "int":
+            total = 0
+            values = []
+            errorBuffer = 0 # If one of our entries for a title has non-numerical data, we don't include it in calculations for statistics.
+            for entry in field["responses"]:
+                if isinstance(entry["response"], int):
+                    total += entry["response"]
+                    values.append(entry["response"])
+                else:
+                    errorBuffer += 1
+            responseAmount = len(field["responses"])-errorBuffer
+            if responseAmount > 0: # To prevent divide by zero error.
+                field["avg"] = total/responseAmount
+                field["mode"] = mode(values)
+            else:
+                field["avg"] = "Unable to calculate; data issue."
+                field["mode"] = "Unable to calculate; data issue."
+                field["min"] = "Unable to calculate; data issue."
+                field["max"] = "Unable to calculate; data issue."
+                field["mode"] = "Unable to calculate; data issue."
+
+    return render_template("summarize.html", userID = userID, fieldData = fieldData, dataExists = dataExists, relatedView = relatedView, globalRole = role)
+
+
+# Initializes our app
 if __name__ == "__main__": 
     app.run(debug=True, use_reloader=False, port=PORT)
 

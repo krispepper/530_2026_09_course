@@ -1455,6 +1455,159 @@ def getEvaluationInstructorAndChair(studentID, evalID) -> str:
     else:
         return "Data not found."
 
+# Gets the enrollmentID of a student.
+# Takes the student's ID, the courseID, secID (sectionID), and the term.
+def getUnevaluatedStudentCourses(studentID) -> str:
+    # establish DB connection
+    userDB = getDB()
+    usercursor = userDB.cursor(dictionary=True)
+
+    # query; a simple selection based on the parameters
+    query = ("select enrollment.courseID, enrollment.secID, enrollment.term, courses.name "
+    "from enrollment "
+    "INNER JOIN courses "
+    "ON (enrollment.courseID = courses.courseID) "
+    "where not exists "
+    "(select 1 "
+    "from evalResponse "
+    "where evalResponse.enrollID = enrollment.enrollID) "
+    "AND enrollment.studentID = %s;")
+    usercursor.execute(query, (studentID,))
+    DBresult_array = usercursor.fetchall()
+
+    # close DB and cursor
+    usercursor.close() 
+    userDB.close()
+
+    # ensure the enrollment ID was actually found
+    if len(DBresult_array) > 0:
+        return DBresult_array
+    else:
+        # return error message
+        return "No courses found for student."
+# Create a User
+# This function enters new users into the database 
+def createUser(userID, firstName, lastName, email, role, deptID):
+    db = getDB()
+    cursor = db.cursor()
+
+    try:
+        query = """
+            INSERT INTO `user` (userID, firstName, lastName, email, role)
+            VALUES (%s, %s, %s, %s, %s)
+        """
+
+        values = (userID, firstName, lastName, email, role)
+
+        cursor.execute(query, values)
+
+        # If the user is a student, create a student record
+        if role == 'stu':
+            cursor.execute("""
+                SELECT MAX(CAST(studentID AS UNSIGNED))
+                FROM student
+                WHERE studentID REGEXP '^[0-9]+$'
+            """)
+
+            result = cursor.fetchone()
+            studentID = str((result[0] or 100000) + 1)
+
+            cursor.execute("""
+                INSERT INTO student (userID, studentID)
+                VALUES (%s, %s)
+            """, (userID, studentID))
+
+        # Instructor or Department Chair: generate instructorID
+        elif role in ('ins', 'dc'):
+            cursor.execute("""
+                SELECT MAX(CAST(instructorID AS UNSIGNED))
+                FROM instructor
+                WHERE instructorID REGEXP '^[0-9]+$'
+            """)
+
+            result = cursor.fetchone()
+            instructorID = str((result[0] or 100000) + 1)
+
+            cursor.execute("""
+                INSERT INTO instructor (userID, deptID, instructorID)
+                VALUES (%s, %s, %s)
+            """, (userID, deptID, instructorID))
+
+        # School Administrator: generate adminID
+        elif role == 'sca':
+            cursor.execute("""
+                SELECT MAX(CAST(adminID AS UNSIGNED))
+                FROM schoolAdmin
+                WHERE adminID REGEXP '^[0-9]+$'
+            """)
+            result = cursor.fetchone()
+            adminID = str((result[0] or 100000) + 1)
+
+            cursor.execute("""
+                INSERT INTO schoolAdmin (userID, adminID)
+                VALUES (%s, %s)
+            """, (userID, adminID))
+
+        db.commit()
+
+    except Exception:
+        db.rollback()
+        raise
+
+    finally:
+        cursor.close()
+        db.close()
+
+def generateUserID(lastName):
+    db = getDB()
+    cursor = db.cursor()
+
+    # Get the first three letters of the last name
+    prefix = lastName[:3].upper()
+
+    # Find existing user IDs with this prefix 
+    # (to ensure same last name doesnt repeat ID)
+    query = """
+        SELECT userID
+        FROM `user`
+        WHERE userID LIKE %s
+    """
+
+    cursor.execute(query, (prefix + "%",))
+    results = cursor.fetchall()
+
+    # Find the next available number
+    highestNumber = 0
+
+    for result in results:
+        number = int(result[0][3:])
+        if number > highestNumber:
+            highestNumber = number
+
+    newUserID = prefix + str(highestNumber + 1).zfill(3)
+
+    cursor.close()
+    db.close()
+
+    return newUserID
+
+def getDepartments():
+    db = getDB()
+    cursor = db.cursor(dictionary=True)
+
+    cursor.execute("""
+        SELECT ID, code, title
+        FROM dept
+        ORDER BY title
+    """)
+
+    departments = cursor.fetchall()
+
+    cursor.close()
+    db.close()
+
+    return departments
+
 # Allow students to save questions they filled out 
 def saveEvalResponse(studentID, enrollID, evalID, fieldID, response):
     """
@@ -1554,3 +1707,53 @@ def getEvalStatus(enrollID: int, evalID: str) -> str:
         return status["status"]
 
     return "Not Started"
+
+# Gets the evaluation form field titles, along with the type & options of the fields.
+# Takes the instructorID associated with the evaluation form that the form fields are from.
+# returns the form field title, the form field type (int, float, str, etc.), and the options
+def getInstructorEvaluationFormFields(instructorID) -> str:
+    # establish DB connection & define cursor
+    userDB = getDB()
+    usercursor = userDB.cursor(dictionary=True)
+
+    # query that gathers the return info based on the parameters.
+    query = (
+        "select distinct formField.title, formField.fieldType, formField.options FROM formField INNER JOIN evaluation ON (formField.evalID = evaluation.evalID) INNER JOIN sections ON (evaluation.courseID = sections.courseID AND evaluation.secID = sections.secID AND evaluation.term = sections.term) INNER JOIN evaluationStatus ON (evaluation.evalID = evaluationStatus.evalID) WHERE sections.instructorID = %s AND evaluationStatus.status = 'Completed';"
+    )
+    usercursor.execute(query, (instructorID,))
+    DBresult_array = usercursor.fetchall() # get all the data
+
+    # close everything
+    usercursor.close() 
+    userDB.close()
+
+    # Ensure we actually retrieved data.
+    if len(DBresult_array) != 0:
+        return DBresult_array # array of JSON
+    else:
+        return "No evaluation form field data was found."
+
+# Gets the evaluation form field responses for all evaluations associated with an instructor, aka all the responses across all courses for an instructor.
+# Takes the instructorID associated with the courses that are associated with the evlauation form fields' evaluation form.
+# returns the form field title, the evaluation ID, the form field ID, and the response itself.
+def getEvaluationFormResponses(instructorID) -> str:
+    # establish DB connection & define cursor
+    userDB = getDB()
+    usercursor = userDB.cursor(dictionary=True)
+
+    # query that gathers the return info based on the parameters.
+    query = (
+        "select formField.title, evalResponse.evalID, evalResponse.fieldID, evalResponse.response FROM formField INNER JOIN evalResponse ON (formField.evalID = evalResponse.evalID AND formField.fieldID = evalResponse.fieldID) INNER JOIN evaluationStatus ON (evalResponse.evalID = evaluationStatus.evalID) WHERE evalResponse.evalID IN (SELECT evaluation.evalID FROM evaluation INNER JOIN sections ON (evaluation.courseID = sections.courseID AND evaluation.secID = sections.secID AND evaluation.term = sections.term) WHERE sections.instructorID = %s) AND evaluationStatus.status = 'Completed';"
+    )
+    usercursor.execute(query, (instructorID,))
+    DBresult_array = usercursor.fetchall() # get all the data
+
+    # close everything
+    usercursor.close() 
+    userDB.close()
+
+    # Ensure we actually retrieved data.
+    if len(DBresult_array) != 0:
+        return DBresult_array # array of JSON
+    else:
+        return "No field responses were found."

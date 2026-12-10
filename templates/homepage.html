@@ -36,4 +36,14 @@
     </div>
 {% endif %}
 
+<!-- Create User Button -->
+{% if userRole == ROLE.schoolAdmin.value %}
+    <div class="d-flex justify-content-center mt-3">
+        <a href="{{ url_for('createUserForm', userID=userID) }}"
+           class="btn btn-primary">
+            Create User
+        </a>
+    </div>
+{% endif %}
+
 {% endblock %}
