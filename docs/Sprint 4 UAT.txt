@@ -22,6 +22,29 @@ Once app is running, conduct the below User Acceptance Tests:
 
 **Sprint 4 Tests**
 
+__Update Students Eval View__
+- Navigate to login page.
+- Login using account Hugo Ledestma with UserID of "STU404".
+    - [] Ensure that you are brought to the /home/STU404 webpage
+- Click on the "VIEW EVALUATIONS LIST" link in the navbar at the top of the page. We will be testing all of the courses.
+    - Click on the "View Evaluation" for CSC-137-1-S27.
+        - [] Ensure that the webpage you are redirected to has responses for the evaluation.
+    - Navigate back to /view-evals-list/STU404.
+    - Click on the "View Evaluation" for CSC-530-050-f26.
+        - [] Ensure that the webpage you are redirected to has responses for the evaluation.
+    - Navigate back to /view-evals-list/STU404.
+    - Click on the "View Evaluation" for CSC-678-1-F26.
+        - [] Ensure that the webpage you are redirected to has responses for the evaluation.
+    - Navigate back to /view-evals-list/STU404.
+    - Click on the "View Evaluation" for None-156-1-F26.
+        - [] Ensure that the webpage you are redirected to has a message saying that there was no evaluation response found.
+    - Navigate back to /view-evals-list/STU404.
+    - Click on the "View Evaluation" for PHY-428-001-S27.
+        - [] Ensure that the webpage you are redirected to has a message saying that there was no evaluation response found.
+    - Navigate back to /view-evals-list/STU404.
+- You have now confirmed that the courses that have completed evaluations are CSC-137-1-S27 and CSC-530-050-f26.
+- Click on the "students, view ur evals here!!" link in the navbar at the top of the page.
+- You will see 2 courses: Quantum Mechanics and Discrete Structures. Intro to Video Game Programming and Software Engineering Methodology will not be visible, because courses that have not yet been started are the only ones that should be visible on this page.
 __Better Login Selection__
 - Navigate to the Login page.
 - You will see that the dropdown has been changed; options now have borders, and there is no longer a long dropdown.

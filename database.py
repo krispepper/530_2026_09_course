@@ -1435,6 +1435,36 @@ def getEvaluationInstructorAndChair(studentID, evalID) -> str:
     else:
         return "Data not found."
 
+# Gets the enrollmentID of a student.
+# Takes the student's ID, the courseID, secID (sectionID), and the term.
+def getUnevaluatedStudentCourses(studentID) -> str:
+    # establish DB connection
+    userDB = getDB()
+    usercursor = userDB.cursor(dictionary=True)
+
+    # query; a simple selection based on the parameters
+    query = ("select enrollment.courseID, enrollment.secID, enrollment.term, courses.name "
+    "from enrollment "
+    "INNER JOIN courses "
+    "ON (enrollment.courseID = courses.courseID) "
+    "where not exists "
+    "(select 1 "
+    "from evalResponse "
+    "where evalResponse.enrollID = enrollment.enrollID) "
+    "AND enrollment.studentID = %s;")
+    usercursor.execute(query, (studentID,))
+    DBresult_array = usercursor.fetchall()
+
+    # close DB and cursor
+    usercursor.close() 
+    userDB.close()
+
+    # ensure the enrollment ID was actually found
+    if len(DBresult_array) > 0:
+        return DBresult_array
+    else:
+        # return error message
+        return "No courses found for student."
 # Create a User
 # This function enters new users into the database 
 def createUser(userID, firstName, lastName, email, role, deptID):
