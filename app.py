@@ -44,6 +44,12 @@ from database import (
     saveEvalStatus,
     getInstructorEvaluationFormFields,
     getEvaluationFormResponses,
+    getAllStudents, 
+    getAllSections, 
+    enrollUser, 
+    getStudentEnrollments,
+    removeStudentEnrollment,
+    getAllActiveEnrollments,
 )
 
 from evaluation import getUniqueEvalList
@@ -168,6 +174,11 @@ def evaluationPage(userID, courseID, secID, term):
 
     # Retrieve previous evaluation status
     status = getEvalStatus(enrollID, evalID)
+    # If saved responses exist, mark evaluation as in progress
+    if savedResponses and status == "Not Started":
+        status = "In Progress"
+    print("DEBUG STATUS:", status)
+    print("DEBUG SAVED RESPONSES:", savedResponses)
 
     # Check if evaluation is past due
     studentEvaluations = getEvalListStudent(userID)
@@ -223,19 +234,29 @@ def evaluationSubmissionHandler(userID):
     fieldAmount = int(formData["fieldAmount"]) # The amount of fields an evaluation has
 
     submissionStatus = "" # Will display to user whether form data was successfully submitted and added to the database
+    
+    savedResponses = getEvalResponses(enrollID, evalID)
+
+    # Create a dictionary to quickly look up existing responses by fieldID
+    savedResponseDict = {response["fieldID"]: response["response"]
+        for response in savedResponses}
+    
     for i in range(1, fieldAmount+1): # We look at each field in an evaluation
         fieldID = i
         currentField = f"field{fieldID}" # Will become "field1" for example; used to index the formData dict obtained from the form submission
         response = formData[currentField]
-        submissionStatus = saveEvalResponse(userID, enrollID, evalID, fieldID, response)
-        if submissionStatus != "Response saved successfully.": # If something went wrong, we stop immediately and return an error message
-            return render_template(
-                "studentEvalSubmission.html", 
-                formData = formData, 
-                userID = userID, 
-                submissionStatus = submissionStatus, 
-                globalRole = role
-                )
+
+        # Only save if new or modified response
+        if fieldID not in savedResponseDict or savedResponseDict[fieldID] != response: 
+            submissionStatus = saveEvalResponse(userID, enrollID, evalID, fieldID, response)
+            if submissionStatus != "Response saved successfully.": # If something went wrong, we stop immediately and return an error message
+                return render_template(
+                    "studentEvalSubmission.html", 
+                    formData = formData, 
+                    userID = userID, 
+                    submissionStatus = submissionStatus, 
+                    globalRole = role
+                    )
 
     # if student hits the save button, they are in-progress
     if action == "save":
@@ -307,9 +328,10 @@ def viewEvaluationsList(userID):
             globalRole = role
             ) # go back and check ROLE = ROLE 
     
-    # Only student and instructor evaluations need to be made unique
-    if role != ROLE.deptChair.value:
+    # Only instructor evaluations need to be made unique
+    if role == ROLE.instructor.value:
         evals = getUniqueEvalList(evals)
+
     # get unique evaluations
     # evals = getUniqueEvalList(evals)
 
@@ -878,6 +900,95 @@ def summarize(userID):
 
     return render_template("summarize.html", userID = userID, fieldData = fieldData, dataExists = dataExists, relatedView = relatedView, globalRole = role)
 
+@app.route("/<userID>/enroll-student", methods=["GET", "POST"], strict_slashes=False)
+def enrollStudent(userID):
+    """Route for enrolling students in a course section."""
+
+    # Get user role
+    role = getUserRole(userID)
+
+    # Only school administrators can enroll students
+    if role != ROLE.schoolAdmin.value:
+        return render_template(
+            "error.html",
+            msg="You do not have permission to enroll students.",
+            userID=userID,
+            globalRole=role
+        )
+
+    # initialize the message
+    msg = None
+
+    # Handle form submission
+    if request.method == "POST":
+        studentID = request.form.get("studentID")
+        section = request.form.get("section")
+
+        courseID, secID, term = section.split(",")
+        result = enrollUser(studentID, int(courseID), int(secID), term)
+
+        if result:
+            msg = "Student successfully enrolled!"
+        else:
+            msg = "Student is already enrolled in this course section."
+    
+    # Get all students and available course sections
+    students = getAllStudents()
+    sections = getAllSections()
+    enrollments = getStudentEnrollments() # easy call for courses a user from student table is enrolled in 
+
+    # Display the enrollment form
+    return render_template(
+        "enrollStudent.html",
+        students=students,
+        sections=sections,
+        enrollments=enrollments,
+        userID=userID,
+        globalRole=role, 
+        msg=msg
+    )
+
+@app.route("/<userID>/remove-student", methods=["GET", "POST"], strict_slashes=False)
+def removeStudent(userID):
+    """Route for removing students from a course section."""
+
+    # Get user role
+    role = getUserRole(userID)
+
+    # Only school administrators can remove students
+    if role != ROLE.schoolAdmin.value:
+        return render_template(
+            "error.html",
+            msg="You do not have permission to remove students.",
+            userID=userID,
+            globalRole=role
+        )
+
+    # Initialize the message
+    msg = None
+
+    # Handle form submission
+    if request.method == "POST":
+        enrollID = request.form.get("enrollID")
+
+        result = removeStudentEnrollment(int(enrollID))
+
+        if result:
+            msg = "Student successfully removed from the course."
+
+    # Get all students and active enrollments
+    students = getAllStudents()
+    studentEnrollments = getAllActiveEnrollments()
+
+    # Display the removal form
+    return render_template(
+        "removeStudent.html",
+        students=students,
+        studentEnrollments=studentEnrollments,
+        userID=userID,
+        globalRole=role,
+        msg=msg
+    )
 
 # Initializes our app
 if __name__ == "__main__": 

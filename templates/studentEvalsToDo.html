@@ -27,6 +27,11 @@
                             <p>Section: {{course["secID"]}}</p>
                             <p>Term: {{course["term"]}}</p>
                             <p>Status: {{course["displayStatus"]}}</p>
+                            {% if course["last_modified"] %}
+                                <small class="text-muted">
+                                    Last modified: {{course["last_modified"].strftime("%b %d, %Y at %I:%M %p")}}
+                                </small>
+                            {% endif %}
                         </div>
                     </a>
                 </div>
