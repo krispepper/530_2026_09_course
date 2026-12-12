@@ -14,7 +14,7 @@
 
     <label for="studentID">Select Student:</label>
     <br>
-    <select name="studentID" id="studentID" required>
+    <select name="studentID" id="studentID" size=5 required>
         {% for student in students %}
             <option value="{{ student.userID }}">
                 {{ student.lastName }}, {{ student.firstName }} ({{ student.userID }})
