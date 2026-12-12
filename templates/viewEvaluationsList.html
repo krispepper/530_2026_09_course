@@ -26,14 +26,6 @@
             {% endif %}
             {% if role == 'stu' %}
                 Status: {{ eval.displayStatus }}
-
-                {% if eval.status == 'Not Started' %}
-                    <a href="{{ url_for('completeEvaluation', userID=userID, enrollID=eval.enrollID, evalID=eval.evalID) }}">Complete Evaluation</a>
-                
-                {% elif eval.status == 'In Progress' %}
-                    <a href="{{ url_for('completeEvaluation', userID=userID, enrollID=eval.enrollID, evalID=eval.evalID) }}">Resume Evaluation</a>
-                
-                {% endif %}
             {% endif %} 
             <br>
 

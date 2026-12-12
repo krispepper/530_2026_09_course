@@ -1104,7 +1104,6 @@ def add_standardQuestions(eval_ID, requiredQuestions):
         cursor.execute(updateRequiredQuery, (eval_ID, *requiredQuestions))
         db.commit()
 
-    # print after commiting insertion
     cursor.close()
     db.close()
 
@@ -1230,18 +1229,39 @@ def getEvalListStudent(studentID: str) -> list[dict]:
             "enrol.enrollID, "
             "eval.deadline, " 
             "eval.anon, "
-            "COALESCE(ev_st.status, 'Not Started') AS status, CASE "
-            "WHEN eval.deadline IS NOT NULL AND eval.deadline < NOW() "
-            "AND COALESCE(ev_st.status, 'Not Started') != 'Completed' "
-            "THEN 'Past Due' "
-            "ELSE COALESCE(ev_st.status, 'Not Started') "
+            "response_mod.last_modified, "
+            "CASE "
+                "WHEN ev_st.status = 'Completed' THEN 'Completed' " 
+                "WHEN response_mod.last_modified IS NOT NULL THEN 'In Progress' " 
+                "ELSE COALESCE(ev_st.status, 'Not Started') " 
+                "END AS status, "
+            "CASE "
+                "WHEN eval.deadline IS NOT NULL AND eval.deadline < NOW() "
+                "AND COALESCE(ev_st.status, 'Not Started') != 'Completed' "
+                "THEN 'Past Due' "
+                "WHEN ev_st.status = 'Completed' THEN 'Completed' "
+                "WHEN response_mod.last_modified IS NOT NULL THEN 'In Progress' "
+                "ELSE 'Not Started' "
             "END AS displayStatus "
-        "FROM enrollment AS enrol JOIN evaluation AS eval "
-            "ON enrol.courseID = eval.courseID AND enrol.secID = eval.secID AND enrol.term = eval.term "
+        "FROM enrollment AS enrol "
+        "JOIN evaluation AS eval "
+            "ON enrol.courseID = eval.courseID "
+            "AND enrol.secID = eval.secID "
+            "AND enrol.term = eval.term "
         "JOIN courses AS c " 
             "ON eval.courseID = c.courseID "
-        "LEFT JOIN evaluationStatus AS ev_st ON enrol.enrollID = ev_st.enrollID AND eval.evalID = ev_st.evalID "
-        "WHERE enrol.studentID = %s ORDER BY eval.evalID"
+        "LEFT JOIN evaluationStatus AS ev_st "
+            "ON enrol.enrollID = ev_st.enrollID "
+            "AND eval.evalID = ev_st.evalID "
+        "LEFT JOIN ( "
+            "SELECT enrollID, evalID, MAX(last_modified) AS last_modified "
+            "FROM evalResponse "
+            "GROUP BY enrollID, evalID "
+        ") AS response_mod "
+            "ON enrol.enrollID = response_mod.enrollID "
+            "AND eval.evalID = response_mod.evalID "
+        "WHERE enrol.studentID = %s " 
+        "ORDER BY eval.evalID"
     )
 
     evalcursor.execute(query, (studentID,))
@@ -1610,8 +1630,8 @@ def saveEvalResponse(studentID, enrollID, evalID, fieldID, response):
             evalcursor.execute(query, (response, existingResponse[0]))
 
         else:
-            query = ( "INSERT INTO evalResponse (studentID, enrollID, evalID, fieldID, response, created_at) "
-                "VALUES (%s, %s, %s, %s, %s, CURRENT_TIMESTAMP)")
+            query = ( "INSERT INTO evalResponse (studentID, enrollID, evalID, fieldID, response, created_at, last_modified) "
+                "VALUES (%s, %s, %s, %s, %s, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)")
             evalcursor.execute( query, (studentID, enrollID, evalID, fieldID, response) )
 
         evalDB.commit()
@@ -1634,8 +1654,8 @@ def getEvalResponses(enrollID: int, evalID: str) -> list[dict]:
     evalDB = getDB() 
     evalcursor = evalDB.cursor(dictionary=True) 
 
-    query = ( "SELECT fieldID, response FROM evalResponse "
-        "WHERE enrollID = %s AND evalID = %s ORDER BY fieldID")
+    query = ( "SELECT fieldID, response, created_at, last_modified "
+    "FROM evalResponse WHERE enrollID = %s AND evalID = %s ORDER BY fieldID" )
 
     evalcursor.execute(query, (enrollID, evalID))
     evalResponses = evalcursor.fetchall()

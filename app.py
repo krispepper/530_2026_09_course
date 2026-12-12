@@ -168,6 +168,11 @@ def evaluationPage(userID, courseID, secID, term):
 
     # Retrieve previous evaluation status
     status = getEvalStatus(enrollID, evalID)
+    # If saved responses exist, mark evaluation as in progress
+    if savedResponses and status == "Not Started":
+        status = "In Progress"
+    print("DEBUG STATUS:", status)
+    print("DEBUG SAVED RESPONSES:", savedResponses)
 
     # Check if evaluation is past due
     studentEvaluations = getEvalListStudent(userID)
@@ -223,19 +228,29 @@ def evaluationSubmissionHandler(userID):
     fieldAmount = int(formData["fieldAmount"]) # The amount of fields an evaluation has
 
     submissionStatus = "" # Will display to user whether form data was successfully submitted and added to the database
+    
+    savedResponses = getEvalResponses(enrollID, evalID)
+
+    # Create a dictionary to quickly look up existing responses by fieldID
+    savedResponseDict = {response["fieldID"]: response["response"]
+        for response in savedResponses}
+    
     for i in range(1, fieldAmount+1): # We look at each field in an evaluation
         fieldID = i
         currentField = f"field{fieldID}" # Will become "field1" for example; used to index the formData dict obtained from the form submission
         response = formData[currentField]
-        submissionStatus = saveEvalResponse(userID, enrollID, evalID, fieldID, response)
-        if submissionStatus != "Response saved successfully.": # If something went wrong, we stop immediately and return an error message
-            return render_template(
-                "studentEvalSubmission.html", 
-                formData = formData, 
-                userID = userID, 
-                submissionStatus = submissionStatus, 
-                globalRole = role
-                )
+
+        # Only save if new or modified response
+        if fieldID not in savedResponseDict or savedResponseDict[fieldID] != response: 
+            submissionStatus = saveEvalResponse(userID, enrollID, evalID, fieldID, response)
+            if submissionStatus != "Response saved successfully.": # If something went wrong, we stop immediately and return an error message
+                return render_template(
+                    "studentEvalSubmission.html", 
+                    formData = formData, 
+                    userID = userID, 
+                    submissionStatus = submissionStatus, 
+                    globalRole = role
+                    )
 
     # if student hits the save button, they are in-progress
     if action == "save":
@@ -307,9 +322,10 @@ def viewEvaluationsList(userID):
             globalRole = role
             ) # go back and check ROLE = ROLE 
     
-    # Only student and instructor evaluations need to be made unique
-    if role != ROLE.deptChair.value:
+    # Only instructor evaluations need to be made unique
+    if role == ROLE.instructor.value:
         evals = getUniqueEvalList(evals)
+
     # get unique evaluations
     # evals = getUniqueEvalList(evals)
 
