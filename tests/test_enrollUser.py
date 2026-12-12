@@ -25,7 +25,7 @@ class Test_enrollUser:
 
         # Clean up the test enrollment (get rid of enrollment)
         cursor.execute(""" DELETE FROM enrollment WHERE studentID = %s AND courseID = %s
-            AND secID = %s AND term = %s;""", ("KAH001", 530, 51, "F26"))
+            AND secID = %s AND term = %s;""", ("STU404", 530, 51, "F26"))
 
         enrollDB.commit()
         cursor.close()
