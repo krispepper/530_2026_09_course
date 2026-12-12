@@ -71,7 +71,9 @@
             <td>{{ student.firstName }} {{ student.lastName }}</td>
             <td>{{ student.email }}</td>
             <td>{{ student.removed_at.strftime('%m/%d/%Y %I:%M %p') if student.removed_at else '' }}</td>
-            <td>{{ student.status }}</td>
+            {% if evalID not in closedEvals %}
+                   <td>{{ student.status }}</td>
+             {% endif %}
           </tr>
           {% endfor %}
         </tbody>
