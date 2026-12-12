@@ -59,7 +59,9 @@
             <th scope="col">Name</th>
             <th scope="col">Email</th>
             <th scope="col">Date Dropped</th>
-            <th scope="col">Evaluation Status</th>
+            {% if evalID not in closedEvals %}
+                   <th scope="col">Evaluation Status</th>
+            {% endif %} 
           </tr>
         </thead>
         <tbody>
