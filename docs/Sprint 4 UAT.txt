@@ -54,7 +54,10 @@ __Show Role ID and Name Instead of User ID__
 - homepage should show [Role Name] ID
 - for students, go to "View Evaluations List", it should say "[Name] Evaluations"
 
-__Closed Evals__
+__Closed Evals__ - Carrie
+RELATED STORIES:
+STORY-Anonymous evaluations (https://app.asana.com/1/1118910484115002/project/1219765210189075/task/1220099460937142)
+STORY-add course name to evaluations list name (https://app.asana.com/1/1118910484115002/project/1219765210189075/task/1220884853512396)
 (create closed eval)
 - Login as (or switch user to) CS Chair
 - click "create evaluation"
