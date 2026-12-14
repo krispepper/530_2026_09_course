@@ -1,5 +1,11 @@
 """
-EXPORT RELATED FUNCTIONS.
+purpose: gather information used for exporting general class information and evaluation feedback
+
+creator: Carrie
+created: 11.17.26
+
+modifiers: Carrie
+last modified: 12.05.26
 """
 from datetime import datetime
 from io import BytesIO

@@ -1,5 +1,11 @@
 """
-EVALUATION RELATED FUNCTIONS.
+purpose: function related to reformating, organizing or accquiring information from evaluation responses
+
+creator: Carrie
+created: 11.13.26
+
+modifiers: Carrie, Faith
+last modified: 12.06.26
 """
 import pandas as pd
 
