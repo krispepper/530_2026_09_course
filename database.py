@@ -1465,15 +1465,21 @@ def getUnevaluatedStudentCourses(studentID) -> str:
     usercursor = userDB.cursor(dictionary=True)
 
     # query; a simple selection based on the parameters
-    query = ("select enrollment.courseID, enrollment.secID, enrollment.term, courses.name "
-    "from enrollment "
-    "INNER JOIN courses "
-    "ON (enrollment.courseID = courses.courseID) "
-    "where not exists "
-    "(select 1 "
-    "from evalResponse "
-    "where evalResponse.enrollID = enrollment.enrollID) "
-    "AND enrollment.studentID = %s;")
+    query = (
+        "SELECT "
+            "DISTINCT " 
+            "evalID, "
+            "course_name as name, "
+            "courseID, "
+            "secID, "
+            "term, "
+            "deadline, " 
+            "last_modified, "
+            "status AS displayStatus "
+        "FROM student_evaluations_view "
+        "WHERE status NOT IN ('Completed', 'Past Due')"
+        "AND studentID = %s;"
+    )
     usercursor.execute(query, (studentID,))
     DBresult_array = usercursor.fetchall()
 
