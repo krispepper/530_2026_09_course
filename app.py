@@ -167,51 +167,60 @@ def student(userID):
     if role == "stu":
         # if a student does not have courses...
         if isinstance(courseInfo, str):
-            return render_template("studentEvalsToDo.html", 
-                                   noEvals = courseInfo, 
-                                   userID = userID, 
-                                   relatedView = relatedView, 
-                                   firstName = name["firstName"], 
-                                   lastName = name["lastName"], 
-                                   globalRole = role)
+            return render_template(
+                "studentEvalsToDo.html", 
+                noEvals = courseInfo, 
+                userID = userID, 
+                relatedView = relatedView, 
+                firstName = name["firstName"], 
+                lastName = name["lastName"], 
+                globalRole = role
+            )
         
         # if a student has courses...
-
-        # if not past-due, limit the courses shown to not started and in-progress
-        courseInfo = [ evaluation for evaluation in courseInfo 
-            if evaluation["displayStatus"] != "Past Due" ]
+        
+        # split courses into status
+        notStarted = [d for d in courseInfo if d.get("displayStatus").lower() == "not started"]
+        inProgress = [d for d in courseInfo if d.get("displayStatus").lower() == "in progress"]
 
         # if student has no remaining evaluations to complete.. 
         if not courseInfo: 
             noEvals = "You have no evaluations to complete."
-            return render_template("studentEvalsToDo.html", 
-                                   noEvals = noEvals, 
-                                   userID = userID, 
-                                   relatedView = relatedView, 
-                                   firstName = name["firstName"], 
-                                   lastName = name["lastName"], 
-                                   globalRole = role)
+            return render_template(
+                "studentEvalsToDo.html", 
+                noEvals = noEvals, 
+                userID = userID, 
+                relatedView = relatedView, 
+                firstName = name["firstName"], 
+                lastName = name["lastName"], 
+                globalRole = role
+            )
 
         # Display the remaining evaluations needed to be completed
-        return render_template("studentEvalsToDo.html", 
-                                msg = funny, 
-                                userID = userID, 
-                                courseInfo = courseInfo, 
-                                relatedView = relatedView, 
-                                firstName = name["firstName"], 
-                                lastName = name["lastName"], 
-                                globalRole = role)
+        return render_template(
+            "studentEvalsToDo.html", 
+            msg = funny, 
+            userID = userID, 
+            notStarted = notStarted, 
+            inProgress = inProgress,
+            relatedView = relatedView, 
+            firstName = name["firstName"], 
+            lastName = name["lastName"], 
+            globalRole = role
+        )
 
     # if role is not a student, then no access to page 
     else:
         relatedView = False
-        return render_template("studentEvalsToDo.html", 
-                               msg = funny, 
-                               userID = userID, 
-                               relatedView = relatedView, 
-                               firstName = name["firstName"], 
-                               lastName = name["lastName"], 
-                               globalRole = role)
+        return render_template(
+            "studentEvalsToDo.html", 
+            msg = funny, 
+            userID = userID, 
+            relatedView = relatedView, 
+            firstName = name["firstName"], 
+            lastName = name["lastName"], 
+            globalRole = role
+        )
 
 # Where students fill out an evaluation form for a selected class.
 @app.route("/student/<userID>/eval-<courseID>-<secID>-<term>")
