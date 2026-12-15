@@ -130,24 +130,64 @@ def home(userID):
 @app.route("/student/<userID>")
 def student(userID):
     funny = "Time to evaluate your Professor 0.o" # I am laughter
-    studentCourses = getUnevaluatedStudentCourses(userID) # gathers courses a student is in
-    print(studentCourses)
+    #studentCourses = getUnevaluatedStudentCourses(userID) # gathers courses a student is in
+
+    # retrieve all evaluations assigned to the student
     courseInfo = getEvalListStudent(userID) # gathers courses a student is in
+
+    # retrieve the student's account role and name
     role = getUserRole(userID)
     relatedView = True
     name = getUserNameFromId(userID)
+
     if role == "stu":
-        # if no courses
-        if isinstance(studentCourses, str):
-            print("no courses")
-            return render_template("studentEvalsToDo.html", noEvals = studentCourses, userID = userID, relatedView = relatedView, firstName = name["firstName"], lastName = name["lastName"], globalRole = role)
-        # if courses
-        else:
-            print("has courses")
-            return render_template("studentEvalsToDo.html", msg = funny, userID = userID, courseInfo = studentCourses, relatedView = relatedView, firstName = name["firstName"], lastName = name["lastName"], globalRole = role)
+        # if a student does not have courses...
+        if isinstance(courseInfo, str):
+            return render_template("studentEvalsToDo.html", 
+                                   noEvals = courseInfo, 
+                                   userID = userID, 
+                                   relatedView = relatedView, 
+                                   firstName = name["firstName"], 
+                                   lastName = name["lastName"], 
+                                   globalRole = role)
+        
+        # if a student has courses...
+
+        # if not past-due, limit the courses shown to not started and in-progress
+        courseInfo = [ evaluation for evaluation in courseInfo 
+            if evaluation["displayStatus"] != "Past Due" ]
+
+        # if student has no remaining evaluations to complete.. 
+        if not courseInfo: 
+            noEvals = "You have no evaluations to complete."
+            return render_template("studentEvalsToDo.html", 
+                                   noEvals = noEvals, 
+                                   userID = userID, 
+                                   relatedView = relatedView, 
+                                   firstName = name["firstName"], 
+                                   lastName = name["lastName"], 
+                                   globalRole = role)
+
+        # Display the remaining evaluations needed to be completed
+        return render_template("studentEvalsToDo.html", 
+                                msg = funny, 
+                                userID = userID, 
+                                courseInfo = courseInfo, 
+                                relatedView = relatedView, 
+                                firstName = name["firstName"], 
+                                lastName = name["lastName"], 
+                                globalRole = role)
+
+    # if role is not a student, then no access to page 
     else:
         relatedView = False
-        return render_template("studentEvalsToDo.html", msg = funny, userID = userID, relatedView = relatedView, firstName = name["firstName"], lastName = name["lastName"], globalRole = role)
+        return render_template("studentEvalsToDo.html", 
+                               msg = funny, 
+                               userID = userID, 
+                               relatedView = relatedView, 
+                               firstName = name["firstName"], 
+                               lastName = name["lastName"], 
+                               globalRole = role)
 
 # Where students fill out an evaluation form for a selected class.
 @app.route("/student/<userID>/eval-<courseID>-<secID>-<term>")
