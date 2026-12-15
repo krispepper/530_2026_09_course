@@ -88,4 +88,4 @@ python -m pytest
     - [Sprint 1](docs/Sprint%201%20UAT.txt)
     - [Sprint 2](docs/Sprint%202%20UAT.txt)
     - [Sprint 3](docs/Sprint%203%20UAT.txt)
-    - Sprint 4 - To be created
+    - [Sprint 4](docs/Sprint%204%20UAT.txt)
