@@ -78,22 +78,22 @@
                                                         margin-top: 25px; margin-bottom: 50px;" >
                                 <div style="display: flex; text-align: left;">
                                     <strong style="width: 200px;">Course:</strong>  
-                                    {{course["courseID"]}} 
+                                    {{ '%03d' | format(course["courseID"]) }} 
                                 </div>
 
                                 <div style="display: flex; text-align: left;">
                                     <strong style="width: 200px;">Section:</strong>  
-                                    {{course["secID"]}} 
+                                    {{ '%03d' | format(course["secID"]) }} 
                                 </div>
 
                                 <div style="display: flex; text-align: left;">
                                     <strong style="width: 200px;">Term:</strong>  
-                                    {{course["term"]}} 
+                                    {{ course["term"] | upper }} 
                                 </div>
 
                                 <div style="display: flex; text-align: left;">
                                     <strong style="width: 200px;">Status:</strong> 
-                                    {{course["displayStatus"]}} 
+                                    {{ course["displayStatus"] }} 
                                 </div>
                             </div>
                             
