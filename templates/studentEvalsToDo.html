@@ -7,7 +7,7 @@
 {% if relatedView %}
     <h1>Current Evaluations Page</h1>
     <p>{{msg}}</p>
-    <h3>Below are this semester's evaluations.</h3>
+    <h3> <i>Below are the current semester's evaluations.</i> </h3>
     
     {% if noEvals %}
         <div class="alert alert-info" role="alert"> {{ noEvals }} </div>
@@ -25,18 +25,38 @@
                 <div class = "card mb-2" style="max-width: 600px; margin: 10px;"> 
                     <a href="{{url_for('evaluationPage', userID=userID, courseID = course['courseID'], secID = course['secID'], term = course['term'])}}">
                         <div class="card-body">
-                            <h1>{{course["name"]}}</h1>
-                            <p>Course: {{course["courseID"]}}</p>
-                            <p>Section: {{course["secID"]}}</p>
-                            <p>Term: {{course["term"]}}</p>
-                            <p>Status: {{course["displayStatus"]}}</p>
+                            <h2 style="display: flex; text-align: left;">{{course["name"]}}</h2>
+                    </a>
+
+                            <div style="font-size: 19.5px; color: #777; display: flex; flex-direction: column; gap: 0px; 
+                                                        margin-top: 25px;" >
+                                <div style="display: flex; text-align: left;">
+                                    <strong style="width: 200px;">Course:</strong>  
+                                    {{course["courseID"]}} 
+                                </div>
+
+                                <div style="display: flex; text-align: left;">
+                                    <strong style="width: 200px;">Section:</strong>  
+                                    {{course["secID"]}} 
+                                </div>
+
+                                <div style="display: flex; text-align: left;">
+                                    <strong style="width: 200px;">Term:</strong>  
+                                    {{course["term"]}} 
+                                </div>
+
+                                <div style="display: flex; text-align: left;">
+                                    <strong style="width: 200px;">Status:</strong> 
+                                    {{course["displayStatus"]}} 
+                                </div>
+                            </div>
+
                             {% if course["last_modified"] %}
-                                <small class="text-muted">
+                                <small class="text-muted" style="display: block; width: 100%; text-align: right;">
                                     Last modified: {{course["last_modified"].strftime("%b %d, %Y at %I:%M %p")}}
                                 </small>
                             {% endif %}
                             </div>
-                        </a>
                     </div>
                 {% endif %}
             {% endfor %}
@@ -51,18 +71,38 @@
                 <div class = "card mb-2" style="max-width: 600px; margin: 10px;"> 
                     <a href="{{url_for('evaluationPage', userID=userID, courseID = course['courseID'], secID = course['secID'], term = course['term'])}}">
                         <div class="card-body">
-                            <h1>{{course["name"]}}</h1>
-                            <p>Course: {{course["courseID"]}}</p>
-                            <p>Section: {{course["secID"]}}</p>
-                            <p>Term: {{course["term"]}}</p>
-                            <p>Status: {{course["displayStatus"]}}</p>
+                            <h2 style="display: flex; text-align: left;">{{course["name"]}}</h2>
+                    </a>
+
+                            <div class="small" style="display: flex; flex-direction: column; gap: 8px; 
+                                                        margin-top: 25px; margin-bottom: 50px;" >
+                                <div style="display: flex; text-align: left;">
+                                    <strong style="width: 200px;">Course:</strong>  
+                                    {{course["courseID"]}} 
+                                </div>
+
+                                <div style="display: flex; text-align: left;">
+                                    <strong style="width: 200px;">Section:</strong>  
+                                    {{course["secID"]}} 
+                                </div>
+
+                                <div style="display: flex; text-align: left;">
+                                    <strong style="width: 200px;">Term:</strong>  
+                                    {{course["term"]}} 
+                                </div>
+
+                                <div style="display: flex; text-align: left;">
+                                    <strong style="width: 200px;">Status:</strong> 
+                                    {{course["displayStatus"]}} 
+                                </div>
+                            </div>
+                            
                             {% if course["last_modified"] %}
-                                <small class="text-muted">
+                                <small class="text-muted" style="display: block; width: 100%; text-align: right;">
                                     Last modified: {{course["last_modified"].strftime("%b %d, %Y at %I:%M %p")}}
                                 </small>
                             {% endif %}
                         </div>
-                    </a>
                 </div>
                 {% endif %}
             {% endfor %}
@@ -77,18 +117,38 @@
                 <div class = "card mb-2" style="max-width: 600px; margin: 10px; background-color: #e9ecef; opacity: 0.65;" >
                     <a href="{{url_for('evaluationPage', userID=userID, courseID = course['courseID'], secID = course['secID'], term = course['term'])}}">
                         <div class="card-body">
-                            <h1>{{course["name"]}}</h1>
-                            <p>Course: {{course["courseID"]}}</p>
-                            <p>Section: {{course["secID"]}}</p>
-                            <p>Term: {{course["term"]}}</p>
-                            <p>Status: {{course["displayStatus"]}}</p>
+                            <h2 style="display: flex; text-align: left;">{{course["name"]}}</h2>
+                    </a>
+
+                            <div class="small" style="display: flex; flex-direction: column; gap: 8px; 
+                                                        margin-top: 25px; margin-bottom: 50px;" >
+                                <div style="display: flex; text-align: left;">
+                                    <strong style="width: 200px;">Course:</strong>  
+                                    {{course["courseID"]}} 
+                                </div>
+
+                                <div style="display: flex; text-align: left;">
+                                    <strong style="width: 200px;">Section:</strong>  
+                                    {{course["secID"]}} 
+                                </div>
+
+                                <div style="display: flex; text-align: left;">
+                                    <strong style="width: 200px;">Term:</strong>  
+                                    {{course["term"]}} 
+                                </div>
+
+                                <div style="display: flex; text-align: left;">
+                                    <strong style="width: 200px;">Status:</strong> 
+                                    {{course["displayStatus"]}} 
+                                </div>
+                            </div>
+
                             {% if course["last_modified"] %}
-                                <small class="text-muted">
+                                <small class="text-muted" style="display: block; width: 100%; text-align: right;">
                                     Last modified: {{course["last_modified"].strftime("%b %d, %Y at %I:%M %p")}}
                                 </small>
                             {% endif %}
                         </div>
-                    </a>
                 </div>
                 {% endif %}
             {% endfor %}
