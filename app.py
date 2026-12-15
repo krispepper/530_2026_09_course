@@ -1,3 +1,30 @@
+"""
+File: 
+    app.py 
+Purpose: 
+    This file tells the website what to do when a user navigates the various pages.
+    It handles user requests, such as navigating through different pages, submitting forms, and clicking links.
+    It retrieves and saves user information in the database. 
+
+    More specifically, it is responsibile for: 
+        · Creating and running the Flask app 
+        · Defining the routes (URLs) of the website 
+        · Handlering user requests: 
+            · Receives information from the web application 
+            · Communications with the database to retrieve or save information
+        · Passing information to HTML templates to be displayed on the website
+
+Creator: 
+    Faith 
+Creation Date: 
+    November 8th
+
+Modifiers: 
+    Carrie, Faith, Hugo, Ryan 
+Last Modification Date: 
+    December 15th
+"""
+
 import os, re
 from datetime import datetime
 from statistics import mode
@@ -35,7 +62,6 @@ from database import (
     getUserRole,
     getUsersInfo,
     isClosedEval,
-    submitEvaluation,
     getUnevaluatedStudentCourses,
     createUser,
     generateUserID, 
@@ -129,25 +155,63 @@ def home(userID):
 # Student view for courses with evaluations to complete.
 @app.route("/student/<userID>")
 def student(userID):
-    funny = "Time to evaluate your Professor 0.o" # I am laughter
-    studentCourses = getUnevaluatedStudentCourses(userID) # gathers courses a student is in
-    print(studentCourses)
-    courseInfo = getEvalListStudent(userID) # gathers courses a student is in
+    funny = "Time to evaluate your professor 0.o" # I am laughter
+    # retrieve all evaluations assigned to the student that are not Past Due or Completed
+    courseInfo = getUnevaluatedStudentCourses(userID) # gathers courses a student is in
+
+    # retrieve the student's account role and name
     role = getUserRole(userID)
     relatedView = True
     name = getUserNameFromId(userID)
+
     if role == "stu":
-        # if no courses
-        if isinstance(studentCourses, str):
-            print("no courses")
-            return render_template("studentEvalsToDo.html", noEvals = studentCourses, userID = userID, relatedView = relatedView, firstName = name["firstName"], lastName = name["lastName"], globalRole = role)
-        # if courses
-        else:
-            print("has courses")
-            return render_template("studentEvalsToDo.html", msg = funny, userID = userID, courseInfo = studentCourses, relatedView = relatedView, firstName = name["firstName"], lastName = name["lastName"], globalRole = role)
+        # if a student does not have courses...
+        if isinstance(courseInfo, str):
+            return render_template("studentEvalsToDo.html", 
+                                   noEvals = courseInfo, 
+                                   userID = userID, 
+                                   relatedView = relatedView, 
+                                   firstName = name["firstName"], 
+                                   lastName = name["lastName"], 
+                                   globalRole = role)
+        
+        # if a student has courses...
+
+        # if not past-due, limit the courses shown to not started and in-progress
+        courseInfo = [ evaluation for evaluation in courseInfo 
+            if evaluation["displayStatus"] != "Past Due" ]
+
+        # if student has no remaining evaluations to complete.. 
+        if not courseInfo: 
+            noEvals = "You have no evaluations to complete."
+            return render_template("studentEvalsToDo.html", 
+                                   noEvals = noEvals, 
+                                   userID = userID, 
+                                   relatedView = relatedView, 
+                                   firstName = name["firstName"], 
+                                   lastName = name["lastName"], 
+                                   globalRole = role)
+
+        # Display the remaining evaluations needed to be completed
+        return render_template("studentEvalsToDo.html", 
+                                msg = funny, 
+                                userID = userID, 
+                                courseInfo = courseInfo, 
+                                relatedView = relatedView, 
+                                firstName = name["firstName"], 
+                                lastName = name["lastName"], 
+                                globalRole = role)
+
+    # if role is not a student, then no access to page 
     else:
         relatedView = False
-        return render_template("studentEvalsToDo.html", msg = funny, userID = userID, relatedView = relatedView, firstName = name["firstName"], lastName = name["lastName"], globalRole = role)
+        return render_template("studentEvalsToDo.html", 
+                               msg = funny, 
+                               userID = userID, 
+                               relatedView = relatedView, 
+                               firstName = name["firstName"], 
+                               lastName = name["lastName"], 
+                               globalRole = role)
 
 # Where students fill out an evaluation form for a selected class.
 @app.route("/student/<userID>/eval-<courseID>-<secID>-<term>")

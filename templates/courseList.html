@@ -28,7 +28,7 @@
         <td>{{ c.name }}</td>
         <td>{{ '%03d' | format(c.courseID) }}</td>
         <td>{{ '%03d' | format(c.secID) }}</td>
-        <td>{{ c.term }}</td>
+        <td>{{ c.term | upper }}</td>
         {% if role != "stu"%}
         <td>
             {% if c.hasEval  %}

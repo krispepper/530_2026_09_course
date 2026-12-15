@@ -1235,7 +1235,7 @@ def getEvalListStudent(studentID: str) -> list[dict]:
                 "WHEN ev_st.status = 'Completed' THEN 'Completed' " 
                 "WHEN response_mod.last_modified IS NOT NULL THEN 'In Progress' " 
                 "ELSE COALESCE(ev_st.status, 'Not Started') " 
-                "END AS status, "
+            "END AS status, "
             "CASE "
                 "WHEN eval.deadline IS NOT NULL AND eval.deadline < NOW() "
                 "AND COALESCE(ev_st.status, 'Not Started') != 'Completed' "
@@ -1251,8 +1251,6 @@ def getEvalListStudent(studentID: str) -> list[dict]:
             "AND enrol.term = eval.term "
         "JOIN courses AS c " 
             "ON eval.courseID = c.courseID "
-        "LEFT JOIN evaluationStatus AS ev_st ON enrol.enrollID = ev_st.enrollID AND eval.evalID = ev_st.evalID "
-        "WHERE enrol.studentID = %s AND enrol.status = 'Enrolled' ORDER BY eval.evalID"
         "LEFT JOIN evaluationStatus AS ev_st "
             "ON enrol.enrollID = ev_st.enrollID "
             "AND eval.evalID = ev_st.evalID "
@@ -1263,7 +1261,8 @@ def getEvalListStudent(studentID: str) -> list[dict]:
         ") AS response_mod "
             "ON enrol.enrollID = response_mod.enrollID "
             "AND eval.evalID = response_mod.evalID "
-        "WHERE enrol.studentID = %s " 
+        "WHERE enrol.studentID = %s "
+            "AND enrol.status = 'Enrolled' " 
         "ORDER BY eval.evalID"
     )
 
@@ -1466,15 +1465,21 @@ def getUnevaluatedStudentCourses(studentID) -> str:
     usercursor = userDB.cursor(dictionary=True)
 
     # query; a simple selection based on the parameters
-    query = ("select enrollment.courseID, enrollment.secID, enrollment.term, courses.name "
-    "from enrollment "
-    "INNER JOIN courses "
-    "ON (enrollment.courseID = courses.courseID) "
-    "where not exists "
-    "(select 1 "
-    "from evalResponse "
-    "where evalResponse.enrollID = enrollment.enrollID) "
-    "AND enrollment.studentID = %s;")
+    query = (
+        "SELECT "
+            "DISTINCT " 
+            "evalID, "
+            "course_name as name, "
+            "courseID, "
+            "secID, "
+            "term, "
+            "deadline, " 
+            "last_modified, "
+            "status AS displayStatus "
+        "FROM student_evaluations_view "
+        "WHERE status NOT IN ('Completed', 'Past Due')"
+        "AND studentID = %s;"
+    )
     usercursor.execute(query, (studentID,))
     DBresult_array = usercursor.fetchall()
 
