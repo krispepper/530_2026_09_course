@@ -32,31 +32,30 @@
                                                         margin-top: 25px;" >
                                 <div style="display: flex; text-align: left;">
                                     <strong style="width: 200px;">Course:</strong>  
-                                    {{course["courseID"]}} 
+                                    {{ '%03d' | format(course["courseID"]) }} 
                                 </div>
 
                                 <div style="display: flex; text-align: left;">
                                     <strong style="width: 200px;">Section:</strong>  
-                                    {{course["secID"]}} 
+                                    {{ '%03d' | format(course["secID"]) }} 
                                 </div>
 
                                 <div style="display: flex; text-align: left;">
                                     <strong style="width: 200px;">Term:</strong>  
-                                    {{course["term"]}} 
+                                    {{ course["term"] | upper }} 
                                 </div>
 
                                 <div style="display: flex; text-align: left;">
                                     <strong style="width: 200px;">Status:</strong> 
-                                    {{course["displayStatus"]}} 
+                                    {{ course["displayStatus"] }} 
+                                </div>
+
+                                <div style="display: flex; text-align: left;">
+                                    <strong style="width: 200px;">Deadline:</strong> 
+                                    {{ course["deadline"] }} 
                                 </div>
                             </div>
-
-                            {% if course["last_modified"] %}
-                                <small class="text-muted" style="display: block; width: 100%; text-align: right;">
-                                    Last modified: {{course["last_modified"].strftime("%b %d, %Y at %I:%M %p")}}
-                                </small>
-                            {% endif %}
-                            </div>
+                        </div>
                     </div>
                 {% endif %}
             {% endfor %}
@@ -95,11 +94,16 @@
                                     <strong style="width: 200px;">Status:</strong> 
                                     {{ course["displayStatus"] }} 
                                 </div>
+
+                                <div style="display: flex; text-align: left;">
+                                    <strong style="width: 200px;">Deadline:</strong> 
+                                    {{ course["deadline"] }} 
+                                </div>
                             </div>
                             
                             {% if course["last_modified"] %}
                                 <small class="text-muted" style="display: block; width: 100%; text-align: right;">
-                                    Last modified: {{course["last_modified"].strftime("%b %d, %Y at %I:%M %p")}}
+                                    <strong>Last modified:</strong> {{course["last_modified"].strftime("%b %d, %Y at %I:%M %p")}}
                                 </small>
                             {% endif %}
                         </div>
@@ -109,8 +113,7 @@
 
             <hr>
 
-            <!-- Evaluations that are completed -->    
-            <h2 class="text-start">Completed:<h2>
+            <!-- Evaluations that are completed --> 
             {% for course in courseInfo %}
 
                 {% if course['displayStatus'] == 'Completed'%}
@@ -124,22 +127,22 @@
                                                         margin-top: 25px; margin-bottom: 50px;" >
                                 <div style="display: flex; text-align: left;">
                                     <strong style="width: 200px;">Course:</strong>  
-                                    {{course["courseID"]}} 
+                                    {{ '%03d' | format(course["courseID"]) }} 
                                 </div>
 
                                 <div style="display: flex; text-align: left;">
                                     <strong style="width: 200px;">Section:</strong>  
-                                    {{course["secID"]}} 
+                                    {{ '%03d' | format(course["secID"]) }} 
                                 </div>
 
                                 <div style="display: flex; text-align: left;">
                                     <strong style="width: 200px;">Term:</strong>  
-                                    {{course["term"]}} 
+                                    {{ course["term"] | upper }} 
                                 </div>
 
                                 <div style="display: flex; text-align: left;">
                                     <strong style="width: 200px;">Status:</strong> 
-                                    {{course["displayStatus"]}} 
+                                    {{ course["displayStatus"] }} 
                                 </div>
                             </div>
 
@@ -152,7 +155,6 @@
                 </div>
                 {% endif %}
             {% endfor %}
-
         </div>
     </div>
 {% endif %}

@@ -62,7 +62,6 @@ from database import (
     getUserRole,
     getUsersInfo,
     isClosedEval,
-    submitEvaluation,
     getUnevaluatedStudentCourses,
     createUser,
     generateUserID, 
@@ -156,11 +155,9 @@ def home(userID):
 # Student view for courses with evaluations to complete.
 @app.route("/student/<userID>")
 def student(userID):
-    funny = "Time to evaluate your Professor 0.o" # I am laughter
-    #studentCourses = getUnevaluatedStudentCourses(userID) # gathers courses a student is in
-
-    # retrieve all evaluations assigned to the student
-    courseInfo = getEvalListStudent(userID) # gathers courses a student is in
+    funny = "Time to evaluate your professor 0.o" # I am laughter
+    # retrieve all evaluations assigned to the student that are not Past Due or Completed
+    courseInfo = getUnevaluatedStudentCourses(userID) # gathers courses a student is in
 
     # retrieve the student's account role and name
     role = getUserRole(userID)
