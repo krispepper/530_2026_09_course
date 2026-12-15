@@ -131,8 +131,6 @@ def home(userID):
 def student(userID):
     funny = "Time to evaluate your Professor 0.o" # I am laughter
     studentCourses = getUnevaluatedStudentCourses(userID) # gathers courses a student is in
-    print(studentCourses)
-    courseInfo = getEvalListStudent(userID) # gathers courses a student is in
     role = getUserRole(userID)
     relatedView = True
     name = getUserNameFromId(userID)

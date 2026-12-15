@@ -23,10 +23,10 @@
                     <a href="{{url_for('evaluationPage', userID=userID, courseID = course['courseID'], secID = course['secID'], term = course['term'])}}">
                         <div class="card-body">
                             <h1>{{course["name"]}}</h1>
-                            <p>Course: {{course["courseID"]}}</p>
-                            <p>Section: {{course["secID"]}}</p>
-                            <p>Term: {{course["term"]}}</p>
-                            <p>Status: {{course["displayStatus"]}}</p>
+                            <p>Course: {{ '%03d' | format(course["courseID"]) }}</p>
+                            <p>Section: {{ '%03d' | format(course["secID"]) }}</p>
+                            <p>Term: {{ course["term"] | upper }}</p>
+                            <p>Status: {{course["status"]}}</p>
                             {% if course["last_modified"] %}
                                 <small class="text-muted">
                                     Last modified: {{course["last_modified"].strftime("%b %d, %Y at %I:%M %p")}}
