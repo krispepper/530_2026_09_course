@@ -1,3 +1,30 @@
+"""
+File: 
+    app.py 
+Purpose: 
+    This file tells the website what to do when a user navigates the various pages.
+    It handles user requests, such as navigating through different pages, submitting forms, and clicking links.
+    It retrieves and saves user information in the database. 
+
+    More specifically, it is responsibile for: 
+        · Creating and running the Flask app 
+        · Defining the routes (URLs) of the website 
+        · Handlering user requests: 
+            · Receives information from the web application 
+            · Communications with the database to retrieve or save information
+        · Passing information to HTML templates to be displayed on the website
+
+Creator: 
+    Faith 
+Creation Date: 
+    November 8th
+
+Modifiers: 
+    Carrie, Faith, Hugo, Ryan 
+Last Modification Date: 
+    December 15th
+"""
+
 import os, re
 from datetime import datetime
 from statistics import mode
