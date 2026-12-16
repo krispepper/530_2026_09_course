@@ -1,5 +1,11 @@
 """
-Constants for app.
+purpose: lists of constants used with application
+
+creator: Carrie
+created: 11.13.26
+
+modifiers: Carrie
+last modified: 11.30.26
 """
 import enum
 
@@ -12,6 +18,7 @@ class ROLE(enum.Enum):
     schoolAdmin = "sca"
 
 class standardQuestions(enum.Enum):
+    """Standard questions for evaluation form."""
     Q1 = 1, "The instructor presents the subject matter in a clear and understandable way."
     Q2 = 2, "The instructor uses class time effectively and efficiently."
     Q3 = 3, "The instructor creates an atmosphere that encourages questions and discussion."

@@ -128,8 +128,8 @@ class Test_getInstructorByCourse:
     written by Carrie.
     """
     # variables for tests
-    testCourseID = 530
-    testSecID = 50
+    testCourseID = 678
+    testSecID = 1
     testNoInstructorSecID = 51
     testTerm = 'F26'
     testInstructorID = "PEP001" # user choice edited by faith 

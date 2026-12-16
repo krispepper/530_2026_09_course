@@ -5,29 +5,119 @@
 {% block content %}
 
 {% if relatedView %}
-    <h1>Evaluations Page</h1>
+    <h1>Current Evaluations Page</h1>
     <p>{{msg}}</p>
+    <h3> <i>Below are the current semester's evaluations.</i> </h3>
+    
     {% if noEvals %}
-        <div class="alert alert-info" role="alert"> {{ noEvals }} </div>
+    <div class="alert alert-info" role="alert"> {{ noEvals }} </div>
+    
     {% else %}
-    <br>
-    <div class="d-flex justify-content-center align-items-center">
-        <div>
-            {% for course in courseInfo %}
-                <div class = "card mb-2" style = "max-width: 300px; margin: 10px;">
-                    <a href="{{url_for('evaluationPage', userID=userID, courseID = course['courseID'], secID = course['secID'], term = course['term'])}}">
-                        <div class="card-body">
-                            <h1>{{course["name"]}}</h1>
-                            <p>Course: {{course["courseID"]}}</p>
-                            <p>Section: {{course["secID"]}}</p>
-                            <p>Term: {{course["term"]}}</p>
+        <br>
+        <div class="d-flex justify-content-center align-items-center">
+            <div>
+
+            <!-- Evaluations that have not been started -->   
+            <h2 class="text-start">Not Started:</h2>
+            {% if notStarted %} 
+                {% for course in notStarted %}
+                <div class = "card mb-2" style="max-width: 600px; margin: 10px;"> 
+                    <div class="card-body">
+                        <a href="{{url_for('evaluationPage', userID=userID, courseID = course['courseID'], secID = course['secID'], term = course['term'])}}">
+                            <h2 style="display: flex; text-align: left;">{{course["name"]}}</h2>
+                        </a>
+                        <div style="font-size: 19.5px; color: #777; display: flex; flex-direction: column; gap: 0px; 
+                                                    margin-top: 25px;" >
+                            <div style="display: flex; text-align: left;">
+                                <strong style="width: 200px;">Course:</strong>  
+                                {{ '%03d' | format(course["courseID"]) }} 
+                            </div>
+
+                            <div style="display: flex; text-align: left;">
+                                <strong style="width: 200px;">Section:</strong>  
+                                {{ '%03d' | format(course["secID"]) }} 
+                            </div>
+
+                            <div style="display: flex; text-align: left;">
+                                <strong style="width: 200px;">Term:</strong>  
+                                {{ course["term"] | upper }} 
+                            </div>
+
+                            <div style="display: flex; text-align: left;">
+                                <strong style="width: 200px;">Status:</strong> 
+                                {{ course["displayStatus"] }} 
+                            </div>
+
+                            <div style="display: flex; text-align: left;">
+                                <strong style="width: 200px;">Deadline:</strong> 
+                                {{ course["deadline"] }} 
+                            </div>
                         </div>
-                    </a>
+                    </div>
                 </div>
-            {% endfor %}
+                {% endfor %}
+            {% else %}
+            <alert class="alert alert-info">No Not Started Evaluations</alert>
+            {% endif %}
+
+            <hr>
+
+            <!-- Evaluations that are in-progress -->  
+            <h2 class="text-start">In Progress:<h2>
+            {% if inProgress %} 
+                {% for course in inProgress %}
+                <div class = "card mb-2" style="max-width: 600px; margin: 10px;"> 
+                    <div class="card-body">
+                        <a href="{{url_for('evaluationPage', userID=userID, courseID = course['courseID'], secID = course['secID'], term = course['term'])}}">
+                            <h2 style="display: flex; text-align: left;">{{course["name"]}}</h2>
+                        </a>
+
+                        <div class="small" style="display: flex; flex-direction: column; gap: 8px; 
+                                                    margin-top: 25px; margin-bottom: 50px;" >
+                            <div style="display: flex; text-align: left;">
+                                <strong style="width: 200px;">Course:</strong>  
+                                {{ '%03d' | format(course["courseID"]) }} 
+                            </div>
+
+                            <div style="display: flex; text-align: left;">
+                                <strong style="width: 200px;">Section:</strong>  
+                                {{ '%03d' | format(course["secID"]) }} 
+                            </div>
+
+                            <div style="display: flex; text-align: left;">
+                                <strong style="width: 200px;">Term:</strong>  
+                                {{ course["term"] | upper }} 
+                            </div>
+
+                            <div style="display: flex; text-align: left;">
+                                <strong style="width: 200px;">Status:</strong> 
+                                {{ course["displayStatus"] }} 
+                            </div>
+
+                            <div style="display: flex; text-align: left;">
+                                <strong style="width: 200px;">Deadline:</strong> 
+                                {{ course["deadline"] }} 
+                            </div>
+                        </div>
+                        
+                        {% if course["last_modified"] %}
+                            <small class="text-muted" style="display: block; width: 100%; text-align: right;">
+                                <strong>Last modified:</strong> {{course["last_modified"].strftime("%b %d, %Y at %I:%M %p")}}
+                            </small>
+                        {% endif %}
+                    </div>
+                </div>
+                {% endfor %}
+            {% else %}
+            <alert class="alert alert-info">No In Progress Evaluations</alert>
+            {% endif %}
+            <hr>
+
+           
+            </div>
         </div>
-    </div>
     {% endif %}
+
 {% else %}
     <h1>Not so fast!</h1>
     <div class="alert alert-warning" role="alert">You are using a non-student account. Only students have courses to evaluate.</div>

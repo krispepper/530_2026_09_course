@@ -31,4 +31,48 @@ thead, th {
 
 .dropdownOption{
   font-size:20px;
+  padding:5px;
+  border:1px solid lightgrey;
+}
+
+.link-button {
+  background: none;
+  border: none;
+  padding: 0;
+  font: inherit;
+  color: #0066cc; 
+  cursor: pointer;
+}
+
+.link-button:hover,
+.link-button:focus {
+  color: #004499; 
+  text-decoration: underline;
+}
+
+.summaryBox{
+  display:flex;
+  border:1px solid lightgrey;
+  margin: 10px;
+  border-radius: 10px 10px 10px;
+  padding: 10px;
+}
+
+.summaryItem{
+  flex:1;
+}
+
+.sideBySide{
+  display: flex;
+  flex-direction: row;
+}
+
+.stack{
+  display:flex;
+  flex-direction: column;
+}
+
+.responseEntry{
+  border:1px solid lightgrey;
+  padding:5px;
 }

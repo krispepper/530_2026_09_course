@@ -32,17 +32,19 @@
 <body>
 <!-- Navbar -->
 <nav class="my-5">
-    <a href="/welcome"> WELCOME </a>
+    <a href="/welcome"> Welcome </a>
     {% if userID %}
-    | <a href="{{ url_for ('home', userID=userID) }}"> HOME </a>
-    |<a href="{{ url_for('viewEvaluationsList', userID=userID) }}"> VIEW EVALUATION LIST </a>
-    |<a href="{{ url_for('viewCourseList', userID=userID) }}"> VIEW COURSE LIST </a> 
-    {% if globalRole == "stu" %}
-    |<a href = "{{url_for('student', userID=userID)}}"> students, see ur evals here!!</a>
+    | <a href="{{ url_for ('home', userID=userID) }}"> Home </a>
+    |<a href="{{ url_for('viewEvaluationsList', userID=userID) }}"> Course Evaluation History </a>
+    |<a href="{{ url_for('viewCourseList', userID=userID) }}"> Your Course Enrollment </a> 
+    {% if globalRole == "ins" or globalRole == "dc" %}
+    |<a href="{{ url_for('summarize', userID=userID) }}"> Response Summary </a> 
+    {% elif globalRole == "stu" %}
+    |<a href = "{{url_for('student', userID=userID)}}"> Current Semester's Course Evaluations </a>
     {% endif %}
-    |<a href="/login"> SWITCH USER </a> 
+    |<a href="/login"> Switch Account </a> 
     {% else %}
-    |<a href="/login"> LOGIN </a> 
+    |<a href="/login"> Login </a> 
     {% endif %}
 </nav>
 

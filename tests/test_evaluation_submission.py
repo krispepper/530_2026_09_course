@@ -84,7 +84,7 @@ class Test_getEnrollmentId:
 
     def test_AllValid(self):
         """Check that the function returns ."""
-        assert getEnrollmentId(self.validStudentID, self.validCourseId, self.validSecId, self.validTerm) == {'enrollID': 3}
+        assert getEnrollmentId(self.validStudentID, self.validCourseId, self.validSecId, self.validTerm) == {'enrollID': 3, 'status': 'Enrolled'}
 
     def test_invalidStudentID(self):
         """Check that the function returns that the enrollment ID was not found due to an invalid student ID."""

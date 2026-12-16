@@ -29,17 +29,17 @@
                 <option value="">Select a course</option>
                 {% for course in courses %}
                     <option value="{{ course.courseID }}|{{ course.secID }}|{{ course.term }}"
-                    {% if course.hasEval %}
+                    {% if course.createdEval %}
                         disabled class="text-muted"
                     {% endif %}>
 
-                    {% if course.hasEval %}
+                    {% if course.createdEval %}
                         ✓ 
                     {% endif %}
 
                     {{ course.name }} - Section {{ course.secID }} ({{ course.term }})
 
-                    {% if course.hasEval %}
+                    {% if course.createdEval %}
                         (Evaluation created)
                     {% endif %}
                     
@@ -69,7 +69,11 @@
         <div id="Help" class="form-text">
             Select one or more questions to required; hold Ctrl/Cmd to pick multiple.
         </div>
-        <div class="mt-5">
+        <div class="mt-3">
+            <input type="checkbox" id="anonymousForm" name="anonymousForm" value="Closed">
+            <label for="anonymousForm">Select checkbox to make this a closed evaluation</label>
+        </div>
+        <div class="mt-3">
             <button type="submit" class="btn btn-primary">Create Evaluation</button>
             <a href="{{ url_for('home', userID=userID) }}" class="btn btn-secondary">Cancel</a>
         </div>

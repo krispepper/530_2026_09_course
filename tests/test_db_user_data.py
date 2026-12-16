@@ -57,7 +57,7 @@ class Test_getEvaluationInstructorAndChair:
 
     def test_AllValid(self):
         """Check that the function returns the dictionary {"creator": "PEP001", "chair": "LEU001"}."""
-        assert getEvaluationInstructorAndChair(self.testValidStudentId, self. testValidEvalId) == {"creator": "PEP001", "chair": "LEU001"}
+        assert getEvaluationInstructorAndChair(self.testValidStudentId, self. testValidEvalId) == {"creator": "PEP001", "chair": "LEU001", "instructor": "PEP001"}
 
     def test_NonRelatedAllValid(self):
         """Check that the function returns that the data does not exist when both the studentId and the evalId are valid, but are not related."""
