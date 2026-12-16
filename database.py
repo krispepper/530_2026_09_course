@@ -1,5 +1,20 @@
 """
-DATABASE RELATED FUNCTIONS.
+File: 
+    database.py 
+Purpose: 
+    This file contains functions that interact with the database in some way.
+    Includes functions that query the database using SELECT, INSERT, UPDATE, and DELETE.
+    Functions are used in export.py and app.py.
+
+Creator: 
+    Carrie 
+Creation Date: 
+    November 8th, 2026
+
+Modifiers: 
+    Carrie, Faith, Hugo, Ryan
+Last Modification Date: 
+    December 15th, 2026
 """
 
 import os
